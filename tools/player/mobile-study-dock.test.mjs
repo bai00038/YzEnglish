@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 const code=(await build({entryPoints:['src/app/hooks/useMobileStudyVideo.ts'],bundle:true,platform:'node',format:'cjs',write:false,external:['react']})).outputFiles[0].text;
-function setup() {
-  let cursor=0, top=500, frameId=0;
+function setup({initialTop=500, headingOffset=0, videoTop=0}={}) {
+  let cursor=0, top=initialTop, frameId=0;
   const slots=[], effects=[], frames=new Map(), listeners=new Map(), scrolls=[];
   const add=(name,fn)=>{if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);};
   const remove=(name,fn)=>listeners.get(name)?.delete(fn);
   const emit=(name,event={})=>{for(const fn of listeners.get(name)||[])fn(event);};
   const effect=(fn,deps)=>{const i=cursor++,old=slots[i];if(!old||deps.some((v,n)=>v!==old.deps[n])){old?.cleanup?.();slots[i]={deps};effects.push(()=>{slots[i].cleanup=fn();});}};
   const react={useState(initial){const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return[slots[i],v=>{slots[i]=v;}];},useRef(initial){const i=cursor++;return slots[i]??=( {current:initial} );},useCallback(fn){cursor++;return fn;},useEffect:effect,useLayoutEffect:effect};
-  const section={getBoundingClientRect:()=>({top}),closest:()=>({querySelector:()=>({getBoundingClientRect:()=>({height:219.375})})})};
+  const section={getBoundingClientRect:()=>({top}),querySelector:()=>({getBoundingClientRect:()=>({top:top+headingOffset})}),closest:()=>({querySelector:()=>({getBoundingClientRect:()=>({height:219.375,bottom:videoTop+219.375})})})};
   const sectionRef={current:section};
   const window={innerWidth:390,innerHeight:844,matchMedia:()=>({matches:true,addEventListener(){},removeEventListener(){}}),
     addEventListener:add,removeEventListener:remove,clearTimeout(){},setTimeout(){return 1;},
@@ -20,7 +20,7 @@ function setup() {
   const m={exports:{}};
   new Function('require','module','exports','window','document','HTMLInputElement','HTMLTextAreaElement',code)(()=>react,m,m.exports,window,document,class{},class{});
   const render=()=>{cursor=0;const value=m.exports.useMobileStudyVideo(sectionRef,true);while(effects.length)effects.shift()();return value;};
-  return {render,scrolls,emit,setTop(value){top=value;},flush(){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());}};
+  return {render,scrolls,emit,headingTop:()=>top+headingOffset,setTop(value){top=value;},flush(){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());}};
 }
 test('docking aligns once; its own scroll event, repeated entry and viewport drift do not trigger corrections',()=>{
   const s=setup();const initial=s.render();initial.enterStudy();s.render();s.flush();
@@ -37,4 +37,16 @@ test('next touch gesture releases docking; leaving the existing dead zone permit
   s.setTop(450);s.emit('scroll'); // leave the existing 100px re-arm zone
   s.setTop(210);s.emit('scroll');s.render();s.flush();
   assert.equal(s.scrolls.length,2);
+});
+
+test('approaching from above or below aligns the actual heading to the same video-bottom gap',()=>{
+  for (const initialTop of [100,500]) {
+    const s=setup({initialTop,headingOffset:28,videoTop:12});s.render();
+    s.setTop(initialTop<200?270:210);s.emit('scroll');s.render();
+    // The CTA/layout may shift before the committed frame is painted.
+    s.setTop(initialTop<200?330:190);s.flush();
+    assert.equal(s.scrolls.length,1);
+    assert.equal(s.headingTop(),12+219.375+24);
+    s.emit('scroll');s.flush();assert.equal(s.scrolls.length,1);
+  }
 });

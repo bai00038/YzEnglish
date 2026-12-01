@@ -196,11 +196,17 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     if (!videoDocked || keyboardOpenRef.current || keyboardOpen) return;
     const section = sectionRef.current;
     if (!section) return;
-    const rect = section.getBoundingClientRect();
-    const frameHeight = section.closest('.scene-page')?.querySelector('.scene-video-frame')?.getBoundingClientRect().height ?? 0;
-    const safeTop = frameHeight + STUDY_DOCK_GAP;
-    const delta = rect.top - safeTop;
-    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    // Docking hides the start CTA and changes heading margins. Measure the
+    // actual heading after that layout settles, identically from either side.
+    const alignmentFrame = window.requestAnimationFrame(() => {
+      if (keyboardOpenRef.current || isDictationInput(document.activeElement)) return;
+      const heading = section.querySelector('.scene-study-heading') ?? section;
+      const video = section.closest('.scene-page')?.querySelector('.scene-video-frame');
+      const safeTop = (video?.getBoundingClientRect().bottom ?? 0) + STUDY_DOCK_GAP;
+      const delta = heading.getBoundingClientRect().top - safeTop;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    });
+    return () => window.cancelAnimationFrame(alignmentFrame);
   }, [videoDocked, keyboardOpen, sectionRef]);
   return { videoDocked, keyboardOpen: mobile && keyboardOpen, viewportTop, enterStudy };
 }
