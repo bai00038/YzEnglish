@@ -5,7 +5,6 @@ import { PracticeActionBar } from "@/app/components/PracticeActionBar";
 
 export function SentenceListeningCard({
   line,
-  reserveLines = [],
   englishContent,
   speakerLabel,
   speakerZh,
@@ -27,7 +26,6 @@ export function SentenceListeningCard({
   hideSettings = false,
 }: {
   line: DialogueLine | null;
-  reserveLines?: DialogueLine[];
   englishContent?: ReactNode;
   speakerLabel: string;
   speakerZh: string;
@@ -67,10 +65,6 @@ export function SentenceListeningCard({
             <span className={`sentence-role block font-black text-primary ${compact ? "text-[13px]" : "text-[15px] md:text-[17px]"}`}>{isLearner ? "你" : speakerZh}</span>
             <span className={`sentence-en block break-words font-serif leading-snug text-primary ${compact ? "mt-2 text-[22px] md:text-[25px]" : "mt-3 text-[25px] max-[480px]:text-[28px] md:text-[34px]"}`}>{englishContent ?? line.en}</span>
             {bilingualMode && <span className={`sentence-zh block leading-relaxed text-muted-foreground ${compact ? "mt-2 text-[13px] md:text-[14px]" : "mt-3 text-[15px] md:text-[18px]"}`}>{line.zh}</span>}
-            {!compact && reserveLines.map((reserved, index) => <span key={index} className="sentence-reserve" aria-hidden="true">
-              <span className="sentence-en block break-words font-serif leading-snug text-primary mt-3 text-[25px] max-[480px]:text-[28px] md:text-[34px]">{reserved.en}</span>
-              {bilingualMode && <span className="sentence-zh block leading-relaxed mt-3 text-[15px] md:text-[18px]">{reserved.zh}</span>}
-            </span>)}
           </span>
         </div>
       ) : (
