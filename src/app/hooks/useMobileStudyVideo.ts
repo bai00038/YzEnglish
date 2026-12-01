@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { dictationRevealDelta } from './dictation-viewport';
 
-const STUDY_DOCK_GAP = 24;
+const STUDY_DOCK_GAP = 16;
 
 function isDictationInput(element: Element | null): element is HTMLInputElement | HTMLTextAreaElement {
   return (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) && Boolean(element.closest('.dictation-practice-card'));

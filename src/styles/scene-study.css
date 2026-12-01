@@ -35,7 +35,7 @@
 @media (max-width: 768px) {
   .scene-page { --scene-dock-height: calc(100vw * 9 / 16); }
   .scene-page.is-video-docked .scene-mobile-description, .scene-page.is-video-docked .scene-start-listening { display: none; }
-  .scene-page #section-dialogue { scroll-margin-top: calc(var(--scene-dock-height) + 24px); }
+  .scene-page #section-dialogue { scroll-margin-top: calc(var(--scene-dock-height) + 16px); }
   .scene-page.is-video-docked .scene-video-frame { position: fixed; z-index: 90; top: var(--scene-viewport-top, 0px); left: 0; right: 0; width: 100%; height: var(--scene-dock-height); aspect-ratio: auto !important; border-radius: 0; }
   .scene-page.is-video-docked .scene-video-frame video { pointer-events: none; }
   .scene-page .scene-video-subtitle p:first-child { font-size: 14px; }
