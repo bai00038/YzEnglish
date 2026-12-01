@@ -25,12 +25,12 @@ function createRuntime(env = process.env) {
   const membershipApp = createApp({ repository, objectSigner, config });
   const paymentConfig = loadPaymentConfig(env);
   const paymentRepository = paymentConfig && (membershipClient
-    ? new OssPaymentRepository(membershipClient, paymentConfig.prefix)
-    : new MemoryPaymentRepository());
+    ? new OssPaymentRepository(membershipClient, paymentConfig.prefix, paymentConfig.environment)
+    : new MemoryPaymentRepository(paymentConfig.environment));
   if (paymentRepository) {
     const getExistingCode = repository.getCode.bind(repository);
     // New paid codes use the same redeem/session/learning API and device rules.
-    // Their private staging ledger stays inside the approved payments prefix.
+    // Read only this environment's private payment ledger; never scan another pool.
     repository.getCode = async hash => await paymentRepository.getIssuedCode(hash) || getExistingCode(hash);
   }
   const paymentApp = paymentConfig && createPaymentApp({

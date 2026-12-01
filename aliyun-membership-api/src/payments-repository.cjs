@@ -1,8 +1,9 @@
 const crypto = require('node:crypto');
-const { createTestPool, allocate, membershipRecord } = require('./payment-issuance.cjs');
+const { createCodePool, allocate, membershipRecord } = require('./payment-issuance.cjs');
+const { paymentEnvironment, paymentPrefix } = require('./payment-environment.cjs');
 
 class MemoryPaymentRepository {
-  constructor() { this.checkouts = new Map(); this.paid = new Map(); this.pool = createTestPool(); this.issued = []; this.outbox = new Map(); this.mailStatus = new Map(); }
+  constructor(environment = 'staging') { this.environment = paymentEnvironment(environment).environment; this.checkouts = new Map(); this.paid = new Map(); this.pool = createCodePool(environment); this.issued = []; this.outbox = new Map(); this.mailStatus = new Map(); }
   async issuePaid(payment, plan, pepper) {
     const result = allocate(this.pool, this.issued, payment, plan, pepper);
     if (!result.duplicate) this.issued.push(result.record);
@@ -27,7 +28,12 @@ class MemoryPaymentRepository {
   }
 }
 class OssPaymentRepository {
-  constructor(client, prefix) { this.client = client; this.prefix = prefix.replace(/^\/+|\/+$/g, ''); }
+  constructor(client, prefix, environment = 'staging') {
+    this.client = client;
+    this.environment = paymentEnvironment(environment).environment;
+    this.poolId = paymentEnvironment(environment).poolId;
+    this.prefix = paymentPrefix(prefix, environment);
+  }
   key(kind, id) { return `${this.prefix}/${kind}/${crypto.createHash('sha256').update(id).digest('hex')}.json`; }
   async read(kind, id) {
     try { const result = await this.client.get(this.key(kind, id)); return JSON.parse(result.content.toString('utf8')); }
@@ -58,11 +64,13 @@ class OssPaymentRepository {
     }
   }
   async pool() {
-    let record = await this.read('pool', 'staging-code-pool-v1');
+    let record = await this.read('pool', this.poolId);
     if (!record) {
-      await this.create('pool', { sessionId: 'staging-code-pool-v1', codes: createTestPool() });
-      record = await this.read('pool', 'staging-code-pool-v1');
+      await this.create('pool', { sessionId: this.poolId, environment: this.environment, codes: createCodePool(this.environment) });
+      record = await this.read('pool', this.poolId);
     }
+    // Older staging pools have no environment field and remain valid in staging.
+    if (!record || (record.environment && record.environment !== this.environment) || (this.environment === 'production' && record.environment !== 'production') || !Array.isArray(record.codes) || !record.codes.length) throw new Error('invalid_code_pool');
     return record.codes;
   }
   async issuePaid(payment, plan, pepper) {

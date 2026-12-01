@@ -68,3 +68,61 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 - 实际密钥和环境变量保留在函数控制台/本地忽略文件中，仓库仅提供 `.env.example` 和 `.env.payments.example`。RAM 策略 JSON 是权限配置参考，不会随 Git push 自动生效。
 - 支付目前仅用 Stripe 测试模式。发码邮件已接阿里云邮件推送（DirectMail，`src/payment-mail-send.cjs`）：在函数环境变量中配齐 `DIRECTMAIL_ACCOUNT_NAME`、`DIRECTMAIL_ACCESS_KEY_ID`、`DIRECTMAIL_ACCESS_KEY_SECRET` 后自动启用（变量清单见 `.env.payments.example`）；未配齐时不发送，邮件留存于私有 outbox，状态接口返回 `pending_configuration`，配齐后由后续履约自动补发。发送成功另存只增状态记录 `outbox-status`，状态接口据此返回 `emailStatus: "sent"`。发送失败不回滚已分配的会员码，也不会谎报已发送。
 - 前端执行 `npm run deploy:staging`，固定部署到 `yz-english-site-staging`；网站为 `https://staging.learnyzenglish.com`。此命令不会部署会员函数，也不会操作正式网站桶。
+
+## 2026-12-01 正式码池代码与手动交付
+
+本轮仅修改源码和运行本地测试。没有生成上传包、创建真实会员码、调用 Stripe/邮件/OSS、部署函数、同步网站或修改实际环境变量。`api.zip` 是原有文件，不能当作本轮的新包。
+
+### 修改文件清单
+
+| 文件（相对项目根目录） | 改动 |
+| --- | --- |
+| `aliyun-membership-api/src/payment-environment.cjs`（新增） | 集中定义两套环境、码池容量、前缀、订单标记及前缀校验 |
+| `aliyun-membership-api/src/payment-issuance.cjs` | 正式/测试码池生成，正式容量 10,000，随机码去重 |
+| `aliyun-membership-api/src/payments-config.cjs` | 显式正式模式，校验密钥模式、域名和存储前缀 |
+| `aliyun-membership-api/src/payments-repository.cjs` | 按环境持久化和读取码池，兼容旧 staging 池 |
+| `aliyun-membership-api/src/payments.cjs` | 按环境验证价格、订单、webhook 与回执 |
+| `aliyun-membership-api/src/runtime.cjs` | 将环境传入支付存储层，只挂接本环境付费码 |
+| `aliyun-membership-api/ram-production-payments-policy.json`（新增） | 正式支付前缀的最小 RAM 权限模板；未应用 |
+| `src/app/components/MembershipUnlockModal.tsx` | 统一价、空码/错码红字、购买页入口，价格复用现有套餐 JSON |
+| `src/app/pages/PurchasePage.tsx` | 删除「持续更新」，保留「会员期内新增免费同步解锁」 |
+| `src/data/payments/client.ts` | 支持正式订单 ID 的结账与带凭证回执 |
+| `aliyun-membership-api/test/payment-issuance.test.cjs` | 码池容量、格式、旧池兼容、并发和两套存储/兑换隔离测试 |
+| `aliyun-membership-api/test/payments.test.cjs` | 正式支付流程及错误环境配置测试（Stripe 全部 mock） |
+| `tools/payments/client.test.mjs` | 正式订单回执测试及合法 session ID fixture |
+| `tools/payments/unlock.test.mjs`（新增） | 模拟空码/错码提交、红字及无空码请求、购买入口和统一价 |
+| `tools/payments/ui.test.mjs` | 更新购买页文案验收；在测试中模拟非测试分支 |
+| `tools/payments/membership-status.test.mjs` | 在测试中模拟非测试分支，适配已合入的 TEST_MODE 开关 |
+| `aliyun-membership-api/README.md` | 本次文件清单、环境区分及用户手动部署步骤 |
+
+本地自查：后端 39 项、前端支付/解锁相关 22 项全部通过；未执行网站 build、ZIP 打包或线上调用。原有设备数 3、`TEST_MODE=true`、体验版开关及实际环境变量保持不变。
+
+### 环境边界
+
+| 配置/数据 | staging（默认，兼容当前部署） | production（必须显式选择） |
+| --- | --- | --- |
+| `PAYMENTS_ENVIRONMENT` | `staging`，未设置也按此处理 | `production` |
+| `STRIPE_SECRET_KEY` | `sk_test_…` / `rk_test_…` | `sk_live_…` / `rk_live_…` |
+| `PAYMENTS_SITE_ORIGIN` | `https://staging.learnyzenglish.com`，本地测试允许 localhost | `https://learnyzenglish.com` |
+| `PAYMENTS_DATA_PREFIX` | `_private/payments-staging` | `_private/payments-production` |
+| 码池标识 | `staging-code-pool-v1` | `production-code-pool-v1` |
+| 新池容量 / 新码前缀 | 100 / `YZ-TEST-` | 10,000 / `YZ-Y-` |
+| Checkout metadata.integration | `yz-membership-staging-v1` | `yz-membership-production-v1` |
+
+新池在首次履约时惰性生成，并以 OSS create-only 保存；多个实例并发只会使用同一份已保存的池。原 staging 池沿用原路径和内容，已有 `YZ-Y-…` 测试码不迁移、不重写。两种新码的随机部分均为 24 位十六进制；明文仅存私有支付数据与邮件记录，不打进前端。
+
+配置的前缀必须在对应环境根路径下（可以增加子目录），不能跨环境或包含 `..`。Checkout 价格模式、session ID、webhook livemode 和 integration 一并校验；订单、邮箱续期、回执、发码流水、邮件及发送状态全部由同一环境前缀隔离。Stripe 的 Price ID 和 webhook secret 也需由部署者选取对应模式的值。正式模式不能直接拿测试付款来发正式码。
+
+10,000 是首次正式池容量，现有池不会因升级自动覆盖或补池。池耗尽返回可重试的履约错误，不复用已售码，也不回退测试池；扩容需另行追加私有码池。相同邮箱续费复用本环境原码；同一订单重复回调不会重复发码或重复延长。
+
+### 手动部署步骤清单（由用户执行）
+
+1. 本地确认工作分支 `codex/visual-refresh` 已包含 `65ecd53`。可复跑 `npm test --prefix aliyun-membership-api` 与 `node --test tools/payments/*.test.mjs`。不要上传原有 `api.zip`。
+2. **先只部署 staging 函数** `yz-english-membership-api-staging`：按上文重建上传包，将 `src/`、`config/`、`node_modules/`、`package.json`、`package-lock.json` 放 ZIP 根目录；不包含 `.env`、测试数据或缓存。保留现有启动方式 `npm run start` / 9000。
+3. 在 staging 函数控制台手动核对：`PAYMENTS_ENVIRONMENT=staging`、测试 Stripe secret/Price IDs/webhook secret、staging origin 与 `_private/payments-staging` 前缀，保持 staging RAM 权限。DirectMail 沿用既有配置。不改体验版正式函数的 `LEARNING_DISABLED`、设备限制、密钥或路由。
+4. 前端统一价、错误反馈和入口已改。`src/config/site.ts` 的 `TEST_MODE=true` **未改**；非测试价格分支在它为 false 时显示。若要验购买和非测试弹窗，由用户在 staging 验证版本手动设为 false，再执行 `npm run deploy:staging`（此脚本自己 build 并只同步 `yz-english-site-staging`，不另做一次 build）。前端 staging API 配置继续沿用现行设置。
+5. staging 验收：空码红字且不发兑换请求；错码红字；「了解一下会员」进 `/membership`；年卡 149 / 双年卡 249 且无终身/月卡旧价；会员包含文案无「持续更新」。用 Stripe 测试支付跑下单 → 成功页发码 → 邮件送达 → **staging** 站兑换。重放同一订单只产生一份发码，同邮箱续费复用码。已有池发出的旧 staging 格式仍有效。
+6. staging 通过后先反馈结果，**本清单不执行正式发布**。正式开卖当天，用户另行授权并手动选择生产模式、正式 Price IDs/secret/webhook、正式 origin 与 `_private/payments-production`，给正式函数角色增配 `ram-production-payments-policy.json` 中的私有前缀权限（该 JSON 仅为模板，本轮未应用），然后重建和部署正式函数。不要移动、复用或复制 staging 池/流水到正式前缀。会员原有验证、设备和学习数据前缀不做迁移。
+7. 真正正式付款 → 正式池发码 → 邮件 → 正式站兑换，需要在用户手动正式部署之后验收；源码的 mock 测试不代表已通过线上验收。staging 支付不能跨到正式池，staging 付费码不能当正式付费码使用。
+
+界面和后端开关是两件事：`TEST_MODE` 控制购买界面，`PAYMENTS_ENVIRONMENT` 控制后端支付/码池。关闭前者不会自动打开正式支付，也不会修改正式函数配置。

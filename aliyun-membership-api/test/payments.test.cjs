@@ -8,19 +8,21 @@ const { MemoryPaymentRepository, OssPaymentRepository } = require('../src/paymen
 const secret = 'whsec_local_test_fixture';
 const baseConfig = loadPaymentConfig({ STRIPE_SECRET_KEY: 'sk_test_local_fixture', STRIPE_WEBHOOK_SECRET: secret,
   STRIPE_PRICE_YEAR_ID: 'price_testYear', STRIPE_PRICE_TWO_YEAR_ID: 'price_testTwoYear' });
-function setup() {
-  const config = structuredClone(baseConfig);
-  const repository = new MemoryPaymentRepository(), requests = [];
-  const sessionId = 'cs_test_checkoutFixture123';
-  const stripe = { prices: { retrieve: async id => { const plan = config.plans.find(p => p.priceId === id); return { livemode: false, active: true, type: 'one_time', currency: plan.currency, unit_amount: plan.amount }; } },
-    checkout: { sessions: { create: async (input, options) => { requests.push({ input, options }); return { id: sessionId, livemode: false, url: `https://checkout.stripe.com/c/pay/${sessionId}` }; },
+function setup(environment = 'staging') {
+  const live = environment === 'production';
+  const config = live ? loadPaymentConfig({ STRIPE_SECRET_KEY: 'sk_live_local_fixture', STRIPE_WEBHOOK_SECRET: secret,
+    STRIPE_PRICE_YEAR_ID: 'price_liveYear', STRIPE_PRICE_TWO_YEAR_ID: 'price_liveTwoYear', PAYMENTS_ENVIRONMENT: environment }) : structuredClone(baseConfig);
+  const repository = new MemoryPaymentRepository(environment), requests = [];
+  const sessionId = `cs_${live ? 'live' : 'test'}_checkoutFixture123`;
+  const stripe = { prices: { retrieve: async id => { const plan = config.plans.find(p => p.priceId === id); return { livemode: live, active: true, type: 'one_time', currency: plan.currency, unit_amount: plan.amount }; } },
+    checkout: { sessions: { create: async (input, options) => { requests.push({ input, options }); return { id: sessionId, livemode: live, url: `https://checkout.stripe.com/c/pay/${sessionId}` }; },
       listLineItems: async () => ({ data: [{ quantity: 1, price: { id: requests[0].input.line_items[0].price } }] }) } }, webhooks: Stripe.webhooks };
   const app = createPaymentApp({ stripe, repository, config, codePepper: "unit-pepper-at-least-32-characters-long" });
   const requestId = crypto.randomUUID(), receiptToken = crypto.randomBytes(32).toString('base64url');
   const req = (path, method = 'GET', body, headers = {}) => app({ path, method, body, ip: 'fixture-ip', headers: { origin: config.siteOrigin, ...headers } });
   const checkout = () => req('/v1/payments/checkout', 'POST', JSON.stringify({ planId: 'two_year', requestId, receiptToken }));
-  const event = () => ({ id: 'evt_unit_fixture', type: 'checkout.session.completed', livemode: false, created: Math.floor(Date.now() / 1000), data: { object: {
-    id: sessionId, mode: 'payment', livemode: false, payment_status: 'paid', currency: 'cny', amount_total: 24900, amount_subtotal: 24900,
+  const event = () => ({ id: 'evt_unit_fixture', type: 'checkout.session.completed', livemode: live, created: Math.floor(Date.now() / 1000), data: { object: {
+    id: sessionId, mode: 'payment', livemode: live, payment_status: 'paid', currency: 'cny', amount_total: 24900, amount_subtotal: 24900,
     payment_intent: 'pi_unit_fixture', customer_details: { email: ' Buyer@Example.com ' }, metadata: requests[0].input.metadata } } });
   const hook = e => {
     const payload = JSON.stringify(e), signature = Stripe.webhooks.generateTestHeaderString({ payload, secret });
@@ -88,7 +90,7 @@ test('return URL alone cannot mark paid or reveal orders; status requires the re
   const headers = { authorization: `Bearer ${f.receiptToken}` };
   assert.equal(body(await f.req(path, 'GET', undefined, headers)).status, 'pending');
   await f.hook(f.event());const result = await f.req(path, 'GET', undefined, headers);
-  assert.equal(body(result).status, 'paid');assert.equal(body(result).email, undefined);assert.equal(body(result).code, undefined);assert.match(body(result).membership.code, /^YZ-Y-/);assert.equal(body(result).emailStatus, 'pending_configuration');
+  assert.equal(body(result).status, 'paid');assert.equal(body(result).email, undefined);assert.equal(body(result).code, undefined);assert.match(body(result).membership.code, /^YZ-TEST-/);assert.equal(body(result).emailStatus, 'pending_configuration');
 });
 test('storage failure makes webhook retryable, and retry then confirms once', async () => {
   const f = setup();await f.checkout();const original = f.repository.recordPaidOnce.bind(f.repository);let failures = 1;
@@ -118,4 +120,35 @@ test('price rotation preserves outstanding checkouts, including pre-snapshot leg
     const publicPlans = body(await f.req('/v1/payments/plans')).plans;
     assert.ok(publicPlans.every(p => !('legacyPriceIds' in p) && !('priceId' in p)));
   }
+});
+
+test('production is explicit and rejects mixed keys, origins and storage namespaces', () => {
+  const env = { STRIPE_SECRET_KEY: 'sk_live_fixture', STRIPE_WEBHOOK_SECRET: secret, STRIPE_PRICE_YEAR_ID: 'price_year', STRIPE_PRICE_TWO_YEAR_ID: 'price_twoYear', PAYMENTS_ENVIRONMENT: 'production' };
+  const config = loadPaymentConfig(env);
+  assert.equal(config.prefix, '_private/payments-production');
+  assert.equal(config.siteOrigin, 'https://learnyzenglish.com');
+  for (const patch of [{ PAYMENTS_ENVIRONMENT: 'prod' }, { STRIPE_SECRET_KEY: 'sk_test_fixture' },
+    { PAYMENTS_SITE_ORIGIN: 'https://staging.learnyzenglish.com' }, { PAYMENTS_SITE_ORIGIN: 'http://localhost:5173' },
+    { PAYMENTS_DATA_PREFIX: '_private/payments-staging' }, { PAYMENTS_DATA_PREFIX: '_private/payments-production/../payments-staging' }]) {
+    assert.throws(() => loadPaymentConfig({ ...env, ...patch }));
+  }
+  assert.throws(() => loadPaymentConfig({ ...env, PAYMENTS_ENVIRONMENT: 'staging', STRIPE_SECRET_KEY: 'sk_test_fixture', PAYMENTS_DATA_PREFIX: '_private/payments-production' }));
+});
+test('live checkout, signed webhook and receipt work only in the production environment', async () => {
+  const f = setup('production');
+  assert.equal((await f.checkout()).statusCode, 200);
+  assert.equal(f.requests[0].input.metadata.integration, 'yz-membership-production-v1');
+  assert.ok(f.requests[0].input.success_url.startsWith('https://learnyzenglish.com/'));
+  const wrong = f.event();wrong.livemode = false;
+  assert.equal((await f.hook(wrong)).statusCode, 400);
+  const testSession = f.event();testSession.data.object.id = 'cs_test_checkoutFixture123';
+  assert.equal((await f.hook(testSession)).statusCode, 400);
+  const foreign = f.event();foreign.data.object.metadata = { ...foreign.data.object.metadata, integration: 'yz-membership-staging-v1' };
+  assert.equal((await f.hook(foreign)).statusCode, 200);
+  assert.equal(await f.repository.getPaid(f.sessionId), null);
+  assert.equal((await f.hook(f.event())).statusCode, 200);
+  const receipt = body(await f.req(`/v1/payments/status?session_id=${f.sessionId}`, 'GET', undefined, { authorization: `Bearer ${f.receiptToken}` }));
+  assert.equal(receipt.status, 'paid');assert.match(receipt.membership.code, /^YZ-Y-/);
+  assert.equal(f.repository.issued.length, 1);
+  assert.equal((await f.req('/v1/payments/status?session_id=cs_test_checkoutFixture123')).statusCode, 404);
 });

@@ -10,7 +10,7 @@ import '@/styles/learning.css';
 import '@/styles/payments.css';
 
 const benefits = [
-  '全部 100+ 集真实场景视频（看病、家长会、购物、安家……持续更新，会员期内新增免费同步解锁）',
+  '全部 100+ 集真实场景视频（看病、家长会、购物、安家……会员期内新增免费同步解锁）',
   '精听 ＋ 挖空听写 ＋ 锁屏听（逐句练，跟上每一句）',
   '每集配套讲义 PDF（可下载、可打印）',
   '锦囊库全开（表达 · 词伙 · 词汇，全部提炼自场景原句）',
@@ -73,7 +73,7 @@ export function PurchasePage() {
     <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>
     <div className="payment-grid">
       <div className="payment-benefits-column"><section className="learning-card payment-card"><h2>会员包含</h2>
-        <ul className="payment-benefits">{benefits.map(text => <li key={text}><span><Check size={13} strokeWidth={2.5} aria-hidden="true" /></span><p>{text.split('持续更新').map((part, index) => <span key={index}>{index > 0 && <span className="whitespace-nowrap">持续更新</span>}{part}</span>)}</p></li>)}</ul>
+        <ul className="payment-benefits">{benefits.map(text => <li key={text}><span><Check size={13} strokeWidth={2.5} aria-hidden="true" /></span><p>{text}</p></li>)}</ul>
       </section>
       <p className="payment-trust">我们希望你每次续费，都是因为它真的有用。不支持无理由退款，详见<Link to="/refund-policy">《退款政策》</Link>与<Link to="/terms">《服务条款》</Link>。</p>
       </div>

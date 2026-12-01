@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { membershipErrorMessage, membershipTypeLabel, redeemMembershipCode } from "@/data/membership";
 import { TEST_MODE } from "@/config/site";
+import { defaultPaymentPlans, formatPaymentPrice } from "@/data/payments/client";
 import { MEMBERSHIP_CODE_CHANGE_EVENT, saveMembershipDisplayCode } from "./membership-code-display";
 
 export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlocked?: () => void; initialCode?: string }) {
@@ -13,10 +14,16 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
   const [submitting, setSubmitting] = useState(false);
   const [qrMissing, setQrMissing] = useState(false);
   const codeInputId = useId();
+  const feedbackId = `${codeInputId}-feedback`;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
+    if (!code.trim()) {
+      setIsSuccess(false);
+      setMessage("请输入会员码");
+      return;
+    }
     setSubmitting(true);
     setMessage("");
     try {
@@ -53,7 +60,9 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
           <input
             id={codeInputId}
             value={code}
-            onChange={event => setCode(event.target.value)}
+            onChange={event => { setCode(event.target.value); setMessage(""); setIsSuccess(false); }}
+            aria-invalid={Boolean(message && !isSuccess)}
+            aria-describedby={message ? feedbackId : undefined}
             placeholder="输入你的专属兑换码"
             autoComplete="off"
             className="h-11 w-full rounded-[14px] border border-border bg-background px-4 text-[16px] font-semibold uppercase tracking-[.06em] text-primary outline-none transition-colors placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary/45 sm:h-12"
@@ -62,11 +71,14 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
             {submitting ? "正在验证…" : "解锁"} {!submitting && <ArrowRight size={16} />}
           </button>
           {message && (
-            <p role="status" className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${isSuccess ? "text-primary" : "text-[#A13D32]"}`}>
+            <p id={feedbackId} role={isSuccess ? "status" : "alert"} className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${isSuccess ? "text-primary" : "text-[#A13D32]"}`}>
               {isSuccess && <CheckCircle2 size={14} />}{message}
             </p>
           )}
         </form>
+        <Link to="/membership" className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline">
+          还没有会员码？了解一下会员 <ArrowRight size={14} aria-hidden="true" />
+        </Link>
         <p className="mt-3 border-t border-primary/10 pt-3 text-[11px] font-medium leading-5 text-muted-foreground sm:mt-7 sm:pt-5 sm:text-xs sm:leading-6">
           <strong className="font-bold text-primary">换设备了？</strong> 在新设备上重新输入同一个码，就能继续学。
         </p>
@@ -95,18 +107,12 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
             <h3 className="mt-1.5 font-sans text-xl font-bold text-primary sm:mt-3 sm:text-2xl">开通会员</h3>
             <p className="mt-2 text-xs leading-relaxed text-secondary-foreground sm:mt-4 sm:text-sm">会员可学全部场景：完整视频 + 逐句精听 + 配套讲义 PDF。</p>
             <div className="mt-2 overflow-hidden rounded-[14px] border border-primary/15 bg-white/55 text-xs font-black text-primary sm:mt-4 sm:text-sm">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-primary/10 px-4 py-2.5">
-                <span>创始会员</span>
-                <span className="whitespace-nowrap">¥199 终身（限 50 席）</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 border-b border-primary/10 px-4 py-2.5">
-                <span>年会员</span>
-                <span className="whitespace-nowrap">¥99/年</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 px-4 py-2.5">
-                <span>月会员</span>
-                <span className="whitespace-nowrap">¥12.9/月</span>
-              </div>
+              {defaultPaymentPlans.map((plan, index) => (
+                <div key={plan.id} className={`flex items-baseline justify-between gap-4 px-4 py-2.5 ${index < defaultPaymentPlans.length - 1 ? "border-b border-primary/10" : ""}`}>
+                  <span>{plan.name}</span>
+                  <span className="whitespace-nowrap">{formatPaymentPrice(plan.amount)}／{plan.period}</span>
+                </div>
+              ))}
             </div>
             <p className="mt-3 text-xs font-bold leading-6 text-secondary-foreground sm:mt-5 sm:text-sm sm:leading-8">
               ① 扫码添加 Aria 企业微信<br />

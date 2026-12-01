@@ -30,14 +30,14 @@ export async function startCheckout(planId: string): Promise<string> {
   const response = await fetch(`${API}/v1/payments/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planId, requestId: draft.requestId, receiptToken: draft.receiptToken }) });
   if (!response.ok) throw new Error('checkout_unavailable');
   const data = await response.json();
-  if (new URL(data.url).origin !== 'https://checkout.stripe.com' || !/^cs_test_/.test(data.sessionId)) throw new Error('checkout_unavailable');
+  if (new URL(data.url).origin !== 'https://checkout.stripe.com' || !/^cs_(?:test|live)_[A-Za-z0-9_]{8,240}$/.test(data.sessionId)) throw new Error('checkout_unavailable');
   sessionStorage.setItem(RECEIPT_KEY + data.sessionId, draft.receiptToken);
   return data.url;
 }
 export interface PaymentReceipt { status: 'pending' | 'paid'; membership?: { code: string; expiresAt: string; planName: string; renewed: boolean }; emailStatus?: string }
 export async function readPaymentReceipt(sessionId: string, signal?: AbortSignal): Promise<PaymentReceipt> {
   const token = sessionStorage.getItem(RECEIPT_KEY + sessionId);
-  if (!token || !API || !/^cs_test_/.test(sessionId)) throw new Error('receipt_unavailable');
+  if (!token || !API || !/^cs_(?:test|live)_[A-Za-z0-9_]{8,240}$/.test(sessionId)) throw new Error('receipt_unavailable');
   const response = await fetch(`${API}/v1/payments/status?session_id=${encodeURIComponent(sessionId)}`, {
     headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal,
   });

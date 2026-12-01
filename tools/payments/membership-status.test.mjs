@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 
 const code = (await build({ entryPoints: ['src/app/components/MembershipStatusCard.tsx'], bundle: true, format: 'cjs', platform: 'node', write: false,
+  plugins: [{name: 'non-test-copy', setup(b) { b.onLoad({filter: /[\\/]config[\\/]site\.ts$/}, () => ({contents: 'export const TEST_MODE = false;', loader: 'ts'})); }}],
   alias: { '@': new URL('../../src', import.meta.url).pathname }, external: ['react', 'react-router'], loader: { '.css': 'empty' }, jsx: 'automatic' })).outputFiles[0].text;
 const m = { exports: {} }; new Function('require', 'module', 'exports', code)(createRequire(import.meta.url), m, m.exports);
 const now = Date.parse('2026-11-23T12:00:00Z');
