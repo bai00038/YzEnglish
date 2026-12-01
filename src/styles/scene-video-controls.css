@@ -18,9 +18,9 @@
 /* Keep existing subtitle/episode-loop buttons clickable above the picture hit area. */
 .scene-page .scene-video-controls { z-index: 20; }
 .scene-page .scene-video-subtitle { z-index: 11; transition: bottom .3s ease; }
-/* 40px controls + 18px gradient + safe-area padding + 8px caption gap.
+/* Clear the 40px button row by 2px; the transparent gradient needs no caption clearance.
    Reuse the transport's actual visibility state, including pause and dragging. */
-.scene-page .scene-transport[data-controls-visible="true"] ~ .scene-video-subtitle { bottom: calc(40px + 18px + var(--scene-transport-bottom-padding, 6px) + 8px) !important; }
+.scene-page .scene-transport[data-controls-visible="true"] ~ .scene-video-subtitle { bottom: calc(40px + var(--scene-transport-bottom-padding, 6px) + 2px) !important; }
 @media (prefers-reduced-motion: reduce) {
   .scene-page .scene-video-subtitle { transition: none; }
 }
