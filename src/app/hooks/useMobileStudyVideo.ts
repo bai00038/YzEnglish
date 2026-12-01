@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { dictationRevealDelta } from './dictation-viewport';
 
+const STUDY_DOCK_GAP = 24;
+
 function isDictationInput(element: Element | null): element is HTMLInputElement | HTMLTextAreaElement {
   return (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) && Boolean(element.closest('.dictation-practice-card'));
 }
@@ -119,7 +121,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     let releaseGesture = false;
     let touchY = 0;
     let frame = 0;
-    const target = () => window.innerWidth * 9 / 16 + 8;
+    const target = () => window.innerWidth * 9 / 16 + STUDY_DOCK_GAP;
     let previous = section.getBoundingClientRect().top - target();
     const dismiss = () => {
       snapped = false;
@@ -196,7 +198,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     if (!section) return;
     const rect = section.getBoundingClientRect();
     const frameHeight = section.closest('.scene-page')?.querySelector('.scene-video-frame')?.getBoundingClientRect().height ?? 0;
-    const safeTop = frameHeight + 8;
+    const safeTop = frameHeight + STUDY_DOCK_GAP;
     const delta = rect.top - safeTop;
     if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
   }, [videoDocked, keyboardOpen, sectionRef]);

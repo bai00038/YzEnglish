@@ -25,7 +25,7 @@ function setup() {
 test('docking aligns once; its own scroll event, repeated entry and viewport drift do not trigger corrections',()=>{
   const s=setup();const initial=s.render();initial.enterStudy();s.render();s.flush();
   assert.equal(s.scrolls.length,1);
-  assert.equal(s.scrolls[0].top,272.625);
+  assert.equal(s.scrolls[0].top,256.625);
   for(const top of [228,224,231,225,227]) {s.setTop(top);s.emit('scroll');}
   initial.enterStudy();s.flush();s.render();
   assert.equal(s.scrolls.length,1);
