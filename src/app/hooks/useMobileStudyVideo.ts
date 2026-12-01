@@ -127,7 +127,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       setStudySnapped(false);
     };
     const snap = () => {
-      if (keyboardOpenRef.current) return;
+      if (keyboardOpenRef.current || snapped) return;
       window.cancelAnimationFrame(frame);
       snapped = true;
       blocked = false;
@@ -136,8 +136,9 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       setStudySnapped(true);
       frame = window.requestAnimationFrame(() => {
         if (keyboardOpenRef.current || isDictationInput(document.activeElement)) { aligning = false; return; }
-        window.scrollBy({ top: section.getBoundingClientRect().top - target(), behavior: 'instant' });
-        previous = 0;
+        // The layout effect owns the single alignment after docking styles
+        // commit. This frame only releases the guard for its scroll event.
+        previous = section.getBoundingClientRect().top - target();
         aligning = false;
       });
     };
@@ -146,8 +147,9 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       const distance = section.getBoundingClientRect().top - target();
       if (keyboardOpenRef.current || aligning || isDictationInput(document.activeElement)) { previous = distance; return; }
       if (snapped) {
-        if (Math.abs(distance) > 1) window.scrollBy({ top: distance, behavior: 'instant' });
-        previous = 0;
+        // Never chase viewport/anchoring drift with another programmatic
+        // scroll: Safari can compensate in the opposite direction forever.
+        previous = distance;
         return;
       }
       if (blocked) {
@@ -195,7 +197,8 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     const rect = section.getBoundingClientRect();
     const frameHeight = section.closest('.scene-page')?.querySelector('.scene-video-frame')?.getBoundingClientRect().height ?? 0;
     const safeTop = frameHeight + 8;
-    window.scrollBy({ top: rect.top - safeTop, behavior: 'instant' });
+    const delta = rect.top - safeTop;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
   }, [videoDocked, keyboardOpen, sectionRef]);
   return { videoDocked, keyboardOpen: mobile && keyboardOpen, viewportTop, enterStudy };
 }
