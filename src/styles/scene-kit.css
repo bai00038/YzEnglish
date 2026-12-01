@@ -21,7 +21,7 @@
 .scene-kit-pronunciation:empty { display: none; }
 .scene-kit-tts, .scene-kit-example-play { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; transition: background-color .15s; }
 .scene-kit-tts { background: transparent; color: #0F3527; }
-.scene-kit-tts svg { width: 19px; height: 19px; }
+.scene-kit-tts svg { display: block; width: 19px; height: 19px; transform: translateY(3px); }
 .scene-kit-example-play { background: transparent; color: #0F3527; }
 .scene-kit-example-play svg { width: 19px; height: 19px; }
 .scene-kit-meaning { margin-top: 10px; font-size: 14px; line-height: 1.65; }
