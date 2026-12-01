@@ -204,7 +204,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   const [repeatLine, setRepeatLine] = useState(false);
   const repeatLineRef = useRef(false);
   const studySectionRef = useRef<HTMLDivElement>(null);
-  const { videoDocked, keyboardOpen, viewportTop, enterStudy } = useMobileStudyVideo(studySectionRef, Boolean(content && canAccessMemberContent && protectedVideoUrl));
+  const { videoDocked, keyboardOpen, viewportTop, enterStudy, ensureStudyVisible } = useMobileStudyVideo(studySectionRef, Boolean(content && canAccessMemberContent && protectedVideoUrl));
   // Continuous video playback may update subtitles, but the sentence
   // listening card stays on sentence 1 until the learner intentionally
   // starts or interacts with sentence-listening practice.
@@ -420,7 +420,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
         sectionTop <= window.innerHeight * 0.55
       ) {
         hasSnapped = true;
-        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        ensureStudyVisible();
       }
     };
 
@@ -433,7 +433,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       window.removeEventListener("scroll", handleScroll);
       if (frameId !== null) window.cancelAnimationFrame(frameId);
     };
-  }, []);
+  }, [ensureStudyVisible]);
 
   // True unmount (navigating away from this page entirely) — the
   // scene-switch effect above only fires on a scene?.id change, not on
@@ -720,12 +720,12 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       cancelRangePlayback();
     }
 
-    window.requestAnimationFrame(() => {
-      if (!enterStudy()) {
-        studySectionRef.current?.scrollIntoView({ behavior: window.matchMedia('(max-width: 768px)').matches ? "instant" : "auto", block: "start" });
-      }
-    });
+    if (!enterStudy()) ensureStudyVisible();
   }
+
+  useEffect(() => {
+    if (sentenceListeningActive && studyTab === "listening") ensureStudyVisible();
+  }, [currentStudyLineIndex, sentenceListeningActive, studyTab, ensureStudyVisible]);
 
   function toggleCurrentStudyLine() {
     if (isCurrentStudyLinePlaying) {
@@ -1173,6 +1173,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
               ) : (
                 <SentenceListeningCard
                   line={currentStudyLine ?? null}
+                  reserveLines={content.dialogue}
                   englishContent={currentStudyLine && <SceneKitText text={currentStudyLine.en} sceneId={scene.externalId ?? ""}
                     anchorStart={currentStudyLineIndex === null ? undefined : dialogueLineRawRanges.get(currentStudyLineIndex)?.start} />}
                   speakerLabel={currentStudySpeakerLabel}

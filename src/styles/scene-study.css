@@ -149,3 +149,22 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-loop-thumb { transition: none; }
 }
+
+/* A loading poster, video metadata and follower replacement never size the slot. */
+.scene-page .scene-video-slot { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.scene-page .scene-video-frame { height: 100%; }
+.scene-page .scene-video-frame > .relative { position: absolute; inset: 0; }
+/* Disable the root smooth-scroll rule and browser anchoring only on scene pages. */
+html:has(.scene-page) { scroll-behavior: auto; overflow-anchor: none; }
+.scene-page { overflow-anchor: none; }
+.scene-page .sentence-reserve { display: contents; visibility: hidden; pointer-events: none; user-select: none; }
+.scene-page .sentence-listening-card .sentence-en { min-height: 2.5em; }
+.scene-page .sentence-listening-card .sentence-zh { min-height: 1.4em; }
+@media (min-width: 481px) {
+  .scene-page .sentence-copy:has(.sentence-reserve) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .scene-page .sentence-copy:has(.sentence-reserve) .sentence-role { grid-area: 1 / 1; }
+  .scene-page .sentence-copy:has(.sentence-reserve) .sentence-en { grid-area: 2 / 1; }
+  .scene-page .sentence-copy:has(.sentence-reserve) .sentence-zh { grid-area: 3 / 1; }
+}
+/* Preserve flow while docked without painting a second black video. */
+.scene-page.is-video-docked .scene-video-slot { background: transparent; }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { studyRevealDelta } from './study-scroll';
 import { dictationRevealDelta } from './dictation-viewport';
 
 function isDictationInput(element: Element | null): element is HTMLInputElement | HTMLTextAreaElement {
@@ -12,6 +13,30 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
   const keyboardOpenRef = useRef(false);
   const [viewportTop, setViewportTop] = useState(0);
   const enterStudyRef = useRef<(() => void) | null>(null);
+  const revealFrame = useRef(0);
+  const ensureStudyVisible = useCallback(() => {
+    if (revealFrame.current || keyboardOpenRef.current) return;
+    revealFrame.current = window.requestAnimationFrame(() => {
+      revealFrame.current = 0;
+      if (keyboardOpenRef.current || isDictationInput(document.activeElement)) return;
+      const section = sectionRef.current;
+      const card = section?.querySelector('.sentence-listening-card');
+      if (!section || !card) return;
+      const page = section.closest('.scene-page');
+      const docked = page?.classList.contains('is-video-docked');
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop ?? 0;
+      const videoHeight = docked ? page?.querySelector('.scene-video-frame')?.getBoundingClientRect().height ?? 0 : 0;
+      const nav = document.querySelector('.mobile-site-nav');
+      const navTop = nav && nav.getBoundingClientRect().top;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const safeBottom = navTop && navTop > top ? Math.min(bottom, navTop) - 12 : bottom - 12;
+      const delta = studyRevealDelta(card.getBoundingClientRect(), top + (videoHeight || 80) + 12, safeBottom);
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'auto' });
+    });
+  }, [sectionRef]);
+  useEffect(() => () => window.cancelAnimationFrame(revealFrame.current), []);
+
   const enterStudy = useCallback(() => {
     if (!enterStudyRef.current) return false;
     enterStudyRef.current();
@@ -129,6 +154,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     const snap = () => {
       if (keyboardOpenRef.current) return;
       window.cancelAnimationFrame(frame);
+      const wasSnapped = snapped;
       snapped = true;
       blocked = false;
       aligning = true;
@@ -136,7 +162,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       setStudySnapped(true);
       frame = window.requestAnimationFrame(() => {
         if (keyboardOpenRef.current || isDictationInput(document.activeElement)) { aligning = false; return; }
-        window.scrollBy({ top: section.getBoundingClientRect().top - target(), behavior: 'instant' });
+        if (wasSnapped) ensureStudyVisible();
         previous = 0;
         aligning = false;
       });
@@ -146,8 +172,9 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       const distance = section.getBoundingClientRect().top - target();
       if (keyboardOpenRef.current || aligning || isDictationInput(document.activeElement)) { previous = distance; return; }
       if (snapped) {
-        if (Math.abs(distance) > 1) window.scrollBy({ top: distance, behavior: 'instant' });
-        previous = 0;
+        // Docking is a one-shot correction. Layout/viewport events must not
+        // lock the page to this coordinate or compensate browser anchoring.
+        previous = distance;
         return;
       }
       if (blocked) {
@@ -187,15 +214,11 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       window.removeEventListener('touchmove', move);
       window.removeEventListener('wheel', wheel);
     };
-  }, [mobile, enabled, sectionRef]);
+  }, [mobile, enabled, sectionRef, ensureStudyVisible]);
+  // Measure only after React has applied the docked size and removed the
+  // start CTA. The RAF guard merges this with a simultaneous line change.
   useLayoutEffect(() => {
-    if (!videoDocked || keyboardOpenRef.current || keyboardOpen) return;
-    const section = sectionRef.current;
-    if (!section) return;
-    const rect = section.getBoundingClientRect();
-    const frameHeight = section.closest('.scene-page')?.querySelector('.scene-video-frame')?.getBoundingClientRect().height ?? 0;
-    const safeTop = frameHeight + 8;
-    window.scrollBy({ top: rect.top - safeTop, behavior: 'instant' });
-  }, [videoDocked, keyboardOpen, sectionRef]);
-  return { videoDocked, keyboardOpen: mobile && keyboardOpen, viewportTop, enterStudy };
+    if (videoDocked && !keyboardOpen) ensureStudyVisible();
+  }, [videoDocked, keyboardOpen, ensureStudyVisible]);
+  return { videoDocked, keyboardOpen: mobile && keyboardOpen, viewportTop, enterStudy, ensureStudyVisible };
 }
