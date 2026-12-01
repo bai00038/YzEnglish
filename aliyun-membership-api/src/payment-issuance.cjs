@@ -1,4 +1,4 @@
-const crypto = require('node:crypto');
+const { randomCodeBody } = require('./code-format.cjs');
 const { keyedHash } = require('./security.cjs');
 const { deviceLimit: DEVICE_LIMIT } = require('../config/membership.json');
 const { paymentEnvironment } = require('./payment-environment.cjs');
@@ -8,7 +8,7 @@ function createCodePool(environment, size = paymentEnvironment(environment).pool
   const policy = paymentEnvironment(environment);
   if (!Number.isSafeInteger(size) || size < 1 || size > 10000) throw new Error('Invalid code pool size');
   const codes = new Set();
-  while (codes.size < size) codes.add(`${policy.live ? 'YZ-Y' : 'YZ-TEST'}-${crypto.randomBytes(12).toString('hex').toUpperCase()}`);
+  while (codes.size < size) codes.add(`${policy.live ? 'YZ-Y' : 'YZ-TEST'}-${randomCodeBody()}`);
   return [...codes];
 }
 function createTestPool(size = 100) { return createCodePool('staging', size); }

@@ -79,7 +79,7 @@ test('production capacity and format are distinct; a paid production code redeem
   const { createCodePool } = require('../src/payment-issuance.cjs');
   const codes = createCodePool('production');
   assert.equal(codes.length, 10000);assert.equal(new Set(codes).size, 10000);
-  assert.ok(codes.every(code => /^YZ-Y-[A-F0-9]{24}$/.test(code)));
+  assert.ok(codes.every(code => /^YZ-Y-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/.test(code)));
   assert.ok(createCodePool('staging', 2).every(code => code.startsWith('YZ-TEST-')));
   const client = storage(), prod = new OssPaymentRepository(client, undefined, 'production'), stage = new OssPaymentRepository(client);
   const issued = await prod.issuePaid(payment('cs_live_redeem'), year, pepper);

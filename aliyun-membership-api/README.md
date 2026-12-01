@@ -71,7 +71,7 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 
 ## 2026-12-01 正式码池代码与手动交付
 
-本轮仅修改源码和运行本地测试。没有生成上传包、创建真实会员码、调用 Stripe/邮件/OSS、部署函数、同步网站或修改实际环境变量。`api.zip` 是原有文件，不能当作本轮的新包。
+以下记录首轮源码交付；后续码格式、邮件与弹窗更新见文末。本轮 API 上传由用户手动完成。
 
 ### 修改文件清单
 
@@ -109,7 +109,7 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 | 新池容量 / 新码前缀 | 100 / `YZ-TEST-` | 10,000 / `YZ-Y-` |
 | Checkout metadata.integration | `yz-membership-staging-v1` | `yz-membership-production-v1` |
 
-新池在首次履约时惰性生成，并以 OSS create-only 保存；多个实例并发只会使用同一份已保存的池。原 staging 池沿用原路径和内容，已有 `YZ-Y-…` 测试码不迁移、不重写。两种新码的随机部分均为 24 位十六进制；明文仅存私有支付数据与邮件记录，不打进前端。
+新池在首次履约时惰性生成，并以 OSS create-only 保存；多个实例并发只会使用同一份已保存的池。原 staging 池沿用原路径和内容，已有 `YZ-Y-…` 测试码不迁移、不重写。新码随机部分为 `XXXX-XXXX`（8 位，31 字符集：大写字母去 I/L/O，数字去 0/1），使用 crypto.randomInt 无偏采样；明文仅存私有支付数据与邮件记录，不打进前端。
 
 配置的前缀必须在对应环境根路径下（可以增加子目录），不能跨环境或包含 `..`。Checkout 价格模式、session ID、webhook livemode 和 integration 一并校验；订单、邮箱续期、回执、发码流水、邮件及发送状态全部由同一环境前缀隔离。Stripe 的 Price ID 和 webhook secret 也需由部署者选取对应模式的值。正式模式不能直接拿测试付款来发正式码。
 
@@ -126,3 +126,11 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 7. 真正正式付款 → 正式池发码 → 邮件 → 正式站兑换，需要在用户手动正式部署之后验收；源码的 mock 测试不代表已通过线上验收。staging 支付不能跨到正式池，staging 付费码不能当正式付费码使用。
 
 界面和后端开关是两件事：`TEST_MODE` 控制购买界面，`PAYMENTS_ENVIRONMENT` 控制后端支付/码池。关闭前者不会自动打开正式支付，也不会修改正式函数配置。
+
+## 2026-12-01 上线前三件套更新
+
+- `src/code-format.cjs` 共用随机码身；`src/payment-issuance.cjs` 保持环境前缀、容量和去重；`scripts/create-code.cjs` 只替换默认随机部分（默认 `YZ-` 前缀、`--code` 自定义值、类型/有效期等参数保持）。未改 `payments-repository.cjs`、兑换或查码逻辑；已有 staging 池继续发旧格式码是预期行为。
+- `src/payment-mail.cjs` 只更新新购/续费标题、副标题及底部小字；主题、模板结构、按钮保持。已有 outbox 邮件不重写。
+- 非 TEST_MODE 解锁面板两档价格复用 `startCheckout(planId)`，有等待、重复点击拦截、失败提示及返回页复位；企微二维码仅作付款帮助。测试面板及 `TEST_MODE=true` 保持不变。
+- 前端用 `npm run deploy:staging`（内部先 build:staging，再只同步 staging 桶，排除运行时 announcements）。API ZIP 放 `aliyun-membership-api/api.zip`，根目录包含 src、config、scripts、node_modules 和两份 package 文件，不包含 .env、私有数据或测试文件；函数上传由用户手动完成。
+- 本地格式样例未登记为可兑换码，也未写入任一 OSS 码池。

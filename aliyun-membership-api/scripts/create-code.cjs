@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-const { keyedHash, normalizeCode, randomId } = require("../src/security.cjs");
+const { keyedHash, normalizeCode } = require("../src/security.cjs");
+const { randomCodeBody } = require('../src/code-format.cjs');
 const { OssMembershipRepository, createOssClient } = require("../src/repository.cjs");
 const { deviceLimit: DEVICE_LIMIT } = require('../config/membership.json');
 
@@ -13,7 +14,7 @@ async function main() {
   if (!pepper || pepper.length < 32) throw new Error("CODE_PEPPER must be set and at least 32 characters");
   const type = arg("type", "month");
   if (!["founder", "year", "month"].includes(type)) throw new Error("--type must be founder, year, or month");
-  const plainCode = normalizeCode(arg("code", `YZ-${randomId(12).toUpperCase()}`));
+  const plainCode = normalizeCode(arg("code", `YZ-${randomCodeBody()}`));
   const expiresAt = type === "founder" ? null : arg("expires", "");
   if (type !== "founder" && !Number.isFinite(Date.parse(expiresAt))) throw new Error("--expires must be an ISO date");
   const maxDevices = Number(arg("max-devices", String(DEVICE_LIMIT)));

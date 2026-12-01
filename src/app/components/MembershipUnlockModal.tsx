@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, LockKeyhole, QrCode } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, CheckCircle2, LoaderCircle, LockKeyhole, QrCode } from "lucide-react";
 import { Link } from "react-router";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { membershipErrorMessage, membershipTypeLabel, redeemMembershipCode } from "@/data/membership";
 import { TEST_MODE } from "@/config/site";
-import { defaultPaymentPlans, formatPaymentPrice } from "@/data/payments/client";
+import { defaultPaymentPlans, formatPaymentPrice, startCheckout } from "@/data/payments/client";
+import { subscribeCheckoutReturn } from "@/data/payments/checkout-return";
 import { MEMBERSHIP_CODE_CHANGE_EVENT, saveMembershipDisplayCode } from "./membership-code-display";
 
 export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlocked?: () => void; initialCode?: string }) {
@@ -15,6 +16,27 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
   const [qrMissing, setQrMissing] = useState(false);
   const codeInputId = useId();
   const feedbackId = `${codeInputId}-feedback`;
+  const [checkoutPlan, setCheckoutPlan] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState("");
+  const checkoutInFlight = useRef(false);
+  useEffect(() => subscribeCheckoutReturn(window, () => checkoutInFlight.current, () => {
+    checkoutInFlight.current = false;
+    setCheckoutPlan(null);
+    setCheckoutError("");
+  }), []);
+
+  async function checkout(planId: string) {
+    if (TEST_MODE || checkoutInFlight.current) return;
+    checkoutInFlight.current = true;
+    setCheckoutPlan(planId);
+    setCheckoutError("");
+    try { window.location.assign(await startCheckout(planId)); }
+    catch {
+      checkoutInFlight.current = false;
+      setCheckoutPlan(null);
+      setCheckoutError("暂时无法前往安全结账，请重试，或扫码联系我们。");
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,23 +130,24 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
             <p className="mt-2 text-xs leading-relaxed text-secondary-foreground sm:mt-4 sm:text-sm">会员可学全部场景：完整视频 + 逐句精听 + 配套讲义 PDF。</p>
             <div className="mt-2 overflow-hidden rounded-[14px] border border-primary/15 bg-white/55 text-xs font-black text-primary sm:mt-4 sm:text-sm">
               {defaultPaymentPlans.map((plan, index) => (
-                <div key={plan.id} className={`flex items-baseline justify-between gap-4 px-4 py-2.5 ${index < defaultPaymentPlans.length - 1 ? "border-b border-primary/10" : ""}`}>
+                <button key={plan.id} type="button" disabled={Boolean(checkoutPlan)} onClick={() => { void checkout(plan.id); }}
+                  aria-label={`${plan.name} ${formatPaymentPrice(plan.amount)}，前往安全结账`}
+                  className={`flex min-h-12 w-full items-center justify-between gap-4 px-4 py-2.5 text-left transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary disabled:cursor-wait disabled:opacity-65 ${index < defaultPaymentPlans.length - 1 ? "border-b border-primary/10" : ""}`}>
                   <span>{plan.name}</span>
-                  <span className="whitespace-nowrap">{formatPaymentPrice(plan.amount)}／{plan.period}</span>
-                </div>
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">{formatPaymentPrice(plan.amount)}／{plan.period}
+                    {checkoutPlan === plan.id ? <LoaderCircle size={16} className="animate-spin" aria-label="正在前往安全结账" /> : <ArrowRight size={16} aria-hidden="true" />}
+                  </span>
+                </button>
               ))}
             </div>
-            <p className="mt-3 text-xs font-bold leading-6 text-secondary-foreground sm:mt-5 sm:text-sm sm:leading-8">
-              ① 扫码添加 Aria 企业微信<br />
-              ② 微信转账付款<br />
-              ③ Aria 发你专属兑换码，回来输入即可解锁
-            </p>
-            <div className="mt-3 flex items-center gap-3 sm:mt-5 sm:gap-5">
-              <div className="relative grid h-24 w-24 flex-none place-items-center overflow-hidden rounded-[12px] border border-primary/15 bg-white p-0.5 sm:h-32 sm:w-32 sm:rounded-[14px]">
+            {checkoutError && <p role="alert" className="mt-3 text-xs font-semibold text-[#A13D32]">{checkoutError}</p>}
+            <p className="mt-3 text-xs leading-6 text-secondary-foreground sm:text-sm">选择时长，前往安全结账。付款后，会员码会发到你的邮箱。</p>
+            <div className="mt-5 flex items-center gap-3 border-t border-primary/10 pt-4 sm:mt-6">
+              <div className="relative grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-[12px] border border-primary/15 bg-white p-0.5">
                 {!qrMissing && <img src="/images/wecom-qr.png" alt="企业微信二维码" className="h-full w-full object-contain" onError={() => setQrMissing(true)} />}
                 {qrMissing && <div className="text-center text-primary"><QrCode className="mx-auto h-9 w-9" /><span className="mt-1 block text-[10px] font-bold">企业微信二维码<br />待替换</span></div>}
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">扫码后请备注<br /><strong className="text-primary">YZ English 会员</strong></p>
+              <p className="text-xs leading-relaxed text-muted-foreground">付款遇到问题？扫码问我<br />扫码后请备注：<strong className="text-primary">YZ English 会员</strong></p>
             </div>
           </>
         )}

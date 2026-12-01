@@ -13,9 +13,11 @@ async function panel(testMode = false) {
         export const redeemMembershipCode = code => globalThis.__redeemForTest(code);
         export const membershipTypeLabel = () => '年会员';
         export const membershipErrorMessage = () => '网络暂时无法连接，请检查网络后重试';`, loader: 'ts' }));
-    } }], define: { 'import.meta.env': '{}' } });
+    } }], define: { 'import.meta.env': '{"VITE_PAYMENTS_API_URL":"https://api-staging.learnyzenglish.com"}' } });
   const slots = [];let cursor = 0;
-  const hooks = { ...React, useId: () => 'test-code', useState: initial => {
+  const hooks = { ...React, useEffect: () => {}, useRef: initial => {
+    const i = cursor++;if (!(i in slots)) slots[i] = { current: initial };return slots[i];
+  }, useId: () => 'test-code', useState: initial => {
     const i = cursor++;if (!(i in slots)) slots[i] = initial;
     return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }];
   } };
@@ -46,4 +48,28 @@ test('blank and invalid codes have red inline feedback; blank never calls redemp
     if (!testMode) {assert.match(text(tree), /年卡¥149／年/);assert.match(text(tree), /双年卡¥249／两年/);assert.doesNotMatch(text(tree), /终身|月会员|¥99|¥199|¥12.9/);}
     else assert.match(text(tree), /会员暂未开放购买/);
   }
+});
+
+test('each price row uses shared checkout with its plan ID; duplicate clicks are blocked and failed checkout can retry', async t => {
+  const original = { fetch: globalThis.fetch, sessionStorage: globalThis.sessionStorage, window: globalThis.window };
+  t.after(() => Object.assign(globalThis, original));
+  const assigned = [], requests = [];
+  globalThis.window = { location: { assign: url => assigned.push(url) } };
+  const store = new Map();globalThis.sessionStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const rows = tree => nodes(tree).filter(n => n.type === 'button' && n.props['aria-label']?.includes('前往安全结账'));
+  for (const [index, planId] of [[0, 'year'], [1, 'two_year']]) {
+    const render = await panel(false);let tree = render(), resolveFetch;
+    assert.equal(rows(tree).length, 2);assert.ok(!text(tree).includes('微信转账'));
+    assert.ok(text(tree).includes('付款遇到问题？扫码问我'));
+    globalThis.fetch = async (url, options) => { requests.push({ url, body: JSON.parse(options.body) });return new Promise(resolve => { resolveFetch = resolve; }); };
+    const row = rows(tree)[index], before = requests.length;row.props.onClick();row.props.onClick();
+    tree = render();assert.ok(rows(tree).every(n => n.props.disabled));assert.equal(requests.length, before + 1);
+    assert.equal(requests.at(-1).body.planId, planId);assert.ok(requests.at(-1).url.endsWith('/v1/payments/checkout'));
+    resolveFetch({ ok: true, json: async () => ({ sessionId: 'cs_test_checkoutFixture123', url: 'https://checkout.stripe.com/c/pay/fixture' }) });
+    await new Promise(setImmediate);assert.equal(assigned.at(-1), 'https://checkout.stripe.com/c/pay/fixture');
+  }
+  const render = await panel(false);let tree = render();globalThis.fetch = async () => ({ ok: false });
+  rows(tree)[0].props.onClick();await new Promise(setImmediate);tree = render();
+  assert.ok(text(tree).includes('暂时无法前往安全结账'));assert.ok(rows(tree).every(n => !n.props.disabled));
+  assert.equal(rows((await panel(true))()).length, 0);
 });
