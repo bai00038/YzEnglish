@@ -1173,7 +1173,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
               ) : (
                 <SentenceListeningCard
                   line={currentStudyLine ?? null}
-                  englishContent={currentStudyLine && <SceneKitText text={currentStudyLine.en} sceneId={scene.externalId ?? ""}
+                  englishContent={currentStudyLine && <SceneKitText text={currentStudyLine.en} sceneId={scene.externalId ?? ""} isFreeExperience={scene.isFreeExperience === true}
                     anchorStart={currentStudyLineIndex === null ? undefined : dialogueLineRawRanges.get(currentStudyLineIndex)?.start} />}
                   speakerLabel={currentStudySpeakerLabel}
                   speakerZh={currentStudyIsLearner ? "你" : (currentStudySpeaker?.zh || currentStudySpeakerLabel)}

@@ -70,8 +70,9 @@ function EntryDetails({ entry, occurrence, audioUrl }: { entry: KitEntry; occurr
   </>;
 }
 
-export function SceneKitText({ text, sceneId, anchorStart }: { text: string; sceneId: string; anchorStart?: number }) {
+export function SceneKitText({ text, sceneId, anchorStart, isFreeExperience = false }: { text: string; sceneId: string; anchorStart?: number; isFreeExperience?: boolean }) {
   const { isUnlocked } = useMembershipAccess();
+  const canLookup = isFreeExperience || isUnlocked;
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [entries, setEntries] = useState<KitEntry[]>([]);
   const [audioIndex, setAudioIndex] = useState<Record<string, { audioUrl: string }>>({});
@@ -96,9 +97,9 @@ export function SceneKitText({ text, sceneId, anchorStart }: { text: string; sce
   }, []);
   useEffect(() => { setSelection(null); }, [sceneId]);
   useEffect(() => {
-    if (!isUnlocked) setSelection(null);
+    if (!canLookup) setSelection(null);
     else setUnlockOpen(false);
-  }, [isUnlocked]);
+  }, [canLookup]);
   const matches = useMemo(() => findKitWordMatches(text, sceneId, anchorStart, entries), [text, sceneId, anchorStart, entries]);
   useLayoutEffect(() => {
     if (!selection || mobile) return;
@@ -131,7 +132,7 @@ export function SceneKitText({ text, sceneId, anchorStart }: { text: string; sce
       aria-label={`查看词汇：${match.entry.text}`} aria-haspopup="dialog" aria-expanded={selection?.match === match}
       onPointerDown={event => event.stopPropagation()} onKeyDown={event => { if (event.key === ' ' || event.key === 'Enter') event.stopPropagation(); }} onClick={event => {
         event.stopPropagation();
-        if (!isUnlocked) { setUnlockOpen(true); return; }
+        if (!canLookup) { setUnlockOpen(true); return; }
         setPosition(previous => ({ ...previous, ready: false }));
         setSelection({ match, anchor: event.currentTarget });
       }}>{text.slice(match.start, match.end)}</button></Fragment>;

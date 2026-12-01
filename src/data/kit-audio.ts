@@ -154,7 +154,7 @@ export async function playKitExample(occurrence: KitOccurrence) {
       ?? ranges.find(item => item.start <= start && item.end > start);
     if (!range) throw new Error("这句的播放结束时间暂未就绪");
     let url = entry.video_url;
-    if (SECURE_MEMBERSHIP_ENABLED && !entry.isFreeExperience) {
+    if (SECURE_MEMBERSHIP_ENABLED) {
       url = await requestProtectedAssetUrl(occurrence.sceneId, url);
     }
     await playAudio(id, token, url, start, range.end);
