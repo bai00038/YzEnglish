@@ -1,0 +1,20 @@
+.scene-transport { position: absolute; inset: 0; z-index: 10; pointer-events: none; color: #fff; }
+.scene-transport-surface { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.scene-transport-center { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.55); }
+.scene-transport-center svg { margin-left: 2px; }
+.scene-transport-bar { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 8px; padding: 18px 8px max(6px, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.62) 18px); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.scene-transport-bar.is-visible { opacity: 1; pointer-events: auto; }
+.scene-transport-button { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.scene-transport-button:focus-visible, .scene-transport-progress:focus-visible, .scene-transport-surface:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.scene-transport-time { flex: none; color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.scene-transport-progress { appearance: none; -webkit-appearance: none; display: block; flex: 1 1 0; min-width: 0; height: 40px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: none; }
+.scene-transport-progress::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, #fff 0 var(--scene-played), rgba(255,255,255,.3) var(--scene-played) 100%); }
+.scene-transport-progress::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0005; }
+.scene-transport-progress::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(255,255,255,.3); }
+.scene-transport-progress::-moz-range-progress { height: 4px; border-radius: 999px; background: #fff; }
+.scene-transport-progress::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0005; }
+.scene-transport-progress:disabled { cursor: default; }
+/* Keep existing subtitle/episode-loop buttons clickable above the picture hit area. */
+.scene-page .scene-video-controls { z-index: 20; }
+.scene-page .scene-video-subtitle { z-index: 11; }
+.scene-page .scene-video-frame:is(:fullscreen, :-webkit-full-screen, .is-web-fullscreen) { position: fixed !important; inset: 0 !important; z-index: 10000 !important; width: 100% !important; height: 100dvh !important; aspect-ratio: auto !important; border-radius: 0 !important; background: #000; }

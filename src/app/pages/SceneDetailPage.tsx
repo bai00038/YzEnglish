@@ -18,6 +18,7 @@ import { normalizeKitText } from "@/data/kit";
 import { useMobileStudyVideo } from "@/app/hooks/useMobileStudyVideo";
 import "@/styles/scene-study.css";
 import { SentenceListeningCard } from "@/app/components/SentenceListeningCard";
+import { SceneVideoControls } from "@/app/components/SceneVideoControls";
 import { SceneKitText } from "@/app/components/SceneKitText";
 import { buildSceneSpeakers, normalizeSpeaker, SPEAKER_STYLES } from "@/data/speakerRoles";
 import { getSceneProgressId, readLearningProgress, updateLearningPosition, writeLearningProgress, type LearningStep } from "@/data/learning-progress";
@@ -191,6 +192,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   );
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoFrameRef = useRef<HTMLDivElement | null>(null);
   const attachVideo = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current = video;
     player.attachVideo(video);
@@ -635,6 +637,20 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   function cancelRangePlayback() {
     player.clearRange(); activeEndRef.current = null; activeLineIndexRef.current = null;
   }
+  function toggleEpisodePlayback() {
+    if (!player.paused) { player.pause(); return; }
+    stopKitAudio();
+    cancelRangePlayback();
+    saveLearningPosition("watch");
+    void player.playEpisode();
+  }
+  function seekEpisode(seconds: number) {
+    cancelRangePlayback();
+    player.setMode("episode");
+    setPinnedLineIndex(null);
+    player.seek(seconds);
+    saveLearningPosition("watch", seconds);
+  }
   function playDialogueLine(lineIndex: number, range: { start: number; end: number }, allowRepeat = true) {
     stopKitAudio();
     activeEndRef.current = range.end; activeLineIndexRef.current = lineIndex;
@@ -947,7 +963,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   Sheet, as a poster-style background — never shown as a bare
                   standalone image. ── */}
               <div className="scene-video-slot" style={{ aspectRatio: "16 / 9" }}>
-              <div className="scene-video-frame relative w-full overflow-hidden rounded-[20px] bg-black shadow-[0_16px_40px_rgba(15,53,39,0.12)]" style={{ aspectRatio: "16 / 9" }}>
+              <div ref={videoFrameRef} className="scene-video-frame relative w-full overflow-hidden rounded-[20px] bg-black shadow-[0_16px_40px_rgba(15,53,39,0.12)]" style={{ aspectRatio: "16 / 9" }}>
                 {videoDocked && keyboardOpen && <div className="scene-keyboard-video-bar">
                   <span>{scene.titleZh || scene.titleEn}</span>
                 </div>}
@@ -987,8 +1003,6 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   <div className="relative w-full h-full">
                     <video
                       ref={attachVideo}
-                      controls={!videoDocked}
-                      controlsList="nodownload noremoteplayback"
                       disablePictureInPicture
                       playsInline
                       preload="metadata"
@@ -1000,6 +1014,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     >
                       Your browser does not support video playback.
                     </video>
+                    <SceneVideoControls player={player} frameRef={videoFrameRef} onToggle={toggleEpisodePlayback} onSeek={seekEpisode} />
                     {subtitleLang !== "off" && activeSubtitleLine && (
                       <div className="scene-video-subtitle absolute inset-x-0 bottom-14 md:bottom-16 flex justify-center px-6 pointer-events-none">
                         <div className="max-w-[90%] rounded-lg bg-black/70 px-4 py-2 text-center text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.6)" }}>
