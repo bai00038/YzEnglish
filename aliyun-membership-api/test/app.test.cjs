@@ -253,3 +253,54 @@ test("membership card exit releases even an expired signed device session", asyn
   assert.equal(result.statusCode, 200);assert.equal(repository.devices.has(codeHash), false);
   assert.ok(await repository.getCode(codeHash));
 });
+
+test('anonymous visitors can sign every exact free experience asset without creating a session', async () => {
+  const { app, repository } = setup();
+  repository.claimSession = () => { throw new Error('Free playback must not consume membership devices'); };
+  const freeAssets = require('../config/free-experience-assets.json');
+  for (const [sceneId, keys] of Object.entries(freeAssets)) {
+    for (const objectKey of keys) {
+      const response = await app(request('/v1/content/sign', { method: 'POST', body: { sceneId, objectKey } }));
+      assert.equal(response.statusCode, 200, objectKey);
+      assert.ok(JSON.parse(response.body).url.includes(objectKey));
+      assert.equal(response.headers['Set-Cookie'], undefined);
+      assert.equal(response.headers['Cache-Control'], 'no-store');
+    }
+  }
+});
+
+test('free signing rejects other lessons, unlisted files, traversal and foreign origins', async () => {
+  const { app } = setup();
+  for (const body of [
+    { sceneId: 'HC-06-001', objectKey: 'content/HC-06-001/HC-06-001-audio.mp3', isFreeExperience: true },
+    { sceneId: 'SH-01-005', objectKey: 'content/SH-01-005/unpublished.mp4' },
+  ]) {
+    const response = await app(request('/v1/content/sign', { method: 'POST', body }));
+    assert.equal(response.statusCode, 401);
+    assert.equal(JSON.parse(response.body).error, 'membership_required');
+  }
+  for (const objectKey of [
+    'content/SH-01-005/../HC-06-001/HC-06-001-audio.mp3',
+    'content/HC-06-001/HC-06-001-audio.mp3',
+    'content/SH-01-005//SH-01-005-audio.mp3',
+  ]) {
+    const response = await app(request('/v1/content/sign', { method: 'POST', body: { sceneId: 'SH-01-005', objectKey } }));
+    assert.equal(response.statusCode, 400);
+  }
+  const foreign = request('/v1/content/sign', { method: 'POST', body: {
+    sceneId: 'SH-01-005', objectKey: 'content/SH-01-005/SH-01-005-audio.mp3',
+  } });
+  foreign.headers.origin = 'https://untrusted.example';
+  assert.equal((await app(foreign)).statusCode, 403);
+});
+
+test('expired membership cookies do not block free experience playback', async () => {
+  const { app, advance } = setup();
+  const redeemed = await app(request('/v1/membership/redeem', { method: 'POST', body: { code } }));
+  advance(31 * 24 * 60 * 60 * 1000);
+  const response = await app(request('/v1/content/sign', { method: 'POST', cookie: responseCookies(redeemed), body: {
+    sceneId: 'SH-01-005', objectKey: 'content/SH-01-005/SH-01-005-audio.mp3',
+  } }));
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers['Set-Cookie'], undefined);
+});

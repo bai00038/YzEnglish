@@ -1,4 +1,3 @@
-// Temporary launch controls. Set TEST_MODE to false when membership
-// purchasing is ready to open; redemption-code access remains available
-// in either mode.
-export const TEST_MODE = true;
+// Staging can preview launch UI without changing the default for other builds.
+// This affects presentation only; payment environment is configured by the API.
+export const TEST_MODE = import.meta.env.VITE_TEST_MODE !== 'false';

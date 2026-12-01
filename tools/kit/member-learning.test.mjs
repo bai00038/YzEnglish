@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
@@ -10,8 +10,12 @@ const { MemoryMembershipRepository } = require('../../aliyun-membership-api/src/
 const { keyedHash } = require('../../aliyun-membership-api/src/security.cjs');
 const config = { allowedOrigins: ['https://staging.learnyzenglish.com'], sessionSecret: 's'.repeat(48), codePepper: 'p'.repeat(48) };
 const code = 'YZ-LEARNING-TEST';
-const repository = new MemoryMembershipRepository({ [keyedHash(config.codePepper, code)]: { type: 'founder', expiresAt: null } });
-const app = createApp({ repository, config, objectSigner: {} });
+let repository, app;
+beforeEach(() => {
+  // Each scenario gets its own accounts, device slots and rate limiter.
+  repository = new MemoryMembershipRepository({ [keyedHash(config.codePepper, code)]: { type: 'founder', expiresAt: null } });
+  app = createApp({ repository, config, objectSigner: {} });
+});
 let source = fs.readFileSync(new URL('../../src/data/member-learning.ts', import.meta.url), 'utf8').replace("import { useSyncExternalStore } from 'react';", 'const useSyncExternalStore = () => {};').replace('import.meta.env.VITE_MEMBERSHIP_API_URL', '"https://api.test"');
 const compiled = (await transform(source, { loader: 'ts', format: 'cjs' })).code;
 async function client(storage = new Map(), suppliedCookie) {
@@ -60,8 +64,6 @@ test('client migration, two browser refresh, offline queue, account-local detail
   reloaded.api.deactivateMemberLearning(); assert.equal(reloaded.api.memberProgress(), null);
 });
 test('corrupt local fallback does not prevent valid legacy progress migration', async () => {
-  // Independent code/device slots for this test.
-  await repository.putCode(keyedHash(config.codePepper, 'YZ-LEARNING-TEST'), { type: 'founder', expiresAt: null, maxDevices: 20 });
   const storage = new Map([
     ['yz_progress_HC-06-002', JSON.stringify({ percent: 65, updatedAt: '2026-11-04T00:00:00.000Z' })],
     ['yz_kit_learned', '{"broken":true}'], ['yz_kit_mistakes', '[{"broken":true}]'],

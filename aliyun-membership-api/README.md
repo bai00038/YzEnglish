@@ -134,3 +134,15 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 - 非 TEST_MODE 解锁面板两档价格复用 `startCheckout(planId)`，有等待、重复点击拦截、失败提示及返回页复位；企微二维码仅作付款帮助。测试面板及 `TEST_MODE=true` 保持不变。
 - 前端用 `npm run deploy:staging`（内部先 build:staging，再只同步 staging 桶，排除运行时 announcements）。API ZIP 放 `aliyun-membership-api/api.zip`，根目录包含 src、config、scripts、node_modules 和两份 package 文件，不包含 .env、私有数据或测试文件；函数上传由用户手动完成。
 - 本地格式样例未登记为可兑换码，也未写入任一 OSS 码池。
+
+
+## 2026-12-01 免费体验课私有媒体修复（先 staging）
+
+- `/v1/content/sign` 允许匿名签名 `config/free-experience-assets.json` 中的精确资源白名单（FD-01-001、ST-01-001、SH-01-005 的主视频、分轨音频、备用视频、讲义）。不能由前端传入“免费”标志扩大范围；其他对象仍走原会员验证，路径与 Origin 校验保留。
+- 免费签名不创建/续期会员会话、不占设备名额；过期会员 Cookie 不影响免费课。签名沿用短有效期与 no-store，不更改 OSS ACL。新增/取消免费课时需同步这份后端白名单并部署 API。
+- 前端所有场景媒体和讲义统一请求签名；播放引擎和声音链路不变。整集循环首次默认开启，保留手动选择；浏览器存储不可用时也默认开启。
+- 先将新的 `api.zip` 上传 **staging 函数**，然后验证匿名请求 SH-01-005 的四类资源成功、匿名会员课请求仍返回 401。前端使用 `npm run deploy:staging`；不上传正式函数、不同步正式网站、不修改环境变量。
+- 真机 Safari 验收：匿名进入“超市结账与付款”，整集有声、进度可拖动，逐句播放正常；须在 staging 函数上传后执行。
+
+- 本轮后续确认：staging 以 `.env.staging` 的 `VITE_TEST_MODE=false` 显示上线版会员弹窗、购买/续费入口，其他构建仍默认 TEST_MODE。Stripe 继续 staging 测试通道，不切正式收款。
+- 生词本“即将开通”来自 API `/v1/learning` 返回 404，并非前端 TEST_MODE。用户上传 staging 函数时，将 **staging 的 `LEARNING_DISABLED` 设为 `0`（或删除该变量）**，发布后刷新页面，即恢复加入单词本和学习同步。正式函数变量保持原样。前端不绕过 API 状态伪装开通。

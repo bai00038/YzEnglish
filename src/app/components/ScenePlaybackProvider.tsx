@@ -28,7 +28,7 @@ function Coordinator({ children }: { children: ReactNode }) {
     const scene = sceneMap.current.get(track.id); if (!scene) throw new Error('Unknown lesson');
     if (!scene.isFreeExperience && !unlocked.current) throw new Error('membership_required');
     const sign = (url?: string | null) => !url ? Promise.resolve(null)
-      : scene.isFreeExperience || !SECURE_MEMBERSHIP_ENABLED ? Promise.resolve(url)
+      : !SECURE_MEMBERSHIP_ENABLED ? Promise.resolve(url)
       : requestProtectedAssetUrl(scene.externalId!, url);
     const [videoUrl, audioUrl, lowUrl] = await Promise.all([
       sign(scene.video_url), sign(scene.audioUrl).catch(() => null), sign(scene.lowUrl).catch(() => null),

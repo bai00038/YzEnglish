@@ -3,6 +3,9 @@ const { cookie, json, parseCookies, readJsonBody } = require("./http.cjs");
 const { keyedHash, normalizeCode, randomId, signSession, verifySession } = require("./security.cjs");
 const { deviceLimit: DEVICE_LIMIT } = require('../config/membership.json');
 
+// Exact published free assets only; never trust a free flag supplied by the client.
+const FREE_EXPERIENCE_ASSETS = require("../config/free-experience-assets.json");
+
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const ACTIVE_SESSION_SECONDS = 15 * 60;
 const DEVICE_SECONDS = 365 * 24 * 60 * 60;
@@ -206,8 +209,6 @@ function createApp({ repository, objectSigner, config, now = () => Date.now(), r
     }
 
     if (path === "/v1/content/sign" && method === "POST") {
-      const auth = await authenticate(request);
-      if (auth.error) return json(auth.error === "session_limit_reached" ? 409 : 401, { error: auth.error }, cors);
       let body;
       try {
         body = readJsonBody(request);
@@ -225,10 +226,14 @@ function createApp({ repository, objectSigner, config, now = () => Date.now(), r
       ) {
         return json(400, { error: "invalid_object" }, cors);
       }
+      const isFreeAsset = Object.hasOwn(FREE_EXPERIENCE_ASSETS, sceneId)
+        && FREE_EXPERIENCE_ASSETS[sceneId].includes(objectKey);
+      const auth = isFreeAsset ? null : await authenticate(request);
+      if (auth?.error) return json(auth.error === "session_limit_reached" ? 409 : 401, { error: auth.error }, cors);
       const ttl = Math.min(900, Math.max(60, Number(config.signedUrlTtlSeconds) || 600));
       const signedUrl = await objectSigner.sign(objectKey, ttl);
       const response = json(200, { url: signedUrl, expiresAt: new Date(now() + ttl * 1000).toISOString() }, cors);
-      response.headers["Set-Cookie"] = [renewedSessionCookie(auth)];
+      if (auth) response.headers["Set-Cookie"] = [renewedSessionCookie(auth)];
       return response;
     }
 

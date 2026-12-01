@@ -1,0 +1,20 @@
+{
+  "FD-01-001": [
+    "content/FD-01-001/FD-01-001-no-subtitles.mp4",
+    "content/FD-01-001/FD-01-001-audio.mp3",
+    "content/FD-01-001/FD-01-001-low.mp4",
+    "content/FD-01-001/guide.pdf"
+  ],
+  "ST-01-001": [
+    "content/ST-01-001/ST-01-001-no-subtitles.mp4",
+    "content/ST-01-001/ST-01-001-audio.mp3",
+    "content/ST-01-001/ST-01-001-low.mp4",
+    "content/ST-01-001/guide.pdf"
+  ],
+  "SH-01-005": [
+    "content/SH-01-005/SH-01-005-no-subtitles.mp4",
+    "content/SH-01-005/SH-01-005-audio.mp3",
+    "content/SH-01-005/SH-01-005-low.mp4",
+    "content/SH-01-005/guide.pdf"
+  ]
+}

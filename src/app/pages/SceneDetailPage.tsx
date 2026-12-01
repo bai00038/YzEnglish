@@ -174,7 +174,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   const [protectedAssetError, setProtectedAssetError] = useState("");
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfDownloadError, setPdfDownloadError] = useState("");
-  const requiresSignedAssets = Boolean(scene && !scene.isFreeExperience && SECURE_MEMBERSHIP_ENABLED);
+  const requiresSignedAssets = Boolean(scene && SECURE_MEMBERSHIP_ENABLED);
 
   const pdfDownloadFilename = useMemo(() => {
     if (!scene) return "YZEnglish讲义.pdf";
