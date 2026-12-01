@@ -177,6 +177,10 @@ function createApp({ repository, objectSigner, config, now = () => Date.now(), r
       return response;
     }
 
+    if (path === "/v1/learning" && config.learningEnabled === false) {
+      return json(404, { error: "not_found" }, cors);
+    }
+
     if (path === "/v1/learning" && ["GET", "POST"].includes(method)) {
       const auth = await authenticate(request);
       if (auth.error) return json(auth.error === "session_limit_reached" ? 409 : 401, { error: auth.error }, cors);

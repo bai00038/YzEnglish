@@ -4,6 +4,7 @@ import { LockKeyhole } from 'lucide-react';
 import { Btn } from './Btn';
 import type { MembershipUnlock } from '@/data/membership';
 import { PURCHASE_PATH } from '@/data/site-routes';
+import { TEST_MODE } from '@/config/site';
 import '@/styles/membership-card.css';
 
 export function MembershipStatusCard({ isUnlocked, isExpired, membership, onUnlock, onExit, children, now = Date.now() }: {
@@ -23,12 +24,12 @@ export function MembershipStatusCard({ isUnlocked, isExpired, membership, onUnlo
     <p className="member-card-valid">{expiry ? <>有效期至 <b>{expiry}</b>（{planName}）</> : <b>终身有效</b>}</p>
     {children}
     <div className="member-card-actions"><p>{expiring ? '到期后将无法继续学习已解锁内容' : devices} · <button type="button" className="member-card-exit" onClick={onExit}>退出本设备</button></p>
-      <Btn to={PURCHASE_PATH} target="_blank" variant="secondary" className={`member-card-renew ${expiring ? 'is-urgent' : ''}`}>续费</Btn>
+      {TEST_MODE ? <Btn disabled variant="secondary" className={`member-card-renew ${expiring ? 'is-urgent' : ''}`}>即将开放</Btn> : <Btn to={PURCHASE_PATH} target="_blank" variant="secondary" className={`member-card-renew ${expiring ? 'is-urgent' : ''}`}>续费</Btn>}
     </div>
   </section>;
   return <section className="learning-card member-card member-card-inactive" aria-label="会员状态">
     <div className="member-card-head"><strong><LockKeyhole size={18} aria-hidden="true" />{isExpired ? '会员已过期' : '未开通会员'}</strong>
-      <Btn to={PURCHASE_PATH} target="_blank" className="member-card-purchase">{isExpired ? '续费' : '开通会员'}</Btn>
+      {TEST_MODE ? <Btn disabled className="member-card-purchase">即将开放</Btn> : <Btn to={PURCHASE_PATH} target="_blank" className="member-card-purchase">{isExpired ? '续费' : '开通会员'}</Btn>}
     </div>
     {isExpired ? <>
       {expiry && <p className="member-card-valid">有效期至 <b>{expiry}</b>（{planName}）</p>}

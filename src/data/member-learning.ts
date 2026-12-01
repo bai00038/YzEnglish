@@ -18,6 +18,7 @@ let owner = '';
 let ready = false;
 let active = false;
 let phase: 'local' | 'syncing' | 'synced' | 'offline' = 'local';
+let unsupported = false;
 let revision = 0;
 let generation = 0;
 let pending: Change[] = [];
@@ -61,7 +62,8 @@ function legacyData(): MemberLearning {
 async function request(body?: unknown) {
   const response = await fetch(`${API}/v1/learning`, { method: body ? 'POST' : 'GET', credentials: 'include',
     headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  if (!response.ok) throw new Error(`learning_${response.status}`);
+  if (!response.ok) { if (response.status === 404) unsupported = true; throw new Error(`learning_${response.status}`); }
+  unsupported = false;
   const result = await response.json();
   if (!result.learningId || !result.data?.progress || !Array.isArray(result.data.learned) || !Array.isArray(result.data.mistakes)) throw new Error('invalid_learning_response');
   return result as { learningId: string; data: MemberLearning; migrated: boolean };
@@ -113,7 +115,7 @@ export function syncMemberLearning(): Promise<void> {
       }
       retryDelay = 2000; phase = 'synced'; emit();
     } catch {
-      if (active && epoch === generation) { phase = 'offline'; emit(); if (!timer) timer = setTimeout(() => { timer = undefined; void syncMemberLearning(); }, retryDelay); retryDelay = Math.min(60000, retryDelay * 2); }
+      if (active && epoch === generation) { phase = 'offline'; emit(); if (!unsupported && !timer) timer = setTimeout(() => { timer = undefined; void syncMemberLearning(); }, retryDelay); retryDelay = Math.min(60000, retryDelay * 2); }
     } finally {
       running = null;
       if (again && active) { again = false; schedule(); }
@@ -163,7 +165,7 @@ export function removeMistake(entryId: string) { change({ type: 'removeMistake',
 function subscribe(listener: () => void) { window.addEventListener(EVENT, listener); return () => window.removeEventListener(EVENT, listener); }
 export function useMemberLearning() {
   useSyncExternalStore(subscribe, () => revision, () => 0);
-  return { ...state, notebook: notebookEntries(state), phase, ready };
+  return { ...state, notebook: notebookEntries(state), phase, ready, unsupported };
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => { void syncMemberLearning(); });

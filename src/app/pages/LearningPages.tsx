@@ -48,14 +48,16 @@ function MemberGate({ children }: { children: ReactNode }) {
   return <LearningPage title="我的学习"><LearningEmptyState kind="vocabulary" title="让学习记录跟着你" description="输入会员兑换码，查看自己的生词本与学习记录。" action={<button className="learning-empty-action" onClick={() => setOpen(true)}>输入兑换码</button>} /><MembershipUnlockModal open={open} onOpenChange={setOpen} /></LearningPage>;
 }
 function SyncStatus() {
-  const { phase } = useMemberLearning();
+  const { phase, unsupported } = useMemberLearning();
+  if (unsupported) return null;
   return phase === 'offline' ? <p className="learning-description" role="status">暂未同步，已保存的改动会在网络恢复后重试。<button className="underline ml-2" onClick={() => { void syncMemberLearning(); }}>重试同步</button></p> : null;
 }
 export function VocabularyPage() {
   return <MemberGate><VocabularyContent /></MemberGate>;
 }
 function VocabularyContent() {
-  const { notebook: mistakes } = useMemberLearning();
+  const { notebook: mistakes, unsupported } = useMemberLearning();
+  if (unsupported) return <LearningPage title="生词本"><LearningEmptyState kind="vocabulary" title="生词本即将开通" description="这个功能正在准备中，很快就能用。" /></LearningPage>;
   const { entries, failed } = useCatalogue();
   const [view, setView] = useState<'cards' | 'list'>('cards');
   const [position, setPosition] = useState(0);
@@ -83,7 +85,8 @@ function VocabularyContent() {
 }
 export function LearnedPage() { return <MemberGate><LearnedContent /></MemberGate>; }
 function LearnedContent() {
-  const { learned, ready } = useMemberLearning();
+  const { learned, ready, unsupported } = useMemberLearning();
+  if (unsupported) return <LearningPage title="已学会"><LearningEmptyState kind="learned" title="即将开通" description="这个功能正在准备中，很快就能用。" /></LearningPage>;
   const { entries, failed } = useCatalogue();
   return <LearningPage title="已学会" description={`共 ${learned.length} 个 · 点击「恢复」即可回到生词本。`}><SyncStatus />
     {learned.length === 0 ? <LearningEmptyState kind="learned" /> : !entries ? <p className="learning-empty" role="status">{failed ? '条目加载失败，请刷新重试。' : '正在加载条目…'}</p> : <KitEntryList entries={learned.map(id => listItem(id, entries))}

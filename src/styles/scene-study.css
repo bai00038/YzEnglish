@@ -130,7 +130,7 @@
 
 /* Shared diameter keeps the loop thumb and selected subtitle circle identical. */
 .scene-video-controls { --scene-control-circle: 28px; position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 10px; }
-.scene-subtitle-switch { display: flex; align-items: center; gap: 16px; padding: 3px 8px; border-radius: 999px; background: #0008; }
+.scene-subtitle-switch { display: flex; align-items: center; gap: 16px; padding: 3px; border-radius: 999px; background: #0008; }
 .scene-subtitle-option { display: inline-flex; align-items: center; justify-content: center; width: var(--scene-control-circle); height: var(--scene-control-circle); padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; font-weight: 700; transition: color .15s, background-color .15s; }
 .scene-loop-switch { display: flex; align-items: center; flex-shrink: 0; width: calc(var(--scene-control-circle) * 2 + 6px); height: calc(var(--scene-control-circle) + 6px); padding: 3px; border: 0; border-radius: 999px; background: #0008; cursor: pointer; }
 .scene-loop-thumb { display: flex; align-items: center; justify-content: center; width: var(--scene-control-circle); height: var(--scene-control-circle); border-radius: 50%; background: white; color: #B8BEBA; transform: translateX(0); transition: transform .18s ease, color .15s; }

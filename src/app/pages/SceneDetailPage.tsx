@@ -841,6 +841,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   if (!scene) {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
+        <img src="/images/scene-coming-soon.webp" alt="" className="w-44 sm:w-52 mx-auto mb-5" />
         <p className="text-sm font-semibold text-foreground">This scene is being prepared</p>
         <p className="text-xs text-muted-foreground mt-1">该场景正在准备中，敬请期待。</p>
         <Link to={sceneNavigation.returnTo} className="text-xs font-bold text-primary inline-flex items-center gap-0.5 mt-4 hover:opacity-70 transition-opacity">
@@ -1227,30 +1228,6 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   </div>
                 )}
 
-                {/* Culture & Local Tips — from public.culture_tips (or its legacy-tips fallback) */}
-                {cultureTipItems.length > 0 && (
-                  <div className="rounded-[20px] border border-border bg-white p-5 md:px-7 md:py-6">
-                    <h3 className="mb-6 text-[18px] font-black text-primary">文化与本地提示</h3>
-                    <div className="relative min-h-[120px] overflow-hidden rounded-[16px]">
-                      <div className={`transition-all ${!canAccessMemberContent ? "pointer-events-none select-none blur-[7px] opacity-40" : ""}`} aria-hidden={!canAccessMemberContent}>
-                        {cultureTipItems.map((item, i) => (
-                          <CultureTipCard key={i} item={item} tipNumber={i + 1} />
-                        ))}
-                      </div>
-                      {!canAccessMemberContent && (
-                        <button
-                          type="button"
-                          onClick={() => setMembershipModalOpen(true)}
-                          className="absolute inset-0 flex items-center justify-center bg-white/35 backdrop-blur-[2px]"
-                        >
-                          <span className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-black text-white shadow-lg">
-                            <LockKeyhole size={16} /> 解锁完整文化与本地提示
-                          </span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
             </section>
 
@@ -1266,7 +1243,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   <div className="max-w-[720px]">
                     <h2 id="scene-pdf-title" tabIndex={-1} className="text-[11px] font-black uppercase tracking-[0.18em] text-white/65">Step 04 · 本期讲义 PDF</h2>
                     <p className="mt-4 font-sans text-[27px] font-semibold leading-tight md:text-[34px]">把这一课带走，贴在冰箱上练</p>
-                    <p className="mt-3 text-[14px] leading-relaxed text-white/70">完整双语对话 + 核心表达 + 本地文化提示，下载后随时复习。</p>
+                    <p className="mt-3 text-[14px] leading-relaxed text-white/70">完整双语对话 + 核心表达，下载后随时复习。</p>
                   </div>
                   {!canAccessMemberContent ? (
                     <button

@@ -5,6 +5,7 @@ import { PageHeading } from '@/app/components/PageHeading';
 import { Btn } from '@/app/components/Btn';
 import { defaultPaymentPlans, formatPaymentPrice, loadPaymentPlans, startCheckout, hasPendingCheckout, type PaymentPlan } from '@/data/payments/client';
 import { subscribeCheckoutReturn } from '@/data/payments/checkout-return';
+import { TEST_MODE } from '@/config/site';
 import '@/styles/learning.css';
 import '@/styles/payments.css';
 
@@ -58,6 +59,14 @@ export function PurchasePage() {
     try { window.location.assign(await startCheckout(selected)); }
     catch { inFlight.current = false;setBusy(false);setError('暂时无法前往安全结账，请重新尝试；仍有问题请通过联系页联系我们。'); }
   }
+  if (TEST_MODE) return <div className="payment-page"><div className="payment-container">
+    <PageHeading subtitle="Membership">开通会员</PageHeading>
+    <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>
+    <section className="learning-card payment-card"><h2>购买即将开放</h2>
+      <p>现在是测试阶段，购买功能还没开放。如果你有会员码，直接在「我的学习」输码就能用。</p>
+      <Btn asChild className="payment-checkout"><Link to="/my-learning">去「我的学习」输码</Link></Btn>
+    </section>
+  </div></div>;
   return <div className="payment-page"><div className="payment-container">
     {(returnedFromCheckout || ['cancelled', 'failed'].includes(params.get('checkout') || '')) && <p role="status" className="payment-notice">付款未完成，没有扣款，可以重新尝试</p>}
     <PageHeading subtitle="Membership">开通会员</PageHeading>

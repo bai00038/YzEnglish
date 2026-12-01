@@ -22,6 +22,9 @@ function loadConfig(env = process.env) {
     repositoryMode,
     membershipDataPrefix: env.MEMBERSHIP_DATA_PREFIX || "_private/membership",
     signedUrlTtlSeconds: Number(env.OSS_SIGNED_URL_TTL_SECONDS || 600),
+    // Learning sync can be held back per environment (e.g. production while a
+    // shared test code is in use) by setting LEARNING_DISABLED=1.
+    learningEnabled: env.LEARNING_DISABLED !== "1",
   };
   if (!/^[A-Za-z0-9_]{1,50}$/.test(config.cookiePrefix)) throw new Error("Invalid MEMBERSHIP_COOKIE_PREFIX");
   if (config.sessionSecret.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters");
