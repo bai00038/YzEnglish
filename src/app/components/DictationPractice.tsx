@@ -134,13 +134,7 @@ export function DictationPractice(props: Props) {
         </div>
         <div className="dictation-blank-sentence">
           {line.en.slice(0, blank.start)}<span className="dictation-blank-control">
-            <input ref={inputRef} key={`${sceneId}:${line.index}`} type="text" value={checked ? (record?.input ?? '') : draft}
-              onPointerDown={event => {
-                if (!checked && document.activeElement !== event.currentTarget && window.matchMedia('(max-width: 768px)').matches) {
-                  event.preventDefault();
-                  event.currentTarget.focus({ preventScroll: true });
-                }
-              }}
+            <input ref={inputRef} type="text" value={checked ? (record?.input ?? '') : draft}
               onChange={event => { startedBlanks.current.set(blankKey, blank); setDraft(event.target.value); }}
               onFocus={() => { startedBlanks.current.set(blankKey, blank); setInputFocused(true); }} onBlur={() => setInputFocused(false)}
               onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }}

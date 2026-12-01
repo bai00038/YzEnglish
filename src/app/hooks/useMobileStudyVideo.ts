@@ -35,6 +35,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     let fullHeight = viewport?.height ?? window.innerHeight;
     let practiceSession = false;
     let measuredKeyboard = false;
+    let layoutKeyboardOpen = false;
     let pendingInput: HTMLInputElement | HTMLTextAreaElement | null = null;
     let settleTimer = 0;
     const clearReveal = () => { window.clearTimeout(settleTimer); pendingInput = null; };
@@ -45,10 +46,13 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       const loss = Math.max(fullHeight - height, window.innerHeight - height - offset);
       if (focused) practiceSession = true;
       if (practiceSession && loss > 100) measuredKeyboard = true;
-      const open = practiceSession && (loss > 100 || (focused && !measuredKeyboard));
-      // The synchronous ref also suspends snap during focus transitions,
-      // before React commits and while Safari is closing its keyboard.
-      keyboardOpenRef.current = open;
+      // Suspend snapping immediately on focus, but do not resize the video
+      // during the same native tap that is opening Safari's keyboard.
+      // Only a real viewport contraction switches the visible layout.
+      if (practiceSession && loss > 100) layoutKeyboardOpen = true;
+      else if (loss < 60) layoutKeyboardOpen = false;
+      const open = practiceSession && layoutKeyboardOpen;
+      keyboardOpenRef.current = focused || open;
       setKeyboardOpen(open);
       setViewportTop(open ? offset : 0);
       if (!open && !focused) {

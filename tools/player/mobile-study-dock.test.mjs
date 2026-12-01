@@ -16,11 +16,14 @@ function setup({initialTop=500, headingOffset=0, videoTop=0}={}) {
     addEventListener:add,removeEventListener:remove,clearTimeout(){},setTimeout(){return 1;},
     requestAnimationFrame(fn){frames.set(++frameId,fn);return frameId;},cancelAnimationFrame(id){frames.delete(id);},
     scrollBy(value){scrolls.push(value);top-=value.top;emit('scroll');}};
-  const document={activeElement:null,addEventListener(){},removeEventListener(){}};
+  const document={activeElement:null,addEventListener:add,removeEventListener:remove};
+  const viewport={height:844,offsetTop:0,addEventListener:add,removeEventListener:remove};window.visualViewport=viewport;
+  class Input { closest(){return {}; } }
+  const input=new Input();
   const m={exports:{}};
-  new Function('require','module','exports','window','document','HTMLInputElement','HTMLTextAreaElement',code)(()=>react,m,m.exports,window,document,class{},class{});
+  new Function('require','module','exports','window','document','HTMLInputElement','HTMLTextAreaElement',code)(()=>react,m,m.exports,window,document,Input,class{});
   const render=()=>{cursor=0;const value=m.exports.useMobileStudyVideo(sectionRef,true);while(effects.length)effects.shift()();return value;};
-  return {render,scrolls,emit,headingTop:()=>top+headingOffset,setTop(value){top=value;},flush(){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());}};
+  return {render,scrolls,emit,focusInput(){document.activeElement=input;emit('focusin');},blurInput(){document.activeElement=null;emit('focusout');},resizeKeyboard(height){viewport.height=height;emit('resize');},headingTop:()=>top+headingOffset,setTop(value){top=value;},flush(){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());}};
 }
 test('docking aligns once; its own scroll event, repeated entry and viewport drift do not trigger corrections',()=>{
   const s=setup();const initial=s.render();initial.enterStudy();s.render();s.flush();
@@ -49,4 +52,15 @@ test('approaching from above or below aligns the actual heading to the same vide
     assert.equal(s.headingTop(),12+219.375+16);
     s.emit('scroll');s.flush();assert.equal(s.scrolls.length,1);
   }
+});
+
+test('native input focus suspends docking without collapsing video before the keyboard actually opens',()=>{
+  const s=setup();s.render();s.focusInput();
+  assert.equal(s.render().keyboardOpen,false);
+  s.setTop(210);s.emit('scroll');s.render();s.flush();
+  assert.equal(s.scrolls.length,0);
+  s.resizeKeyboard(500);assert.equal(s.render().keyboardOpen,true);
+  s.resizeKeyboard(750);assert.equal(s.render().keyboardOpen,true); // animation noise must not toggle layout
+  s.resizeKeyboard(844);assert.equal(s.render().keyboardOpen,false);
+  s.blurInput();s.render();s.flush();assert.equal(s.scrolls.length,0);
 });
