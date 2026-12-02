@@ -9,6 +9,7 @@ import type {
 } from "./types";
 import playbackAssets from "./scene-playback-assets.json";
 import { isSceneNew } from "./scene-badges";
+import { stagingSceneAccess } from "./staging-scene-access";
 import { CURRENT_SCENE_METADATA, DEFAULT_COLLECTIONS, PLANNED_FREE_SCENES } from "./content-collections";
 
 // ---------------------------------------------------------------------------
@@ -136,7 +137,7 @@ async function fetchContentManifest(): Promise<ContentManifest> {
           ...PLANNED_FREE_SCENES.filter(scene => !remoteIds.has(scene.externalId)),
         ].map(scene => ({
           ...(playbackAssets as Record<string, { audioUrl: string; lowUrl: string }>)[scene.externalId],
-          ...scene,
+          ...stagingSceneAccess(scene, import.meta.env.MODE),
         })),
       };
     })();
