@@ -146,3 +146,13 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 
 - 本轮后续确认：staging 以 `.env.staging` 的 `VITE_TEST_MODE=false` 显示上线版会员弹窗、购买/续费入口，其他构建仍默认 TEST_MODE。Stripe 继续 staging 测试通道，不切正式收款。
 - 生词本“即将开通”来自 API `/v1/learning` 返回 404，并非前端 TEST_MODE。用户上传 staging 函数时，将 **staging 的 `LEARNING_DISABLED` 设为 `0`（或删除该变量）**，发布后刷新页面，即恢复加入单词本和学习同步。正式函数变量保持原样。前端不绕过 API 状态伪装开通。
+
+
+## 2026-12-01 staging YZ20 优惠码验收包
+
+- 年卡、双年卡共用 Checkout 创建入口，启用 `allow_promotion_codes: true`。
+- webhook 保留签名、环境、商品、数量、原价 subtotal、邮箱与幂等校验。total 仅接受原价，或原价减 2000 且 Stripe 的 `total_details.amount_discount` 恰好为 2000；付款账本记录实付 total。邮件、签码、年限与续费规则未改。
+- 48 项后端测试通过。测试覆盖年卡 14900→12900、双年卡 24900→22900、发码邮件调用/幂等和完整有效期兑换，以及 1 元/优惠额缺失或不匹配/错误 subtotal 拒付。本地邮件发送使用测试桩，不能当作真实收到邮件。
+- 本次包仅供 staging 函数 `yz-english-membership-api-staging` 上传，不触碰正式函数、OSS 码池、环境变量或正式付款。
+- 原 api.zip 的 `src/payments.cjs` 与修改前项目源码一致；本次包从项目 `aliyun-membership-api/` 生成，入口 `src/index.cjs` → `src/runtime.cjs` → `src/payments.cjs`。用户已确认 yz-api-work / api-src 是另一台虚拟机上的历史分析快照，不是部署副本，取消同步要求；仅维护此项目源码。
+- staging 上传新包后，用年卡新建一单，输入测试优惠码 YZ20，确认 149→129、完成测试支付、Webhook 成功、实付账本 12900、收到码邮件，并在 staging 兑换为完整一年。测试收件使用用户指定的全新 Gmail 别名，走新购发新码分支；本地已断言 renewed=false、邮件新购文案和完整年限。真实端到端验收尚待 staging 函数上传，勿将上述本地测试记作线上验收。

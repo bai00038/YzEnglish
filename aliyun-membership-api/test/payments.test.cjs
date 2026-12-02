@@ -8,7 +8,7 @@ const { MemoryPaymentRepository, OssPaymentRepository } = require('../src/paymen
 const secret = 'whsec_local_test_fixture';
 const baseConfig = loadPaymentConfig({ STRIPE_SECRET_KEY: 'sk_test_local_fixture', STRIPE_WEBHOOK_SECRET: secret,
   STRIPE_PRICE_YEAR_ID: 'price_testYear', STRIPE_PRICE_TWO_YEAR_ID: 'price_testTwoYear' });
-function setup(environment = 'staging') {
+function setup(environment = 'staging', options = {}) {
   const live = environment === 'production';
   const config = live ? loadPaymentConfig({ STRIPE_SECRET_KEY: 'sk_live_local_fixture', STRIPE_WEBHOOK_SECRET: secret,
     STRIPE_PRICE_YEAR_ID: 'price_liveYear', STRIPE_PRICE_TWO_YEAR_ID: 'price_liveTwoYear', PAYMENTS_ENVIRONMENT: environment }) : structuredClone(baseConfig);
@@ -17,10 +17,10 @@ function setup(environment = 'staging') {
   const stripe = { prices: { retrieve: async id => { const plan = config.plans.find(p => p.priceId === id); return { livemode: live, active: true, type: 'one_time', currency: plan.currency, unit_amount: plan.amount }; } },
     checkout: { sessions: { create: async (input, options) => { requests.push({ input, options }); return { id: sessionId, livemode: live, url: `https://checkout.stripe.com/c/pay/${sessionId}` }; },
       listLineItems: async () => ({ data: [{ quantity: 1, price: { id: requests[0].input.line_items[0].price } }] }) } }, webhooks: Stripe.webhooks };
-  const app = createPaymentApp({ stripe, repository, config, codePepper: "unit-pepper-at-least-32-characters-long" });
+  const app = createPaymentApp({ stripe, repository, config, codePepper: "unit-pepper-at-least-32-characters-long", ...options });
   const requestId = crypto.randomUUID(), receiptToken = crypto.randomBytes(32).toString('base64url');
   const req = (path, method = 'GET', body, headers = {}) => app({ path, method, body, ip: 'fixture-ip', headers: { origin: config.siteOrigin, ...headers } });
-  const checkout = () => req('/v1/payments/checkout', 'POST', JSON.stringify({ planId: 'two_year', requestId, receiptToken }));
+  const checkout = (planId = 'two_year') => req('/v1/payments/checkout', 'POST', JSON.stringify({ planId, requestId, receiptToken }));
   const event = () => ({ id: 'evt_unit_fixture', type: 'checkout.session.completed', livemode: live, created: Math.floor(Date.now() / 1000), data: { object: {
     id: sessionId, mode: 'payment', livemode: live, payment_status: 'paid', currency: 'cny', amount_total: 24900, amount_subtotal: 24900,
     payment_intent: 'pi_unit_fixture', customer_details: { email: ' Buyer@Example.com ' }, metadata: requests[0].input.metadata } } });
@@ -44,7 +44,7 @@ test('Checkout uses configured one-time CNY price and stable idempotency; email 
   const f = setup();assert.equal((await f.checkout()).statusCode, 200);await f.checkout();
   const { input, options } = f.requests[0];
   assert.equal(input.mode, 'payment');assert.deepEqual(input.line_items, [{ price: 'price_testTwoYear', quantity: 1 }]);
-  assert.equal(input.customer_email, undefined);assert.equal(input.payment_method_types, undefined);assert.equal(input.wallet_options, undefined);assert.equal(input.allow_promotion_codes, undefined);
+  assert.equal(input.customer_email, undefined);assert.equal(input.payment_method_types, undefined);assert.equal(input.wallet_options, undefined);assert.equal(input.allow_promotion_codes, true);
   assert.equal(input.adaptive_pricing.enabled, false);assert.equal(options.idempotencyKey, f.requests[1].options.idempotencyKey);
   assert.ok(input.cancel_url.includes('checkout=cancelled'));assert.ok(input.success_url.includes('{CHECKOUT_SESSION_ID}'));
   assert.equal(await f.repository.getPaid(f.sessionId), null);
@@ -151,4 +151,56 @@ test('live checkout, signed webhook and receipt work only in the production envi
   assert.equal(receipt.status, 'paid');assert.match(receipt.membership.code, /^YZ-Y-/);
   assert.equal(f.repository.issued.length, 1);
   assert.equal((await f.req('/v1/payments/status?session_id=cs_test_checkoutFixture123')).statusCode, 404);
+});
+
+test('both year and two-year Checkout sessions expose promotion code entry', async () => {
+  for (const planId of ['year', 'two_year']) {
+    const f=setup();assert.equal((await f.checkout(planId)).statusCode,200);
+    assert.equal(f.requests[0].input.allow_promotion_codes,true);
+    assert.equal(f.requests[0].input.line_items[0].price,f.config.plans.find(p=>p.id===planId).priceId);
+  }
+});
+
+test('Stripe-confirmed 20-yuan discount records actual payment, sends one code mail and redeems full plan validity', async () => {
+  const {createApp}=require('../src/app.cjs');
+  const {MemoryMembershipRepository}=require('../src/repository.cjs');
+  for(const [planId,subtotal,total,expiry] of [
+    ['year',14900,12900,'2027-12-01T12:00:00.000Z'],
+    ['two_year',24900,22900,'2028-12-01T12:00:00.000Z'],
+  ]) {
+    const sent=[];const f=setup('staging',{mailConfig:{},mailSender:async mail=>sent.push(mail)});
+    await f.checkout(planId);const e=f.event(),s=e.data.object;
+    e.created=Date.parse('2026-12-01T12:00:00Z')/1000;
+    s.amount_subtotal=subtotal;s.amount_total=total;s.total_details={amount_discount:2000};
+    assert.equal((await f.hook(e)).statusCode,200);
+    assert.equal((await f.repository.getPaid(f.sessionId)).amount,total);
+    const issued=await f.repository.getIssued(f.sessionId);
+    assert.equal(issued.expiresAt,expiry);assert.equal(issued.planId,planId);
+    assert.equal(issued.renewed,false);
+    assert.equal(sent.length,1);assert.ok(sent[0].text.includes(issued.code));
+    assert.equal(sent[0].to,issued.email);assert.match(sent[0].text,/会员已开通/);
+    assert.equal((await f.hook(e)).statusCode,200);assert.equal(sent.length,1);
+    const membership=new MemoryMembershipRepository();membership.getCode=hash=>f.repository.getIssuedCode(hash);
+    const app=createApp({repository:membership,config:{codePepper:'unit-pepper-at-least-32-characters-long',sessionSecret:'s'.repeat(48),allowedOrigins:[f.config.siteOrigin]},now:()=>Date.parse('2026-12-01T13:00:00Z')});
+    const redeemed=await app({path:'/v1/membership/redeem',method:'POST',headers:{origin:f.config.siteOrigin},body:JSON.stringify({code:issued.code})});
+    assert.equal(redeemed.statusCode,200);
+    assert.equal(body(redeemed).membership.expiresAt,expiry);
+    assert.equal(body(redeemed).membership.type,'year');
+  }
+});
+
+test('discounts with wrong subtotal, total or discount amount still reject payment without issuance', async () => {
+  for(const [subtotal,total,discount] of [
+    [14900,100,2000], [14900,12900,undefined], [14900,12900,1999],
+    [14900,12900,2001], [12900,12900,2000], [14900,12899,2000],
+    [14900,13000,1900], [14900,0,14900],
+  ]) {
+    const f=setup();await f.checkout('year');const e=f.event();
+    Object.assign(e.data.object,{amount_subtotal:subtotal,amount_total:total,total_details:{amount_discount:discount}});
+    const response=await f.hook(e);
+    assert.equal(response.statusCode,400);assert.equal(body(response).error,'invalid_payment');
+    assert.equal(await f.repository.getPaid(f.sessionId),null);
+    assert.equal(await f.repository.getIssued(f.sessionId),null);
+    assert.equal(await f.repository.getMail(f.sessionId),null);
+  }
 });

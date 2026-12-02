@@ -11,6 +11,7 @@ import { NavVisibilityProvider } from "@/app/components/nav-visibility";
 import { MobileNav } from "@/app/components/MobileNav";
 import { Footer } from "@/app/components/Footer";
 import { HomePage } from "@/app/pages/HomePage";
+import { ListenPage } from "@/app/pages/ListenPage";
 import { ExplorePage } from "@/app/pages/ExplorePage";
 import { SceneDetailPage } from "@/app/pages/SceneDetailPage";
 import { AboutPage } from "@/app/pages/AboutPage";
@@ -71,6 +72,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   const [bilingualMode, setBilingualMode] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,6 +85,9 @@ export default function App() {
     setActiveCategory("All");
     setSearchQuery("");
   };
+
+  // Printed-book QR destination: independent of site navigation and lesson playback.
+  if (/^\/listen\/?$/.test(pathname)) return <div className="min-h-screen bg-background text-foreground"><main><ListenPage /></main></div>;
 
   return (
     <ScenePlaybackProvider><div className="mobile-nav-page-padding min-h-screen bg-background text-foreground">

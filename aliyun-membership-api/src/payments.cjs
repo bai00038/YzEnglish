@@ -71,7 +71,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
         await verifyPrice(plan);
         const receiptHash = hash(input.receiptToken);
         const session = await stripe.checkout.sessions.create({
-          locale: 'zh',
+          locale: 'zh', allow_promotion_codes: true,
           mode: 'payment', line_items: [{ price: plan.priceId, quantity: 1 }], client_reference_id: input.requestId,
           metadata: { integration: policy.integration, plan: plan.id, receipt_hash: receiptHash },
           adaptive_pricing: { enabled: false },
@@ -99,8 +99,10 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
       if (session.payment_status !== 'paid') return respond(200, { received: true });
       const plan = config.plans.find(p => p.id === session.metadata.plan);
       const email = session.customer_details?.email?.trim().toLowerCase();
+      const validTotal = plan && (session.amount_total === plan.amount
+        || (session.amount_total === plan.amount - 2000 && session.total_details?.amount_discount === 2000));
       if (!plan || session.livemode !== policy.live || session.mode !== 'payment' || !SESSION_ID.test(session.id) || !email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-        || session.currency !== plan.currency || session.amount_total !== plan.amount || session.amount_subtotal !== plan.amount) return respond(400, { error: 'invalid_payment' });
+        || session.currency !== plan.currency || !validTotal || session.amount_subtotal !== plan.amount) return respond(400, { error: 'invalid_payment' });
       try {
         const previous = await repository.getPaid(session.id);
         if (previous) { await fulfill(previous); return respond(200, { received: true, duplicate: true }); }
@@ -110,7 +112,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
         const allowedPrices = checkout.priceId ? [checkout.priceId] : [plan.priceId, ...(plan.legacyPriceIds || [])];
         if (items.has_more || items.data.length !== 1 || items.data[0].quantity !== 1 || !allowedPrices.includes(items.data[0].price?.id)) return respond(400, { error: 'invalid_payment' });
         const payment = { sessionId: session.id, eventId: event.id,
-          email, planId: plan.id, amount: plan.amount, currency: plan.currency,
+          email, planId: plan.id, amount: session.amount_total, currency: plan.currency,
           paymentIntentId: session.payment_intent, paidAt: new Date(event.created * 1000).toISOString() };
         const created = await repository.recordPaidOnce(payment);
         await fulfill(await repository.getPaid(session.id));
