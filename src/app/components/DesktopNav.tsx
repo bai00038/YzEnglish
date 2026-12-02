@@ -14,7 +14,7 @@ export function DesktopNav() {
     <nav className={`sticky top-0 z-50 border-b border-primary/10 bg-background transition-transform duration-300 ease-out ${hidden ? "-translate-y-full" : "translate-y-0"}`}>
       <div className="mx-auto flex max-w-[1180px] items-center gap-4 px-3 py-2 sm:px-6 md:py-2.5 lg:gap-5 lg:px-8 lg:py-3">
         <Link to="/" aria-label="Yz English 首页" className="flex min-w-0 flex-none items-center">
-          <img src="/yz-english-logo-v2.png?v=ef8bae05ccd2" alt="" width={578} height={179} className="block h-auto w-[168px] object-contain sm:w-[180px] lg:w-[184px]" />
+          <img src="/yz-english-logo.svg?v=df89f7f2c6ba" alt="" width={578} height={179} className="block h-auto w-[168px] object-contain sm:w-[180px] lg:w-[184px]" />
         </Link>
 
         <div className="ml-auto hidden items-center gap-1 text-[15px] font-medium text-[#666] lg:flex xl:gap-2 xl:text-[16px]">
