@@ -97,7 +97,7 @@ export function CollectionPage() {
         <div className="mt-10 rounded-[20px] border border-primary/15 bg-secondary p-6 md:flex md:items-center md:justify-between md:p-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.16em] text-muted-foreground">Next collection</p>
-            <p className="mt-2 font-zh-serif text-xl font-bold text-primary">学完这个合集，接着学 →</p>
+            <p className="mt-2 font-sans text-xl font-bold text-primary">学完这个合集，接着学 →</p>
           </div>
           {nextCollection ? <Link to={`/collections/${nextCollection.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white md:mt-0">{nextCollection.id} · {nextCollection.name}<ArrowRight size={16} /></Link> : <Link to="/explore" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white md:mt-0">返回场景库<ArrowRight size={16} /></Link>}
         </div>
