@@ -47,7 +47,7 @@ test('mail follows demo structure and is durable pending configuration without p
   const issued = await repo.issuePaid(payment('cs_test_mail'), year, pepper);
   const mail = membershipMail(issued, 'https://staging.learnyzenglish.com'); await repo.saveMail(mail); await repo.saveMail(mail);
   assert.equal((await repo.getMail(issued.sessionId)).status, 'pending_configuration'); assert.equal(mail.sentAt, null);
-  assert.equal(mail.subject, '你的会员码');
+  assert.equal(mail.subject, '你的专属会员码');
   for (const copy of ['欢迎加入', issued.code, '年卡', '我的学习', '去输入会员码', '3 台设备', '联系我们']) assert.ok(mail.html.includes(copy));
   assert.ok(mail.html.includes('/my-learning#membership-code=')); assert.ok(!mail.html.includes('<script'));
 });

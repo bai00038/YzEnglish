@@ -22,7 +22,15 @@ function createRuntime(env = process.env) {
       return contentClient.signatureUrlV4("GET", ttl, {}, objectKey);
     },
   };
-  const membershipApp = createApp({ repository, objectSigner, config });
+  const ebookSigner = {
+    async sign(ttl) {
+      if (!membershipClient) throw new Error("OSS signing is unavailable in memory mode");
+      return membershipClient.signatureUrlV4("GET", ttl, {
+        queries: { 'response-content-disposition': 'attachment; filename="Yz-English-book1.pdf"' },
+      }, "ebook/book1.pdf");
+    },
+  };
+  const membershipApp = createApp({ repository, objectSigner, ebookSigner, config });
   const paymentConfig = loadPaymentConfig(env);
   const paymentRepository = paymentConfig && (membershipClient
     ? new OssPaymentRepository(membershipClient, paymentConfig.prefix, paymentConfig.environment)

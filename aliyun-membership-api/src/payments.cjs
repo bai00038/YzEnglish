@@ -20,7 +20,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
     // transport is configured, send the persisted record and mark delivery
     // in a separate status record. A transport failure never rolls back the
     // allocated code and never reports "sent"; a later fulfill retries.
-    await repository.saveMail(membershipMail(issued, config.siteOrigin));
+    await repository.saveMail(membershipMail(issued, config.siteOrigin, `${policy.apiOrigin}/ebook/book1`));
     if (mailConfig) {
       const prior = await repository.getMailStatus(payment.sessionId);
       if (!prior || prior.status !== 'sent') {

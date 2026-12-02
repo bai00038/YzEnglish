@@ -156,3 +156,13 @@ Use a separate staging Function Compute function and `api-staging.learnyzenglish
 - 本次包仅供 staging 函数 `yz-english-membership-api-staging` 上传，不触碰正式函数、OSS 码池、环境变量或正式付款。
 - 原 api.zip 的 `src/payments.cjs` 与修改前项目源码一致；本次包从项目 `aliyun-membership-api/` 生成，入口 `src/index.cjs` → `src/runtime.cjs` → `src/payments.cjs`。用户已确认 yz-api-work / api-src 是另一台虚拟机上的历史分析快照，不是部署副本，取消同步要求；仅维护此项目源码。
 - staging 上传新包后，用年卡新建一单，输入测试优惠码 YZ20，确认 149→129、完成测试支付、Webhook 成功、实付账本 12900、收到码邮件，并在 staging 兑换为完整一年。测试收件使用用户指定的全新 Gmail 别名，走新购发新码分支；本地已断言 renewed=false、邮件新购文案和完整年限。真实端到端验收尚待 staging 函数上传，勿将上述本地测试记作线上验收。
+
+## 电子书邮件下载入口（2026-12-02）
+
+- `GET /ebook/book1` 固定签名会员桶 `MEMBERSHIP_OSS_BUCKET` 的 `ebook/book1.pdf`，返回 302；不使用内容桶，不接受对象路径或外部跳转目标。邮件收件人可直接打开，无需先兑换会员码。
+- 每次请求重新生成 OSS V4 签名，响应 `Cache-Control: no-store`，PDF 以附件 `Yz-English-book1.pdf` 下载。签名失败返回 503，不暴露错误详情。
+- `EBOOK_SIGNED_URL_TTL_SECONDS` 可选，默认 86400（一天），允许 60–604800 秒；现有 OSS 凭据和会员桶配置复用，不需新增密钥。
+- 邮件 HTML/纯文本只包含自有域名链接：`PAYMENTS_ENVIRONMENT=staging` → `https://api-staging.learnyzenglish.com/ebook/book1`；`production` → `https://api.learnyzenglish.com/ebook/book1`。无需提前生成或定期替换签名长链接。
+- 仅部署 staging 函数。自定义域名必须将 `/ebook/book1` 路由到同一函数；正式函数/域名留待正式发布时同步。
+- staging 运行凭据还需 `ram-staging-ebook-policy.json` 中的单文件 `oss:GetObject` 权限。此 JSON 仅为配置参考，打包/上传函数不会自动应用 RAM 权限；禁止为此开放整个桶或授予写入权限。
+- 2026-12-02 staging 验证：签名实际使用函数角色的 STS 临时凭据（由环境变量传入，含 security token），对应角色 `yzenglishmembershipstagingfunctionrole`。用户手动补齐 PDF 读取权限并确认 302→PDF 200；助手未修改 RAM 权限。随后重新完成沙盒年卡订单（YZ20，¥129），发码邮件状态为 sent，收件邮箱沿用用户提供的测试别名。本次走续费分支；邮件内容由用户查收验收。正式环境未部署。

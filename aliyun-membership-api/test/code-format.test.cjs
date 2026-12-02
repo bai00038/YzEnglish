@@ -44,11 +44,11 @@ test('manual CLI preserves prefix, custom code, membership type and expiry witho
 test('purchase and renewal mail use exact new copy in HTML and text while retaining subject and code button', () => {
   for (const renewed of [false, true]) {
     const mail = membershipMail({ sessionId: 'fixture', email: 'fixture@example.com', code: 'YZ-Y-7DN4-X8K2', expiresAt: '2027-12-01T00:00:00Z', planName: '年卡', renewed }, 'https://staging.learnyzenglish.com');
-    assert.equal(mail.subject, '你的会员码');
+    assert.equal(mail.subject, '你的专属会员码');
     for (const content of [mail.html, mail.text]) {
       for (const copy of [renewed ? '续费成功' : '会员已开通',
-        renewed ? '继续一起练习！你的原会员码保持不变，有效期已顺延。' : '欢迎加入，谢谢你的信任！你的会员码在下面，输入后就可以解锁全部场景，开始练习了。',
-        '这个码最多同时在 3 台设备上使用，请勿转发他人。', '输入时遇到问题，在网站「联系我们」里找我们，会尽快帮你处理。',
+        renewed ? '你的原会员码保持不变，有效期已顺延。' : '谢谢你的信任。以下是你的专属会员码，输入后即可解锁全部场景，开始练习吧。',
+        '每个专属会员码最多同时在 3 台设备上使用，请不要转发给他人。', '如果遇到问题，在网站「联系我们」里找到我们，我们会尽快帮你处理。', '你的电子书已备好', '《海外生活锦囊》第一册（全 50 集，PDF）',
         '去输入会员码', 'YZ-Y-7DN4-X8K2']) assert.ok(content.includes(copy), copy);
     }
     assert.ok(mail.html.includes('/my-learning#membership-code=YZ-Y-7DN4-X8K2'));

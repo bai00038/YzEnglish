@@ -1,7 +1,7 @@
 // Keep test and live payments in separate namespaces, even in the same bucket.
 const environments = {
-  staging: { live: false, origin: 'https://staging.learnyzenglish.com', prefix: '_private/payments-staging', poolId: 'staging-code-pool-v1', integration: 'yz-membership-staging-v1', poolSize: 100 },
-  production: { live: true, origin: 'https://learnyzenglish.com', prefix: '_private/payments-production', poolId: 'production-code-pool-v1', integration: 'yz-membership-production-v1', poolSize: 10000 },
+  staging: { live: false, apiOrigin: 'https://api-staging.learnyzenglish.com', origin: 'https://staging.learnyzenglish.com', prefix: '_private/payments-staging', poolId: 'staging-code-pool-v1', integration: 'yz-membership-staging-v1', poolSize: 100 },
+  production: { live: true, apiOrigin: 'https://api.learnyzenglish.com', origin: 'https://learnyzenglish.com', prefix: '_private/payments-production', poolId: 'production-code-pool-v1', integration: 'yz-membership-production-v1', poolSize: 10000 },
 };
 function paymentEnvironment(name = 'staging') {
   if (!Object.hasOwn(environments, name)) throw new Error('Invalid PAYMENTS_ENVIRONMENT');

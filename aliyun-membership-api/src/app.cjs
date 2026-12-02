@@ -42,7 +42,7 @@ function membershipSummary(record) {
     ...(['年卡', '双年卡'].includes(record.planName) ? { planName: record.planName } : {}) };
 }
 
-function createApp({ repository, objectSigner, config, now = () => Date.now(), rateLimiter = new RuntimeRateLimiter() }) {
+function createApp({ repository, objectSigner, ebookSigner, config, now = () => Date.now(), rateLimiter = new RuntimeRateLimiter() }) {
   const allowedOrigins = new Set(config.allowedOrigins ?? []);
   const SESSION_COOKIE = `${config.cookiePrefix || 'yz_member'}_session`;
   const DEVICE_COOKIE = `${config.cookiePrefix || 'yz_member'}_device`;
@@ -112,6 +112,21 @@ function createApp({ repository, objectSigner, config, now = () => Date.now(), r
 
     if (path === "/health" && method === "GET") return json(200, { ok: true, service: "yz-membership-api" }, cors);
     if (origin && !allowedOrigins.has(origin)) return json(403, { error: "origin_not_allowed" });
+
+    // Mail recipients can download directly without first redeeming on this device.
+    // The destination is fixed: query parameters cannot select private objects.
+    if (path === "/ebook/book1" && method === "GET") {
+      try {
+        const url = await ebookSigner.sign(config.ebookSignedUrlTtlSeconds || 86400);
+        return {
+          statusCode: 302,
+          headers: { ...cors, Location: url, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+          body: "",
+        };
+      } catch {
+        return json(503, { error: "ebook_unavailable" }, cors);
+      }
+    }
 
     if (path === "/v1/membership/redeem" && method === "POST") {
       const ip = String(request.ip ?? "unknown");
