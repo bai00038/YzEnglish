@@ -125,7 +125,7 @@ let manifestPromise: Promise<ContentManifest> | null = null;
 async function fetchContentManifest(): Promise<ContentManifest> {
   if (!manifestPromise) {
     manifestPromise = (async () => {
-      const res = await fetch(MANIFEST_URL);
+      const res = await fetch(MANIFEST_URL, { cache: "no-store" });
       if (!res.ok) throw new Error(`manifest fetch failed (${res.status}): ${MANIFEST_URL}`);
       const json = (await res.json()) as ContentManifest;
       if (!json || !Array.isArray(json.scenes)) throw new Error(`manifest has no scenes array: ${MANIFEST_URL}`);

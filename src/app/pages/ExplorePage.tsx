@@ -98,7 +98,7 @@ function CollectionSection({ collection, eager = false }: { collection: Collecti
       </div>
       {isNearViewport ? <>
         <div className="flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
-          {liveScenes.slice(0, 4).map(scene => (
+          {liveScenes.map(scene => (
             <div key={scene.externalId ?? scene.id} className="flex w-[78vw] flex-none snap-start">
               <SceneCard compact showProgress={false} scene={scene} collectionLabels={[collection.name]} />
             </div>
