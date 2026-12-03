@@ -1,6 +1,6 @@
 # 《海外生活锦囊》第一册音频页
 
-2026-12-01：已使用 `npm run deploy:staging` 发布至 https://staging.learnyzenglish.com/listen 。未部署正式环境或后端。
+2026-12-01：先使用 `npm run deploy:staging` 发布至 https://staging.learnyzenglish.com/listen ，后经用户明确授权，以独立入口发布至 https://learnyzenglish.com/listen 。正式发布范围、构建命令及校验结果见 `LISTEN-PRODUCTION.md`；未覆盖正式首页或部署后端。
 
 ## 当前实现
 

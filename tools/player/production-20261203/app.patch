@@ -1,0 +1,28 @@
+--- formal-baseline/src/app.cjs
++++ formal-patched/src/app.cjs
+@@ -4,0 +5 @@
++const FREE_LISTEN_ASSETS = require('../config/free-experience-assets.json');
+@@ -209,2 +209,0 @@
+-      const auth = await authenticate(request);
+-      if (auth.error) return json(auth.error === "session_limit_reached" ? 409 : 401, { error: auth.error }, cors);
+@@ -212,7 +211,10 @@
+-      try {
+-        body = readJsonBody(request);
+-      } catch {
+-        return json(400, { error: "invalid_request" }, cors);
+-      }
+-      const sceneId = String(body.sceneId ?? "").toUpperCase();
+-      const objectKey = String(body.objectKey ?? "");
++      let invalidBody = false;
++      try { body = readJsonBody(request); } catch { invalidBody = true; }
++      const sceneId = String(body?.sceneId ?? "").toUpperCase();
++      const objectKey = String(body?.objectKey ?? "");
++      // Only the exact first-volume free audio bypasses membership authentication.
++      const isFreeAsset = !invalidBody && Object.hasOwn(FREE_LISTEN_ASSETS, sceneId)
++        && FREE_LISTEN_ASSETS[sceneId].includes(objectKey);
++      const auth = isFreeAsset ? null : await authenticate(request);
++      if (auth?.error) return json(auth.error === "session_limit_reached" ? 409 : 401, { error: auth.error }, cors);
++      if (invalidBody) return json(400, { error: "invalid_request" }, cors);
+@@ -231 +233 @@
+-      response.headers["Set-Cookie"] = [renewedSessionCookie(auth)];
++      if (auth) response.headers["Set-Cookie"] = [renewedSessionCookie(auth)];

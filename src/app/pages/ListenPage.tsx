@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { Play, Search, SkipBack, SkipForward } from 'lucide-react';
+import { LockKeyhole, Play, Search, SkipBack, SkipForward } from 'lucide-react';
 import { PageHeading } from '@/app/components/PageHeading';
 import { ListenMediaDiagnostics } from '@/app/components/ListenMediaDiagnostics';
 import { LoopToggle } from '@/app/components/LoopToggle';
-import { MembershipUnlockModal } from '@/app/components/MembershipUnlockModal';
+import { ListenUnlockModal } from '@/app/components/ListenUnlockModal';
 import { EmptyState, LoadingState } from '@/app/components/DataState';
 import { fetchManifestScenes } from '@/data/oss-content';
 import { useAsyncData } from '@/data/useAsyncData';
@@ -62,7 +62,7 @@ export function ListenPage() {
     });
     return () => cancelAnimationFrame(frame);
   }, [tracks, search]);
-  useEffect(() => { if (!isUnlocked) player.current?.stop(); }, [isUnlocked]);
+  useEffect(() => { if (!isUnlocked) player.current?.refreshAccess(); }, [isUnlocked]);
   useEffect(() => { setScrub(null); }, [state.index]);
 
   const current = tracks?.[state.index];
@@ -116,10 +116,12 @@ export function ListenPage() {
           <h2>{part}</h2>
           <ol>{visible.filter(track => track.part === part).map(track => {
             const active = current.bookNo === track.bookNo;
+            const locked = track.bookNo !== 1 && !isUnlocked;
             return <li key={track.bookNo}><button ref={element => { if (element) rows.current.set(track.bookNo, element); else rows.current.delete(track.bookNo); }} className={`listen-row${active ? ' is-current' : ''}`} aria-current={active ? 'true' : undefined}
               aria-label={`第 ${track.bookNo} 集，${track.title}，${track.duration}`} onClick={() => select(track.bookNo - 1)}>
               <span className="listen-number">{track.bookNo}</span><span className="listen-row-title">{track.title}</span>
               {active && state.playing && <span className="listen-equalizer" aria-label="正在播放"><i /><i /><i /></span>}
+              {track.bookNo === 1 ? <span className="listen-free-label">免费听</span> : locked ? <LockKeyhole size={14} className="listen-row-lock" aria-label="会员解锁后可听" /> : null}
               <span className="listen-row-duration">{track.duration}</span>
             </button></li>;
           })}</ol>
@@ -127,6 +129,6 @@ export function ListenPage() {
       </div>
     </> : null}
     {current && new URLSearchParams(search).get('debug') === 'media' && <ListenMediaDiagnostics audioRef={audio} expectedTitle={current.title} />}
-    <MembershipUnlockModal open={modalOpen} onOpenChange={setModalOpen} />
+    <ListenUnlockModal open={modalOpen} onOpenChange={setModalOpen} />
   </div>;
 }

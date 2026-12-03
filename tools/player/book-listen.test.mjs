@@ -56,7 +56,7 @@ function setup(t, overrides = {}) {
     metadata: title => ({ title, artist: 'YZ English' }),
     sign: async track => { signed.push(track.bookNo); return `https://audio.test${bookAudioPath(track.sceneId)}`; }, ...overrides };
   const player = new BookListenPlayer(audio, options); t.after(() => player.destroy());
-  return { player, audio, handlers, signed, session, revoke: () => { allowed = false; }, get locked() { return locked; } };
+  return { player, audio, handlers, signed, session, revoke: () => { allowed = false; }, grant: () => { allowed = true; }, get locked() { return locked; } };
 }
 test('book contains exactly the supplied 50 entries and part boundaries', () => {
   const expected = [
@@ -96,9 +96,28 @@ test('QR cue cancels earlier signing without allowing late autoplay', async t =>
   const pending = f.player.select(0); f.player.cue(49); resolve('https://audio.test/old.mp3'); await pending;
   assert.equal(f.audio.plays, 0); assert.equal(f.player.state.index, 49); assert.equal(f.audio.src, '');
 });
-test('non-member selection and play open unlock without signing or playing, including free scenes', async t => {
-  const f = setup(t); f.revoke(); await f.player.select(0); await f.player.select(11); await f.player.toggle();
-  assert.equal(f.locked, 3); assert.equal(f.audio.plays, 0); assert.deepEqual(f.signed, []); assert.equal(f.audio.src, '');
+test('book #1 plays anonymously and remains free through membership refresh, looping and lock-screen play', async t => {
+  const f = setup(t); f.revoke(); await f.player.toggle();
+  assert.equal(f.audio.plays, 1); assert.equal(f.locked, 0); assert.deepEqual(f.signed, [1]);
+  f.player.refreshAccess(); assert.equal(f.audio.paused, false);
+  f.player.loop = true; f.audio.finish(); assert.equal(f.audio.plays, 2);
+  f.handlers.pause(); f.handlers.play(); await flush(); assert.equal(f.audio.plays, 3);
+});
+test('every other book number is gated, even if its scene is free elsewhere on the site', async t => {
+  const f = setup(t); f.revoke();
+  for (let index = 1; index < 50; index++) await f.player.select(index);
+  assert.equal(f.locked, 49); assert.equal(f.audio.plays, 0); assert.deepEqual(f.signed, []); assert.equal(f.audio.src, '');
+});
+test('anonymous #1 stops at the paywall without pre-signing or auto-opening an unlock dialog; unlocking enables continuation', async t => {
+  const f = setup(t); f.revoke(); await f.player.select(0); await flush(); f.audio.finish();
+  assert.equal(f.player.state.index, 0); assert.equal(f.audio.paused, true); assert.equal(f.locked, 0); assert.deepEqual(f.signed, [1]);
+  f.grant(); await f.player.toggle(); await flush(); f.audio.finish();
+  assert.equal(f.player.state.index, 1); assert.equal(f.audio.paused, false);
+});
+test('revoking membership stops paid audio while retaining the book #1 exception', async t => {
+  const f = setup(t); await f.player.select(1); f.revoke(); f.player.refreshAccess();
+  assert.equal(f.audio.paused, true); assert.equal(f.audio.src, '');
+  await f.player.select(0); assert.equal(f.audio.paused, false);
 });
 test('cross-part continuation uses full book sequence even after filtering; #50 stops', async t => {
   const f = setup(t); filterBookListenTracks(tracks, '10');
@@ -136,7 +155,7 @@ test('last selection wins, and pause during signing cancels pending autoplay', a
 test('revoking access during signing, or disposing the page, prevents late playback', async t => {
   let resolve;
   const f = setup(t, { sign: () => new Promise(done => { resolve = done; }) });
-  const request = f.player.select(0); f.revoke(); resolve('https://audio.test/a.mp3'); await request;
+  const request = f.player.select(1); f.revoke(); resolve('https://audio.test/a.mp3'); await request;
   assert.equal(f.audio.plays, 0); assert.equal(f.locked, 1);
   const g = setup(t, { sign: () => new Promise(done => { resolve = done; }) });
   const pending = g.player.select(0); g.player.destroy(); resolve('https://audio.test/a.mp3'); await pending;

@@ -1,0 +1,30 @@
+.listen-unlock-backdrop{position:fixed;inset:0;z-index:11000;background:rgba(15,53,39,.48)}
+.listen-unlock-sheet{position:fixed;left:50%;bottom:0;z-index:11001;width:100%;max-width:430px;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;transform:translateX(-50%);box-sizing:border-box;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px calc(26px + env(safe-area-inset-bottom));font-family:'PingFang SC','Microsoft YaHei',sans-serif;line-height:normal;outline:none}
+.listen-unlock-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.listen-unlock-title{margin:0;font-family:Georgia,'Songti SC',serif;font-size:19px;font-weight:400;line-height:normal;color:#0f3527}
+.listen-unlock-close{position:relative;flex:none;font-size:17px;line-height:normal;color:#9aa39c;cursor:pointer;padding:0 2px;background:none;border:0}
+.listen-unlock-close:after{content:'';position:absolute;inset:-10px;border-radius:50%}
+.listen-unlock-description{font-size:12.5px;color:#6f7c74;line-height:1.7;margin:6px 0 0}
+.listen-unlock-form{display:flex;gap:8px;margin-top:14px}
+.listen-unlock-form input{flex:1;border:1.5px solid #cbd5cb;border-radius:12px;padding:11px 12px;font-size:14px;line-height:normal;font-family:Menlo,monospace;letter-spacing:.5px;outline:none;box-sizing:border-box;min-width:0;background:#fff;color:#23211c}
+.listen-unlock-form input:focus{border-color:#0f3527}
+.listen-unlock-form button{background:#0f3527;color:#fff;border:0;border-radius:12px;padding:0 18px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.listen-unlock-form button:disabled{cursor:default;opacity:.65}
+.listen-unlock-feedback{font-size:12.5px;line-height:1.7;color:#a13d32;margin:8px 0 0}
+.listen-unlock-feedback.is-success{color:#3a5f27}
+.listen-unlock-website{border-top:1px solid #ede9df;margin-top:16px;padding-top:13px}
+.listen-unlock-website h3{font-size:12px;letter-spacing:1.5px;color:#3a5f27;font-weight:700;line-height:normal;margin:0}
+.listen-unlock-website p{font-size:12.5px;color:#42554b;line-height:1.75;margin:5px 0 0}
+.listen-unlock-website a{display:inline-block;margin-top:8px;font-size:13px;color:#0f3527;font-weight:700;line-height:normal}
+.listen-unlock-membership{margin:13px 0 0;font-size:12.5px;color:#9aa39c;line-height:normal}
+.listen-unlock-membership a{color:#0f3527;font-weight:700}
+.listen-unlock-sheet button:focus-visible,.listen-unlock-sheet a:focus-visible{outline:2px solid #8dc63f;outline-offset:3px}
+.listen-unlock-backdrop[data-state=open]{animation:listen-unlock-fade-in .25s ease}
+.listen-unlock-backdrop[data-state=closed]{animation:listen-unlock-fade-out .25s ease}
+.listen-unlock-sheet[data-state=open]{animation:listen-unlock-slide-in .25s ease}
+.listen-unlock-sheet[data-state=closed]{animation:listen-unlock-slide-out .25s ease}
+@keyframes listen-unlock-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes listen-unlock-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes listen-unlock-slide-in{from{transform:translate(-50%,24px)}to{transform:translate(-50%,0)}}
+@keyframes listen-unlock-slide-out{from{transform:translate(-50%,0)}to{transform:translate(-50%,24px)}}
+@media(prefers-reduced-motion:reduce){.listen-unlock-backdrop,.listen-unlock-sheet{animation:none!important}}

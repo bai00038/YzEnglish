@@ -1,0 +1,124 @@
+{
+  "function": "yz-english-membership-api",
+  "region": "ap-southeast-1",
+  "baselineFCChecksum": "14327227409563704907",
+  "baselineZipSha256": "d872cbe9716737ca09278f9241daec6736ed46abe30768b881d3c6d45541a9f5",
+  "patchedZipSha256": "a014fd09ccab67458557a8a893edc1bed5b9233e00baa329be10ce5144a104a7",
+  "baselineEntriesCompared": 4139,
+  "changedFiles": [
+    "src/app.cjs"
+  ],
+  "addedFiles": [
+    "config/free-experience-assets.json"
+  ],
+  "sourceComparison": [
+    {
+      "file": "config/membership.json",
+      "formalSha256": "7e3029bbe5fefb6f0a0cd46982df23b9c63ef075d7b4a2cb1cb05d2575977af8",
+      "matchesLocal": false
+    },
+    {
+      "file": "config/payment-plans.json",
+      "formalSha256": "f3445e67d98d067e6bc8767b12e2c14196e03b2fa7d49d461d4ce098f546aa95",
+      "matchesLocal": true
+    },
+    {
+      "file": "package-lock.json",
+      "formalSha256": "09be447e92db4c93222595cffebc3141879e98ad1692ab32af8fabfb5f18d495",
+      "matchesLocal": true
+    },
+    {
+      "file": "package.json",
+      "formalSha256": "31c3eff144724bd09ca1686f1aa483541a775a4aa2d6fc7aa8657c0354fa4b8c",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/config.cjs",
+      "formalSha256": "4e91a02230a724e6d898a163e09700b2ba1869246b9d05c78998f306e733bc96",
+      "matchesLocal": false,
+      "matchesGitCommit": "65ecd53"
+    },
+    {
+      "file": "src/http.cjs",
+      "formalSha256": "b1c04a718e671cc078091e9ed85ec3d7b4051d2c1a9fe4ae0a721398bcb76099",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/security.cjs",
+      "formalSha256": "78e3530c0c249d450249a4203e47ae6416b708e7eb4a8b8a19b5acffb869b3bf",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/learning.cjs",
+      "formalSha256": "ebd6cc316c50b844bdc11f19328ceb6526e4d889456f9351c78e11e580c9c860",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/repository.cjs",
+      "formalSha256": "d58235ad2fe884130416afd0dafcd983c2b7d51d4a891ac1dde10a863e5f99cc",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/app.cjs",
+      "formalSha256": "fb072e78040bd4b54017dd1d719e8f31c5e914e6c22b5ba3076db7b20f3a8c75",
+      "matchesLocal": false,
+      "matchesGitCommit": "65ecd53"
+    },
+    {
+      "file": "src/payments.cjs",
+      "formalSha256": "38010d203903f1ba2e33a0f49a6a44ccf699542a037fc0defda5ab96ef36dcac",
+      "matchesLocal": false,
+      "matchesGitCommit": "8f3f085"
+    },
+    {
+      "file": "src/payments-repository.cjs",
+      "formalSha256": "07edb15fdeba3b8d735e5490b8bfbce4516cee47cfa31eea28ceaeac770813bb",
+      "matchesLocal": false,
+      "matchesGitCommit": "1d5a95c"
+    },
+    {
+      "file": "src/payment-mail.cjs",
+      "formalSha256": "97b5ff00468dcc0578d1e9f705d54cc4980766746a94033547802a81bc4c99d3",
+      "matchesLocal": false,
+      "matchesGitCommit": "8f3f085"
+    },
+    {
+      "file": "src/payment-issuance.cjs",
+      "formalSha256": "1ade09a270c60ffcdfed06916e093052642a30324b72ca6373bd737c13f33039",
+      "matchesLocal": false,
+      "matchesGitCommit": "bcaf19c"
+    },
+    {
+      "file": "src/payments-config.cjs",
+      "formalSha256": "5f96f5f7bc9ebbb841a60d3b4a6ff6d9e7ac4f367a8bfa19b7ebb76e889af5b5",
+      "matchesLocal": false,
+      "matchesGitCommit": "bcaf19c"
+    },
+    {
+      "file": "src/runtime.cjs",
+      "formalSha256": "fe985a40551fd229e11c9bf3700472d9426087b1e808c77002662c340b08add4",
+      "matchesLocal": false,
+      "matchesGitCommit": "1d5a95c"
+    },
+    {
+      "file": "src/index.cjs",
+      "formalSha256": "6ef15e775d2bb8ceec951b9e16a920bf76bb819dd9175aa32bccdf5fddad97e5",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/local-server.cjs",
+      "formalSha256": "9a490fe154676fc675f947a75bfc30dbac6781654c051f83946dc61dc286f9d0",
+      "matchesLocal": true
+    },
+    {
+      "file": "src/payment-mail-send.cjs",
+      "formalSha256": "af31e403475b6b97f9381d484f0a58aab4d1f378ba11dd44c6b164aa802b67df",
+      "matchesLocal": true
+    }
+  ],
+  "deployedAllEntriesMatch": true,
+  "deployedFCChecksum": "15459994938814608944",
+  "environmentChangedKeys": [
+    "LEARNING_DISABLED"
+  ]
+}

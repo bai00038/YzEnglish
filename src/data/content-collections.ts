@@ -11,6 +11,7 @@ export const COLLECTION_TAGS: CollectionTag[] = [
   { id: "settling-in", label: "安家" },
   { id: "travel", label: "旅行" },
   { id: "work", label: "职场" },
+  { id: "culture", label: "文化" },
 ];
 
 export const DEFAULT_COLLECTIONS = rawCollections as SceneCollection[];

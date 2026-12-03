@@ -1,5 +1,5 @@
 import { type ComponentType } from "react";
-import { Stethoscope, Backpack, Baby, MessagesSquare, Sun, UtensilsCrossed, ShoppingBag, KeyRound, Plane, Briefcase } from "lucide-react";
+import { Stethoscope, Backpack, Baby, MessagesSquare, Sun, UtensilsCrossed, ShoppingBag, KeyRound, Plane, Briefcase, Globe } from "lucide-react";
 
 type IconComponent = ComponentType<{ size?: number | string; className?: string; strokeWidth?: number | string; fill?: string; fillOpacity?: number | string }>;
 
@@ -23,6 +23,7 @@ const COLLECTION_ICONS: Record<string, IconComponent> = {
   C9: KeyRound,
   C10: Plane,
   C11: Briefcase,
+  C13: Globe,
 };
 
 export function CollectionIcon({ id, size = 18, className, strokeWidth = 1.75 }: { id: string; size?: number; className?: string; strokeWidth?: number }) {

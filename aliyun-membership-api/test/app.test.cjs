@@ -272,6 +272,10 @@ test('anonymous visitors can sign every exact free experience asset without crea
 test('free signing rejects other lessons, unlisted files, traversal and foreign origins', async () => {
   const { app } = setup();
   for (const body of [
+    { sceneId: 'NCP-001', objectKey: 'content/NCP-001/NCP-001-no-subtitles.mp4' },
+    { sceneId: 'NCP-001', objectKey: 'content/NCP-001/NCP-001-low.mp4' },
+    { sceneId: 'NCP-001', objectKey: 'content/NCP-001/guide.pdf' },
+    { sceneId: 'HO-01-001', objectKey: 'content/HO-01-001/HO-01-001-audio.mp3' },
     { sceneId: 'HC-06-001', objectKey: 'content/HC-06-001/HC-06-001-audio.mp3', isFreeExperience: true },
     { sceneId: 'SH-01-005', objectKey: 'content/SH-01-005/unpublished.mp4' },
   ]) {

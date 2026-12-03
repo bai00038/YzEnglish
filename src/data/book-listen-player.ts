@@ -51,7 +51,7 @@ export class BookListenPlayer {
     on('ended', () => {
       this.update({ playing: false, loading: false });
       if (this.loop) { audio.currentTime = 0; void this.toggle(); }
-      else if (this.state.index < options.tracks.length - 1) void this.select(this.state.index + 1);
+      else if (this.state.index < options.tracks.length - 1 && this.canAccess(this.state.index + 1)) void this.select(this.state.index + 1);
       else { this.update({ loading: false }); this.sessionState('paused'); }
     });
     on('error', () => {
@@ -97,9 +97,13 @@ export class BookListenPlayer {
     if (this.disposed) return;
     this.state = { ...this.state, ...patch }; this.options.change(this.state);
   }
-  private checkAccess() {
+  private canAccess(index = this.state.index) {
+    return this.options.tracks[index]?.bookNo === 1 || this.options.allowed();
+  }
+  refreshAccess() { if (!this.canAccess()) this.stop(); }
+  private checkAccess(index = this.state.index) {
     if (this.disposed) return false;
-    if (this.options.allowed()) return true;
+    if (this.canAccess(index)) return true;
     this.stop(); this.options.locked(); return false;
   }
   private getUrl(index: number): string | Promise<string> {
@@ -122,7 +126,7 @@ export class BookListenPlayer {
   }
   private prepareNext() {
     const index = this.state.index + 1;
-    if (!this.options.allowed() || index >= this.options.tracks.length || this.disposed) return;
+    if (index >= this.options.tracks.length || !this.canAccess(index) || this.disposed) return;
     // Signing ahead allows ended to set src + play synchronously while locked.
     void Promise.resolve(this.getUrl(index)).catch(() => { /* A foreground attempt reports errors. */ });
   }
@@ -152,14 +156,14 @@ export class BookListenPlayer {
   }
 
   async select(index: number) {
-    if (index < 0 || index >= this.options.tracks.length || !this.checkAccess()) return;
+    if (index < 0 || index >= this.options.tracks.length || !this.checkAccess(index)) return;
     const generation = ++this.generation;
     this.audio.pause(); this.audio.removeAttribute('src'); this.audio.load(); this.readyIndex = -1;
     this.update({ index, playing: false, loading: true, time: 0, duration: 0, error: '' });
     try {
       const candidate = this.getUrl(index);
       const url = typeof candidate === 'string' ? candidate : await candidate;
-      if (generation !== this.generation || !this.checkAccess()) return;
+      if (generation !== this.generation || !this.checkAccess(index)) return;
       this.audio.src = url; this.readyIndex = index;
       this.publishMetadata();
       void this.play(generation);

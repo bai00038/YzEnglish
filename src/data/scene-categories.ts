@@ -49,6 +49,7 @@ const COLLECTION_CARD_LABELS: Record<string, string> = {
   C10: "旅行英语",
   C11: "职场英语",
   C12: "日常英语",
+  C13: "文化英语",
 };
 
 export function getSceneCardCategoryLabel(collectionId: string | undefined, category: string): string {

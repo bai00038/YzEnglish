@@ -11,7 +11,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": true,
       "id": 1,
@@ -50,9 +50,7 @@
         "gentle",
         "rinse off",
         "emulsify"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-004/SH-01-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-004/SH-01-004-low.mp4"
+      ]
     },
     {
       "category": "Food & Restaurants",
@@ -105,9 +103,7 @@
         "pepperoni",
         "toppings",
         "dipping sauce"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-001/FD-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-001/FD-01-001-low.mp4"
+      ]
     },
     {
       "category": "Healthcare",
@@ -161,13 +157,11 @@
         "clinic",
         "symptoms",
         "callback"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-01-002/HC-01-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-01-002/HC-01-002-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
-      "dataUrl": "https://go.learnyzenglish.com/content/FD-01-002/FD-01-002-scene.json",
+      "dataUrl": "https://go.learnyzenglish.com/content/FD-01-002/scene.json",
       "desc": "打电话点外卖不只是报菜名，还要确认配送、说清地址、纠正听错的信息、提供门禁号码、询问送达时间和付款方式。本场景带你完成整通电话。",
       "duration": "0:45",
       "externalId": "FD-01-002",
@@ -216,8 +210,7 @@
         "fries",
         "rice bowl"
       ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-002/FD-01-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-002/FD-01-002-low.mp4"
+      "pdfUrl": "https://go.learnyzenglish.com/content/FD-01-002/guide.pdf"
     },
     {
       "category": "Social English",
@@ -259,9 +252,7 @@
         "greeting",
         "chit chat",
         "have a good one"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-01-001/ST-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-01-001/ST-01-001-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -305,9 +296,7 @@
         "queue",
         "cool down",
         "autumn"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-01-002/ST-01-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-01-002/ST-01-002-low.mp4"
+      ]
     },
     {
       "category": "Immigration",
@@ -365,9 +354,7 @@
         "declaration",
         "luggage",
         "passport"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/NCP-001/NCP-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/NCP-001/NCP-001-low.mp4"
+      ]
     },
     {
       "category": "Dental X-rays",
@@ -414,9 +401,7 @@
         "sensor",
         "hold still",
         "dentist"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-002/HC-06-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-002/HC-06-002-low.mp4"
+      ]
     },
     {
       "category": "Professional Teeth Cleaning",
@@ -460,9 +445,7 @@
         "fluoride",
         "rinse",
         "gums"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-003/HC-06-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-003/HC-06-003-low.mp4"
+      ]
     },
     {
       "category": "Dental Filling",
@@ -481,7 +464,7 @@
       "featured": false,
       "id": 20,
       "publishedAt": "2026-11-03T21:17:57Z",
-      "level": "A2-B1",
+      "level": "Beginner+",
       "pdfUrl": "https://go.learnyzenglish.com/content/HC-06-004/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/HC-06-004/cover.png",
       "region": "Canada",
@@ -510,9 +493,7 @@
         "numb",
         "anesthetic",
         "loose filling"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-004/HC-06-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-004/HC-06-004-low.mp4"
+      ]
     },
     {
       "category": "Dental Implant Surgery",
@@ -526,12 +507,12 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 21,
       "publishedAt": "2026-11-03T21:31:26Z",
-      "level": "A2-B1",
+      "level": "Intermediate",
       "pdfUrl": "https://go.learnyzenglish.com/content/HC-06-005/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/HC-06-005/cover.png",
       "region": "Canada",
@@ -560,9 +541,7 @@
         "gauze",
         "crown",
         "healing"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-005/HC-06-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-005/HC-06-005-low.mp4"
+      ]
     },
     {
       "category": "Describing Pain at the Dentist",
@@ -581,7 +560,7 @@
       "featured": false,
       "id": 22,
       "publishedAt": "2026-11-03T23:58:23Z",
-      "level": "A2-B1",
+      "level": "Intermediate+",
       "pdfUrl": "https://go.learnyzenglish.com/content/HC-06-001/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/HC-06-001/cover.png",
       "region": "Canada",
@@ -617,9 +596,7 @@
         "nerve",
         "root canal",
         "x-ray"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-001/HC-06-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-001/HC-06-001-low.mp4"
+      ]
     },
     {
       "category": "Dental Front Desk",
@@ -633,12 +610,12 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 23,
       "publishedAt": "2026-11-04T00:16:52Z",
-      "level": "A2-B1",
+      "level": "Beginner",
       "pdfUrl": "https://go.learnyzenglish.com/content/HC-06-006/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/HC-06-006/cover.png",
       "region": "Canada",
@@ -671,9 +648,7 @@
         "receipt",
         "reschedule",
         "reminder"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-006/HC-06-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-006/HC-06-006-low.mp4"
+      ]
     },
     {
       "category": "Orthodontic Consultation",
@@ -687,7 +662,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 24,
@@ -723,9 +698,7 @@
         "estimate",
         "insurance coverage",
         "cost"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-009/HC-06-009-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-009/HC-06-009-low.mp4"
+      ]
     },
     {
       "category": "Self-Checkout",
@@ -770,9 +743,7 @@
         "won't scan",
         "scan",
         "supermarket"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-007/SH-01-007-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-007/SH-01-007-low.mp4"
+      ]
     },
     {
       "category": "Restaurant English",
@@ -829,9 +800,7 @@
         "omelette",
         "toast",
         "whole wheat"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/DL-01-007/DL-01-007-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/DL-01-007/DL-01-007-low.mp4"
+      ]
     },
     {
       "category": "School Morning Routine",
@@ -875,9 +844,7 @@
         "put your shoes on",
         "library book",
         "hurry up"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/PE-02-003/PE-02-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/PE-02-003/PE-02-003-low.mp4"
+      ]
     },
     {
       "category": "Everyday Family English",
@@ -920,9 +887,7 @@
         "paper towels",
         "wipe it up",
         "sticky floor"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/PE-01-002/PE-01-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/PE-01-002/PE-01-002-low.mp4"
+      ]
     },
     {
       "category": "Bedtime Routine",
@@ -968,9 +933,7 @@
         "toothpaste",
         "pajamas",
         "lights out"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/PE-01-001/PE-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/PE-01-001/PE-01-001-low.mp4"
+      ]
     },
     {
       "category": "Viewing a Rental House",
@@ -1035,9 +998,7 @@
         "open-concept",
         "furnished",
         "appliances"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-01-003/HO-01-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-01-003/HO-01-003-low.mp4"
+      ]
     },
     {
       "category": "Furniture Shopping",
@@ -1084,9 +1045,7 @@
         "delivery",
         "pick up",
         "furniture"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-01-004/HO-01-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-01-004/HO-01-004-low.mp4"
+      ]
     },
     {
       "category": "Clinic Check-In",
@@ -1129,9 +1088,7 @@
         "appointment",
         "health card",
         "doctor"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-02-001/HC-02-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-02-001/HC-02-001-low.mp4"
+      ]
     },
     {
       "category": "Parent-Teacher Meeting",
@@ -1149,7 +1106,7 @@
       "featured": false,
       "id": 33,
       "publishedAt": "2026-11-05T21:05:54Z",
-      "level": "Beginner",
+      "level": "Beginner+",
       "pdfUrl": "https://go.learnyzenglish.com/content/SF-03-001/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/SF-03-001/cover.png",
       "region": "Canada",
@@ -1174,9 +1131,7 @@
         "progress",
         "doing well",
         "reading together"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-03-001/SF-03-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-03-001/SF-03-001-low.mp4"
+      ]
     },
     {
       "category": "Parent-Teacher Meeting",
@@ -1194,7 +1149,7 @@
       "featured": false,
       "id": 34,
       "publishedAt": "2026-11-05T21:34:41Z",
-      "level": "Beginner",
+      "level": "Beginner+",
       "pdfUrl": "https://go.learnyzenglish.com/content/SF-03-002/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/SF-03-002/cover.png",
       "region": "Canada",
@@ -1222,9 +1177,7 @@
         "lose focus",
         "stay on task",
         "falling behind"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-03-002/SF-03-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-03-002/SF-03-002-low.mp4"
+      ]
     },
     {
       "category": "Parent-Teacher Meeting",
@@ -1242,7 +1195,7 @@
       "featured": false,
       "id": 35,
       "publishedAt": "2026-11-05T23:18:29Z",
-      "level": "Beginner",
+      "level": "Beginner+",
       "pdfUrl": "https://go.learnyzenglish.com/content/SF-03-003/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/SF-03-003/cover.png",
       "region": "Canada",
@@ -1268,9 +1221,7 @@
         "falling behind",
         "reading comprehension",
         "reading group"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-03-003/SF-03-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-03-003/SF-03-003-low.mp4"
+      ]
     },
     {
       "category": "Open House",
@@ -1314,9 +1265,7 @@
         "homeroom teacher",
         "settling in",
         "parent portal"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-03-004/SF-03-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-03-004/SF-03-004-low.mp4"
+      ]
     },
     {
       "category": "School Pickup",
@@ -1329,7 +1278,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 37,
@@ -1356,9 +1305,7 @@
         "early pickup",
         "school office",
         "sign-out"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-02-003/SF-02-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-02-003/SF-02-003-low.mp4"
+      ]
     },
     {
       "category": "School Drop-Off",
@@ -1371,7 +1318,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 38,
@@ -1401,9 +1348,7 @@
         "drop off",
         "school office",
         "label"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-02-004/SF-02-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-02-004/SF-02-004-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1445,9 +1390,7 @@
         "matcha latte",
         "latte",
         "recommendation"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-01-003/ST-01-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-01-003/ST-01-003-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1489,9 +1432,7 @@
         "neighbour",
         "walking the dog",
         "dog"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-01-004/ST-01-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-01-004/ST-01-004-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1504,7 +1445,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 41,
@@ -1531,9 +1472,7 @@
         "school drop-off",
         "same class",
         "settling in"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-02-001/ST-02-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-02-001/ST-02-001-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1546,7 +1485,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 42,
@@ -1574,9 +1513,7 @@
         "playground",
         "park",
         "warm up"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-02-002/ST-02-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-02-002/ST-02-002-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1589,7 +1526,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 43,
@@ -1615,9 +1552,7 @@
         "school event",
         "turnout",
         "first year"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-02-004/ST-02-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-02-004/ST-02-004-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1630,7 +1565,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 44,
@@ -1658,9 +1593,7 @@
         "new colleague",
         "break room",
         "settling in"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-03-002/ST-03-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-03-002/ST-03-002-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1673,7 +1606,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 45,
@@ -1698,9 +1631,7 @@
         "online meeting",
         "waiting",
         "remote work"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-03-003/ST-03-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-03-003/ST-03-003-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1713,7 +1644,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 46,
@@ -1740,9 +1671,7 @@
         "before the meeting",
         "busy week",
         "slides"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-03-001/ST-03-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-03-001/ST-03-001-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1755,7 +1684,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 47,
@@ -1781,9 +1710,7 @@
         "new neighbour",
         "just moved in",
         "welcome to the building"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-04-001/ST-04-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-04-001/ST-04-001-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1796,7 +1723,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 48,
@@ -1823,9 +1750,7 @@
         "meet new people",
         "host",
         "book club"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-05-001/ST-05-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-05-001/ST-05-001-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1838,7 +1763,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 49,
@@ -1865,9 +1790,7 @@
         "gym",
         "first time",
         "instructor"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-05-002/ST-05-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-05-002/ST-05-002-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1880,7 +1803,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 50,
@@ -1906,9 +1829,7 @@
         "volunteer",
         "volunteering",
         "community"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-04-004/ST-04-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-04-004/ST-04-004-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1921,7 +1842,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 51,
@@ -1949,9 +1870,7 @@
         "flight delayed",
         "boarding",
         "have a good trip"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-06-003/ST-06-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-06-003/ST-06-003-low.mp4"
+      ]
     },
     {
       "category": "Social English",
@@ -1964,7 +1883,7 @@
       "tags": [
         "daily"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 52,
@@ -1988,9 +1907,7 @@
         "small talk",
         "ending a conversation",
         "nice chatting with you"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/ST-06-004/ST-06-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/ST-06-004/ST-06-004-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
@@ -2037,9 +1954,7 @@
         "make it a meal",
         "to go",
         "ketchup"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-003/FD-01-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-003/FD-01-003-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
@@ -2052,7 +1967,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 54,
@@ -2087,9 +2002,7 @@
         "sharing",
         "takeout box",
         "leftovers"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-004/FD-01-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-004/FD-01-004-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
@@ -2102,7 +2015,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 55,
@@ -2133,9 +2046,7 @@
         "pickup",
         "latte",
         "doughnuts"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-005/FD-01-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-005/FD-01-005-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
@@ -2148,7 +2059,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 56,
@@ -2180,9 +2091,7 @@
         "spicy",
         "naan",
         "butter chicken"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-006/FD-01-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-006/FD-01-006-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
@@ -2195,7 +2104,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 57,
@@ -2227,9 +2136,7 @@
         "gravy",
         "refill",
         "fountain drinks"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-007/FD-01-007-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-007/FD-01-007-low.mp4"
+      ]
     },
     {
       "category": "Food & Dining",
@@ -2242,7 +2149,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 58,
@@ -2276,9 +2183,7 @@
         "medium well",
         "well done"
       ],
-      "isHot": true,
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-008/FD-01-008-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-008/FD-01-008-low.mp4"
+      "isHot": true
     },
     {
       "category": "Grocery Checkout",
@@ -2325,9 +2230,7 @@
         "debit card",
         "tap",
         "receipt"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-005/SH-01-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-005/SH-01-005-low.mp4"
+      ]
     },
     {
       "category": "Grocery Checkout",
@@ -2367,9 +2270,7 @@
         "forgot my wallet",
         "wallet in the car",
         "suspend the transaction"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-009/SH-01-009-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-009/SH-01-009-low.mp4"
+      ]
     },
     {
       "category": "Price Adjustment",
@@ -2414,9 +2315,7 @@
         "on sale",
         "receipt",
         "refund"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-010/SH-01-010-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-010/SH-01-010-low.mp4"
+      ]
     },
     {
       "category": "Membership Signup",
@@ -2429,7 +2328,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 62,
@@ -2459,9 +2358,7 @@
         "rewards program",
         "earn points",
         "member offers"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-011/SH-01-011-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-011/SH-01-011-low.mp4"
+      ]
     },
     {
       "category": "Rain Check",
@@ -2474,7 +2371,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 63,
@@ -2505,9 +2402,7 @@
         "back in stock",
         "flyer",
         "air fryer"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-012/SH-01-012-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-012/SH-01-012-low.mp4"
+      ]
     },
     {
       "category": "Buying Alcohol and ID Check",
@@ -2520,7 +2415,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 64,
@@ -2549,9 +2444,7 @@
         "show ID",
         "forgot my ID",
         "liquor store"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-013/SH-01-013-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-013/SH-01-013-low.mp4"
+      ]
     },
     {
       "category": "Movie Tickets",
@@ -2564,7 +2457,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 65,
@@ -2596,9 +2489,7 @@
         "seats together",
         "front row",
         "subtitles"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-014/SH-01-014-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-014/SH-01-014-low.mp4"
+      ]
     },
     {
       "category": "Orthodontic Consultation",
@@ -2611,7 +2502,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 66,
@@ -2642,9 +2533,7 @@
         "clear aligners",
         "Invisalign",
         "orthodontics"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-010/HC-06-010-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-010/HC-06-010-low.mp4"
+      ]
     },
     {
       "category": "Orthodontic Aftercare",
@@ -2657,7 +2546,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 67,
@@ -2687,9 +2576,7 @@
         "orthodontic wax",
         "bracket loose",
         "water flosser"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-06-011/HC-06-011-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-06-011/HC-06-011-low.mp4"
+      ]
     },
     {
       "category": "Blood Test",
@@ -2733,9 +2620,7 @@
         "fasting",
         "results"
       ],
-      "isHot": true,
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-03-004/HC-03-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-03-004/HC-03-004-low.mp4"
+      "isHot": true
     },
     {
       "category": "Migraine",
@@ -2783,9 +2668,7 @@
         "sensitivity to light",
         "referral",
         "neurologist"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-03-002/HC-03-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-03-002/HC-03-002-low.mp4"
+      ]
     },
     {
       "category": "Diagnosis",
@@ -2798,7 +2681,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 70,
@@ -2829,9 +2712,7 @@
         "strep test",
         "negative test",
         "antibiotics"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-03-006/HC-03-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-03-006/HC-03-006-low.mp4"
+      ]
     },
     {
       "category": "Diagnosis",
@@ -2844,7 +2725,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 71,
@@ -2873,9 +2754,7 @@
         "diabetic range",
         "monitor",
         "blood work"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-03-005/HC-03-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-03-005/HC-03-005-low.mp4"
+      ]
     },
     {
       "category": "Family Doctor Visit",
@@ -2888,7 +2767,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 72,
@@ -2919,9 +2798,7 @@
         "muscle strain",
         "physio",
         "family doctor"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-07-006/HC-07-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-07-006/HC-07-006-low.mp4"
+      ]
     },
     {
       "category": "Pharmacy Consultation",
@@ -2934,7 +2811,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 73,
@@ -2963,9 +2840,7 @@
         "pharmacist",
         "antacid",
         "burning sensation"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-07-007/HC-07-007-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-07-007/HC-07-007-low.mp4"
+      ]
     },
     {
       "category": "Pharmacy Booking",
@@ -2978,7 +2853,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 74,
@@ -3008,9 +2883,7 @@
         "egg allergy",
         "health card",
         "book an appointment"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-04-001/HC-04-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-04-001/HC-04-001-low.mp4"
+      ]
     },
     {
       "category": "Pharmacy Vaccination Visit",
@@ -3023,7 +2896,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 75,
@@ -3052,9 +2925,7 @@
         "pharmacy",
         "health card",
         "vaccine"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-04-003/HC-04-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-04-003/HC-04-003-low.mp4"
+      ]
     },
     {
       "category": "After-School Routines",
@@ -3095,9 +2966,7 @@
         "soap",
         "cookies",
         "snack"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/PE-02-004/PE-02-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/PE-02-004/PE-02-004-low.mp4"
+      ]
     },
     {
       "category": "811 Health Line",
@@ -3110,7 +2979,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 77,
@@ -3144,9 +3013,7 @@
         "emergency room",
         "dizzy",
         "blurred vision"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-01-004/HC-01-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-01-004/HC-01-004-low.mp4"
+      ]
     },
     {
       "category": "Pharmacy Pickup",
@@ -3159,7 +3026,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 78,
@@ -3190,9 +3057,7 @@
         "side effects",
         "antibiotics",
         "copay"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-04-002/HC-04-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-04-002/HC-04-002-low.mp4"
+      ]
     },
     {
       "category": "Emergency Department Triage",
@@ -3205,7 +3070,7 @@
       "tags": [
         "medical"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 79,
@@ -3232,9 +3097,7 @@
         "triage",
         "waiting time",
         "first come first served"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HC-05-003/HC-05-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HC-05-003/HC-05-003-low.mp4"
+      ]
     },
     {
       "category": "School Registration",
@@ -3247,7 +3110,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 80,
@@ -3278,9 +3141,7 @@
         "lease",
         "hydro bill",
         "immunization record"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-01-001/SF-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-01-001/SF-01-001-low.mp4"
+      ]
     },
     {
       "category": "School Attendance",
@@ -3293,7 +3154,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 81,
@@ -3323,9 +3184,7 @@
         "attendance line",
         "absent",
         "leave a message"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-02-002/SF-02-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-02-002/SF-02-002-low.mp4"
+      ]
     },
     {
       "category": "School Office Call",
@@ -3338,7 +3197,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 82,
@@ -3367,9 +3226,7 @@
         "swollen cheek",
         "ice pack",
         "school bus"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-04-001/SF-04-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-04-001/SF-04-001-low.mp4"
+      ]
     },
     {
       "category": "After-School Programs",
@@ -3382,7 +3239,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 83,
@@ -3413,9 +3270,7 @@
         "coding club",
         "waitlist",
         "registration fee"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-05-001/SF-05-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-05-001/SF-05-001-low.mp4"
+      ]
     },
     {
       "category": "School Communication",
@@ -3428,7 +3283,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 84,
@@ -3462,9 +3317,7 @@
         "auto-injector",
         "EpiPen",
         "hives"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-04-003/SF-04-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-04-003/SF-04-003-low.mp4"
+      ]
     },
     {
       "category": "Teacher Feedback",
@@ -3477,7 +3330,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 85,
@@ -3504,9 +3357,7 @@
         "rough afternoon",
         "upset",
         "recess"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-03-005/SF-03-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-03-005/SF-03-005-low.mp4"
+      ]
     },
     {
       "category": "School Communication & Student Well-being",
@@ -3519,7 +3370,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 86,
@@ -3549,9 +3400,7 @@
         "social conflict",
         "raise a concern",
         "follow-up"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-04-002/SF-04-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-04-002/SF-04-002-low.mp4"
+      ]
     },
     {
       "category": "School Trip",
@@ -3564,7 +3413,7 @@
       "tags": [
         "school"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 87,
@@ -3593,9 +3442,7 @@
         "field trip",
         "volunteer",
         "first aid kit"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SF-05-006/SF-05-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SF-05-006/SF-05-006-low.mp4"
+      ]
     },
     {
       "category": "Phone Restaurant Reservation",
@@ -3608,7 +3455,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 88,
@@ -3638,9 +3485,7 @@
         "fully booked",
         "parking"
       ],
-      "isHot": true,
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-011/FD-01-011-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-011/FD-01-011-low.mp4"
+      "isHot": true
     },
     {
       "category": "Coffee Shop",
@@ -3653,7 +3498,7 @@
       "tags": [
         "dining"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 89,
@@ -3683,9 +3528,7 @@
         "vanilla latte",
         "grande",
         "for here"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/FD-01-010/FD-01-010-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/FD-01-010/FD-01-010-low.mp4"
+      ]
     },
     {
       "category": "Car Accident",
@@ -3734,9 +3577,7 @@
         "driver's licence",
         "insurance expired",
         "private settlement"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/DL-02-009/DL-02-009-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/DL-02-009/DL-02-009-low.mp4"
+      ]
     },
     {
       "category": "Apartment Deliveries",
@@ -3793,9 +3634,7 @@
         "touchscreen",
         "let in"
       ],
-      "isHot": true,
-      "audioUrl": "https://go.learnyzenglish.com/content/DL-01-010/DL-01-010-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/DL-01-010/DL-01-010-low.mp4"
+      "isHot": true
     },
     {
       "category": "Outdoor Activities",
@@ -3843,9 +3682,7 @@
         "scale",
         "weigh",
         "checkout"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/DL-01-001/DL-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/DL-01-001/DL-01-001-low.mp4"
+      ]
     },
     {
       "category": "Making Plans with Friends",
@@ -3890,9 +3727,7 @@
         "popcorn",
         "front row",
         "sold out"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/DL-01-006/DL-01-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/DL-01-006/DL-01-006-low.mp4"
+      ]
     },
     {
       "category": "Home Internet Installation",
@@ -3946,9 +3781,7 @@
         "basement",
         "speed test",
         "unplug"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-03-005/HO-03-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-03-005/HO-03-005-low.mp4"
+      ]
     },
     {
       "category": "Rental Listing & Utilities",
@@ -4001,9 +3834,7 @@
         "parking",
         "move-in",
         "application"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-01-001/HO-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-01-001/HO-01-001-low.mp4"
+      ]
     },
     {
       "category": "Rent Increase",
@@ -4016,7 +3847,7 @@
       "tags": [
         "settling-in"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 96,
@@ -4046,9 +3877,7 @@
         "notice",
         "effective date",
         "Landlord and Tenant Board"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-03-006/HO-03-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-03-006/HO-03-006-low.mp4"
+      ]
     },
     {
       "category": "Banking",
@@ -4061,7 +3890,7 @@
       "tags": [
         "settling-in"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 97,
@@ -4094,9 +3923,7 @@
         "branch",
         "advisor",
         "photo ID"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-02-001/HO-02-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-02-001/HO-02-001-low.mp4"
+      ]
     },
     {
       "category": "Buying Winter Boots",
@@ -4109,7 +3936,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 98,
@@ -4143,9 +3970,7 @@
         "size",
         "grip",
         "receipt"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-02-004/SH-02-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-02-004/SH-02-004-low.mp4"
+      ]
     },
     {
       "category": "Shopping for Clothes",
@@ -4158,7 +3983,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 99,
@@ -4190,9 +4015,7 @@
         "try on",
         "checkout",
         "credit card"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-02-001/SH-02-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-02-001/SH-02-001-low.mp4"
+      ]
     },
     {
       "category": "Returning Clothes",
@@ -4205,7 +4028,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 100,
@@ -4239,9 +4062,7 @@
         "receipt",
         "store credit",
         "payment method"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-02-002/SH-02-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-02-002/SH-02-002-low.mp4"
+      ]
     },
     {
       "category": "Lipstick Shopping",
@@ -4254,7 +4075,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 101,
@@ -4289,9 +4110,7 @@
         "satin finish",
         "matte",
         "try on"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-03-002/SH-03-002-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-03-002/SH-03-002-low.mp4"
+      ]
     },
     {
       "category": "Shopping & Beauty",
@@ -4304,7 +4123,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 102,
@@ -4340,9 +4159,7 @@
         "toner",
         "serum",
         "fragrance-free"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-03-003/SH-03-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-03-003/SH-03-003-low.mp4"
+      ]
     },
     {
       "category": "Shopping & Beauty",
@@ -4355,7 +4172,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 103,
@@ -4393,9 +4210,7 @@
         "lightweight",
         "travel size",
         "patch test"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-03-004/SH-03-004-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-03-004/SH-03-004-low.mp4"
+      ]
     },
     {
       "category": "Shopping & Beauty",
@@ -4408,7 +4223,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 104,
@@ -4443,9 +4258,7 @@
         "white cast",
         "under makeup",
         "foundation"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-03-005/SH-03-005-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-03-005/SH-03-005-low.mp4"
+      ]
     },
     {
       "category": "Shopping & Beauty",
@@ -4458,7 +4271,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 105,
@@ -4493,9 +4306,7 @@
         "shade",
         "undertone",
         "oxidize"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-03-001/SH-03-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-03-001/SH-03-001-low.mp4"
+      ]
     },
     {
       "category": "Shopping & Beauty",
@@ -4508,7 +4319,7 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 106,
@@ -4543,9 +4354,7 @@
         "affordable",
         "budget",
         "fragrance-free"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-03-007/SH-03-007-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-03-007/SH-03-007-low.mp4"
+      ]
     },
     {
       "category": "Shopping & Beauty",
@@ -4558,12 +4367,12 @@
       "tags": [
         "shopping"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 107,
       "publishedAt": "2026-11-14T00:42:22Z",
-      "level": "Beginner+",
+      "level": "Intermediate",
       "pdfUrl": "https://go.learnyzenglish.com/content/SH-01-006/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/SH-01-006/cover.jpg",
       "region": "Canada",
@@ -4593,9 +4402,7 @@
         "refund",
         "return policy",
         "receipt"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/SH-01-006/SH-01-006-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/SH-01-006/SH-01-006-low.mp4"
+      ]
     },
     {
       "category": "Housing English",
@@ -4608,7 +4415,7 @@
       "tags": [
         "settling-in"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 108,
@@ -4643,9 +4450,7 @@
         "heating",
         "thermostat",
         "no heat"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/HO-03-003/HO-03-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/HO-03-003/HO-03-003-low.mp4"
+      ]
     },
     {
       "category": "Cards & Accounts",
@@ -4658,12 +4463,12 @@
       "tags": [
         "settling-in"
       ],
-      "status": "coming",
+      "status": "live",
       "isFreeExperience": false,
       "featured": false,
       "id": 109,
       "publishedAt": "2026-11-14T02:56:50Z",
-      "level": "Beginner+",
+      "level": "Intermediate",
       "pdfUrl": "https://go.learnyzenglish.com/content/CA-01-001/guide.pdf",
       "photo": "https://go.learnyzenglish.com/content/CA-01-001/cover.jpg",
       "region": "Canada",
@@ -4693,9 +4498,7 @@
         "data",
         "gigs",
         "carrier"
-      ],
-      "audioUrl": "https://go.learnyzenglish.com/content/CA-01-001/CA-01-001-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/CA-01-001/CA-01-001-low.mp4"
+      ]
     },
     {
       "category": "Auto Insurance",
@@ -4722,8 +4525,28 @@
       "titleZh": "买车险",
       "video_url": "https://go.learnyzenglish.com/content/TR-02-003/TR-02-003-no-subtitles.mp4",
       "sentenceCount": 13,
-      "audioUrl": "https://go.learnyzenglish.com/content/TR-02-003/TR-02-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/TR-02-003/TR-02-003-low.mp4"
+      "searchKeywords": [
+        "车险",
+        "汽车保险",
+        "买车险",
+        "车险报价",
+        "报价",
+        "保费",
+        "自付额",
+        "免赔额",
+        "碰撞险",
+        "综合险",
+        "理赔",
+        "承保",
+        "保险经纪人",
+        "月保费",
+        "auto insurance",
+        "car insurance",
+        "deductible",
+        "premium",
+        "collision",
+        "comprehensive"
+      ]
     },
     {
       "category": "亲子英语",
@@ -4750,10 +4573,1116 @@
       "titleZh": "脚麻了",
       "video_url": "https://go.learnyzenglish.com/content/PE-01-003/PE-01-003-no-subtitles.mp4",
       "sentenceCount": 14,
-      "audioUrl": "https://go.learnyzenglish.com/content/PE-01-003/PE-01-003-audio.mp3",
-      "lowUrl": "https://go.learnyzenglish.com/content/PE-01-003/PE-01-003-low.mp4"
+      "searchKeywords": [
+        "脚麻",
+        "脚麻了",
+        "腿麻",
+        "脚睡着了",
+        "麻了",
+        "没感觉",
+        "针扎感",
+        "蚂蚁",
+        "跺脚",
+        "搭积木",
+        "积木塔",
+        "亲子英语",
+        "客厅",
+        "pins and needles",
+        "foot fell asleep",
+        "numb",
+        "tingling",
+        "ants",
+        "stomp",
+        "wake it up"
+      ]
+    },
+    {
+      "category": "Describing a Fall and Head Injury",
+      "dataUrl": "https://go.learnyzenglish.com/content/HC-01-005/scene.json",
+      "desc": "Aria 在家从楼梯上摔下、撞到头后来到急诊。她向分诊护士说明事发时间、目前症状，以及疼痛程度。",
+      "duration": "0:54",
+      "externalId": "HC-01-005",
+      "collectionId": "C2",
+      "collectionOrder": 14,
+      "tags": [
+        "medical"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 112,
+      "publishedAt": "2026-12-02T18:36:06Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/HC-01-005/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/HC-01-005/cover.jpg",
+      "region": "Canada",
+      "slug": "i-fell-down-the-stairs-and-hit-my-head",
+      "titleEn": "I Fell Down the Stairs and Hit My Head",
+      "titleZh": "看急诊：摔下楼梯撞到头",
+      "video_url": "https://go.learnyzenglish.com/content/HC-01-005/HC-01-005-no-subtitles.mp4",
+      "sentenceCount": 19,
+      "searchKeywords": [
+        "撞到头",
+        "摔下楼梯",
+        "头部受伤",
+        "脑震荡",
+        "急诊",
+        "分诊",
+        "头晕",
+        "恶心",
+        "呕吐",
+        "失去意识",
+        "CT检查",
+        "疼痛评分",
+        "肿包",
+        "抗凝血药",
+        "健康卡",
+        "head injury",
+        "concussion",
+        "emergency room",
+        "triage",
+        "dizzy"
+      ]
+    },
+    {
+      "category": "Preparing for a Gastroscopy",
+      "dataUrl": "https://go.learnyzenglish.com/content/HC-08-001/scene.json",
+      "desc": "Aria 做胃镜前吃药时喝了几口水。到内镜中心报到时，她和护士聊到了检查说明里的 fasting。",
+      "duration": "0:46",
+      "externalId": "HC-08-001",
+      "collectionId": "C2",
+      "collectionOrder": 15,
+      "tags": [
+        "medical"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 113,
+      "publishedAt": "2026-12-02T18:50:59Z",
+      "level": "Intermediate",
+      "pdfUrl": "https://go.learnyzenglish.com/content/HC-08-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/HC-08-001/cover.jpg",
+      "region": "Canada",
+      "slug": "the-gastroscopy-that-got-cancelled",
+      "titleEn": "The Gastroscopy That Got Cancelled",
+      "titleZh": "就喝了一口水，胃镜取消了",
+      "video_url": "https://go.learnyzenglish.com/content/HC-08-001/HC-08-001-no-subtitles.mp4",
+      "sentenceCount": 14,
+      "searchKeywords": [
+        "胃镜",
+        "胃镜取消",
+        "禁食",
+        "禁水",
+        "空腹",
+        "内镜中心",
+        "检查取消",
+        "改期",
+        "镇静",
+        "麻醉",
+        "吃药",
+        "喝水",
+        "晨间药物",
+        "预约改期",
+        "gastroscopy",
+        "endoscopy",
+        "fasting",
+        "sedation",
+        "rebook",
+        "nothing by mouth"
+      ]
+    },
+    {
+      "category": "Birthday Party Drop-off",
+      "dataUrl": "https://go.learnyzenglish.com/content/PE-03-001/scene.json",
+      "desc": "Sarah 送 Ethan 来参加生日会。临走前，她跟 Aria 交代花生过敏的情况，也问清楚了几点来接。",
+      "duration": "0:52",
+      "externalId": "PE-03-001",
+      "collectionId": "C6",
+      "collectionOrder": 6,
+      "tags": [
+        "parenting"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 114,
+      "publishedAt": "2026-12-02T19:03:19Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/PE-03-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/PE-03-001/cover.jpg",
+      "region": "Canada",
+      "slug": "birthday-party-drop-off",
+      "titleEn": "Birthday Party Drop-off",
+      "titleZh": "送孩子去生日会",
+      "video_url": "https://go.learnyzenglish.com/content/PE-03-001/PE-03-001-no-subtitles.mp4",
+      "sentenceCount": 16,
+      "searchKeywords": [
+        "生日会",
+        "生日派对",
+        "送孩子",
+        "接孩子",
+        "花生过敏",
+        "过敏",
+        "EpiPen",
+        "肾上腺素笔",
+        "书包",
+        "侧袋",
+        "礼物",
+        "披萨",
+        "蛋糕",
+        "食品标签",
+        "派对",
+        "birthday party",
+        "drop-off",
+        "pick up",
+        "peanut allergy",
+        "EpiPen"
+      ]
+    },
+    {
+      "category": "Birthday Party Game Time",
+      "dataUrl": "https://go.learnyzenglish.com/content/PE-03-002/scene.json",
+      "desc": "生日会上，Aria 带孩子们玩投影打靶游戏。她让大家报数分队，讲清轮流上场的规则，也给失落的孩子打气。",
+      "duration": "1:06",
+      "externalId": "PE-03-002",
+      "collectionId": "C6",
+      "collectionOrder": 7,
+      "tags": [
+        "parenting"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 115,
+      "publishedAt": "2026-12-02T19:16:34Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/PE-03-002/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/PE-03-002/cover.jpg",
+      "region": "Canada",
+      "slug": "hosting-a-birthday-party-game-time",
+      "titleEn": "Hosting a Birthday Party: Game Time",
+      "titleZh": "生日会（二）· 陪一群孩子玩",
+      "video_url": "https://go.learnyzenglish.com/content/PE-03-002/PE-03-002-no-subtitles.mp4",
+      "sentenceCount": 17,
+      "searchKeywords": [
+        "生日会",
+        "生日派对",
+        "派对游戏",
+        "打靶游戏",
+        "分队",
+        "报数",
+        "轮流",
+        "上场",
+        "主持游戏",
+        "孩子",
+        "积分",
+        "鼓励",
+        "规则",
+        "投影",
+        "birthday party",
+        "game",
+        "count off",
+        "team",
+        "your turn",
+        "target"
+      ]
+    },
+    {
+      "category": "Birthday Party Food and Cake",
+      "dataUrl": "https://go.learnyzenglish.com/content/PE-03-003/scene.json",
+      "desc": "Leo 的生日会上，Aria 给孩子们分披萨，和孩子一起擦掉洒出来的果汁，再请小寿星许愿吹蜡烛。",
+      "duration": "0:52",
+      "externalId": "PE-03-003",
+      "collectionId": "C6",
+      "collectionOrder": 8,
+      "tags": [
+        "parenting"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 116,
+      "publishedAt": "2026-12-02T19:28:41Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/PE-03-003/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/PE-03-003/cover.jpg",
+      "region": "Canada",
+      "slug": "hosting-a-birthday-party-pizza-and-cake",
+      "titleEn": "Hosting a Birthday Party: Pizza and Cake",
+      "titleZh": "生日会（三）· 吃披萨切蛋糕",
+      "video_url": "https://go.learnyzenglish.com/content/PE-03-003/PE-03-003-no-subtitles.mp4",
+      "sentenceCount": 17,
+      "searchKeywords": [
+        "披萨",
+        "生日蛋糕",
+        "切蛋糕",
+        "吹蜡烛",
+        "许愿",
+        "生日歌",
+        "数岁数",
+        "生日会餐食",
+        "辣香肠披萨",
+        "芝士披萨",
+        "果汁洒了",
+        "擦干净",
+        "纸巾",
+        "再来一份",
+        "大块蛋糕",
+        "小寿星",
+        "pizza",
+        "birthday cake",
+        "make a wish",
+        "blow out the candle"
+      ]
+    },
+    {
+      "category": "Birthday Party Pick-Up",
+      "dataUrl": "https://go.learnyzenglish.com/content/PE-03-004/scene.json",
+      "desc": "Mike 来接 Ethan，Aria 简单说了孩子今天玩得、吃得怎么样，交还书包，再提醒孩子拿上礼品袋、道谢告别。",
+      "duration": "0:37",
+      "externalId": "PE-03-004",
+      "collectionId": "C6",
+      "collectionOrder": 9,
+      "tags": [
+        "parenting"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 117,
+      "publishedAt": "2026-12-02T19:45:29Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/PE-03-004/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/PE-03-004/cover.jpg",
+      "region": "Canada",
+      "slug": "hosting-a-birthday-party-pick-up",
+      "titleEn": "Hosting a Birthday Party: Pick-Up",
+      "titleZh": "生日会（四）· 家长来接孩子",
+      "video_url": "https://go.learnyzenglish.com/content/PE-03-004/PE-03-004-no-subtitles.mp4",
+      "sentenceCount": 13,
+      "searchKeywords": [
+        "接孩子",
+        "派对结束",
+        "生日会收尾",
+        "礼品袋",
+        "派对礼品袋",
+        "书包",
+        "道谢告别",
+        "家长来接",
+        "孩子表现",
+        "爸爸来接",
+        "学校见",
+        "接着玩",
+        "小客人",
+        "goody bag",
+        "pick up",
+        "thank you",
+        "see you at school",
+        "birthday party",
+        "pizza",
+        "cake"
+      ]
+    },
+    {
+      "category": "Parent–Teacher Conversations",
+      "dataUrl": "https://go.learnyzenglish.com/content/SF-04-005/scene.json",
+      "desc": "Leo 放学后说没人跟他玩。Aria 和 Ault 老师在教室门口聊了聊足球赛的经过、Leo 的感受，以及下周怎么跟进。",
+      "duration": "0:39",
+      "externalId": "SF-04-005",
+      "collectionId": "C4",
+      "collectionOrder": 15,
+      "tags": [
+        "school"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 118,
+      "publishedAt": "2026-12-02T19:56:00Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/SF-04-005/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/SF-04-005/cover.jpg",
+      "region": "Canada",
+      "slug": "talking-to-the-teacher-when-your-child-feels-left-out",
+      "titleEn": "Talking to the Teacher When Your Child Feels Left Out",
+      "titleZh": "孩子说没人跟我玩，怎么跟老师聊",
+      "video_url": "https://go.learnyzenglish.com/content/SF-04-005/SF-04-005-no-subtitles.mp4",
+      "sentenceCount": 14,
+      "searchKeywords": [
+        "跟老师谈",
+        "孩子被冷落",
+        "没人跟我玩",
+        "课间",
+        "足球赛",
+        "老师沟通",
+        "家长面谈",
+        "孩子交友",
+        "被落下",
+        "热身慢",
+        "搭档",
+        "邀请同学来家里",
+        "下周五跟进",
+        "left out",
+        "recess",
+        "teacher",
+        "soccer game",
+        "check in",
+        "playdate",
+        "classmate"
+      ]
+    },
+    {
+      "category": "School Bus and School Office Calls",
+      "dataUrl": "https://go.learnyzenglish.com/content/SF-04-004/scene.json",
+      "desc": "校车到了，却没看到 Leo 下车。Aria 打电话给学校办公室说明情况，并保持通话，等学校工作人员 Carter 女士核实。",
+      "duration": "0:39",
+      "externalId": "SF-04-004",
+      "collectionId": "C4",
+      "collectionOrder": 16,
+      "tags": [
+        "school"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 119,
+      "publishedAt": "2026-12-02T20:02:29Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/SF-04-004/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/SF-04-004/cover.jpg",
+      "region": "Canada",
+      "slug": "the-bus-came-but-my-son-didn-t-get-off",
+      "titleEn": "The Bus Came, But My Son Didn't Get Off",
+      "titleZh": "校车到了，孩子没下车",
+      "video_url": "https://go.learnyzenglish.com/content/SF-04-004/SF-04-004-no-subtitles.mp4",
+      "sentenceCount": 16,
+      "searchKeywords": [
+        "校车",
+        "孩子没下车",
+        "学校办公室",
+        "打电话给学校",
+        "校车睡着",
+        "接孩子",
+        "校车站点",
+        "年级老师",
+        "别挂电话",
+        "司机",
+        "校车线路",
+        "放学接送",
+        "school bus",
+        "school office",
+        "stay on the line",
+        "get off",
+        "bus stop",
+        "driver",
+        "grade",
+        "teacher"
+      ]
+    },
+    {
+      "category": "Discussing Classroom Behaviour",
+      "dataUrl": "https://go.learnyzenglish.com/content/SF-03-006/scene.json",
+      "desc": "Ms. Ault 先聊 Leo 的进步，再提到他上课有时闹腾。Aria 追问是否影响学习，以及在家可以怎么配合。",
+      "duration": "1:07",
+      "externalId": "SF-03-006",
+      "collectionId": "C4",
+      "collectionOrder": 17,
+      "tags": [
+        "school"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 120,
+      "publishedAt": "2026-12-02T20:13:58Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/SF-03-006/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/SF-03-006/cover.jpg",
+      "region": "Canada",
+      "slug": "the-teacher-says-he-gets-silly",
+      "titleEn": "The Teacher Says He Gets Silly",
+      "titleZh": "家长会，老师说他 silly",
+      "video_url": "https://go.learnyzenglish.com/content/SF-03-006/SF-03-006-no-subtitles.mp4",
+      "sentenceCount": 25,
+      "searchKeywords": [
+        "家长会",
+        "老师反馈",
+        "课堂表现",
+        "孩子闹腾",
+        "silly",
+        "逗同学笑",
+        "上课分心",
+        "跟老师沟通",
+        "学习进度",
+        "在家配合",
+        "提醒孩子",
+        "parent teacher",
+        "classroom behaviour",
+        "flag",
+        "settle",
+        "distraction",
+        "keeping up",
+        "learning",
+        "meeting",
+        "progress"
+      ]
+    },
+    {
+      "category": "Auto Service",
+      "dataUrl": "https://go.learnyzenglish.com/content/DL-01-009/scene.json",
+      "desc": "Aria 到修车店换雪胎，顺便问了能不能在店里等、夏胎怎么寄存，以及为什么还要回来复紧。",
+      "duration": "0:45",
+      "externalId": "DL-01-009",
+      "collectionId": "C12",
+      "collectionOrder": 5,
+      "tags": [
+        "daily"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 121,
+      "publishedAt": "2026-12-02T20:41:50Z",
+      "level": "Intermediate",
+      "pdfUrl": "https://go.learnyzenglish.com/content/DL-01-009/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/DL-01-009/cover.jpg",
+      "region": "Canada",
+      "slug": "winter-tire-swap",
+      "titleEn": "Winter Tire Swap",
+      "titleZh": "换雪胎",
+      "video_url": "https://go.learnyzenglish.com/content/DL-01-009/DL-01-009-no-subtitles.mp4",
+      "sentenceCount": 17,
+      "searchKeywords": [
+        "雪胎",
+        "换轮胎",
+        "冬季轮胎",
+        "修车店",
+        "轮毂",
+        "寄存轮胎",
+        "胎纹",
+        "复紧",
+        "螺母",
+        "后备箱",
+        "车库",
+        "预约换胎",
+        "winter tires",
+        "tire swap",
+        "rims",
+        "tire storage",
+        "tread",
+        "re-torque",
+        "lug nuts",
+        "auto shop"
+      ]
+    },
+    {
+      "category": "Furniture Shopping",
+      "dataUrl": "https://go.learnyzenglish.com/content/HO-01-005/scene.json",
+      "desc": "Aria 到家具店买 Queen 床架，问清床垫怎么放、床头板包不包、有没有储物，以及能不能送货组装。",
+      "duration": "0:50",
+      "externalId": "HO-01-005",
+      "collectionId": "C9",
+      "collectionOrder": 10,
+      "tags": [
+        "settling-in"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 122,
+      "publishedAt": "2026-12-02T20:54:27Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/HO-01-005/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/HO-01-005/cover.jpg",
+      "region": "Canada",
+      "slug": "buying-a-bed-frame",
+      "titleEn": "Buying a Bed Frame",
+      "titleZh": "买床架",
+      "video_url": "https://go.learnyzenglish.com/content/HO-01-005/HO-01-005-no-subtitles.mp4",
+      "sentenceCount": 16,
+      "searchKeywords": [
+        "床架",
+        "买家具",
+        "床垫",
+        "床头板",
+        "床箱",
+        "床板条",
+        "抽屉储物",
+        "送货",
+        "组装",
+        "家具店",
+        "Queen床",
+        "搬家",
+        "实木床",
+        "bed frame",
+        "mattress",
+        "box spring",
+        "slats",
+        "headboard",
+        "delivery",
+        "assembly"
+      ]
+    },
+    {
+      "category": "Correcting a Wrong Dish",
+      "dataUrl": "https://go.learnyzenglish.com/content/FD-01-012/scene.json",
+      "desc": "Aria 点了烤三文鱼，端上来的却是鸡肉意面。她礼貌地叫住服务员，说清自己点了什么。",
+      "duration": "0:47",
+      "externalId": "FD-01-012",
+      "collectionId": "C7",
+      "collectionOrder": 12,
+      "tags": [
+        "dining"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 123,
+      "publishedAt": "2026-12-02T21:02:33Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/FD-01-012/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/FD-01-012/cover.jpg",
+      "region": "Canada",
+      "slug": "when-the-wrong-dish-arrives",
+      "titleEn": "When the Wrong Dish Arrives",
+      "titleZh": "上错菜了，怎么礼貌开口？",
+      "video_url": "https://go.learnyzenglish.com/content/FD-01-012/FD-01-012-no-subtitles.mp4",
+      "sentenceCount": 18,
+      "searchKeywords": [
+        "上错菜",
+        "餐厅",
+        "点餐",
+        "三文鱼",
+        "意面",
+        "服务员",
+        "换菜",
+        "加急",
+        "甜点请客",
+        "弄错订单",
+        "吃饭",
+        "西餐",
+        "wrong dish",
+        "restaurant",
+        "server",
+        "salmon",
+        "order",
+        "mix-up",
+        "dessert",
+        "dining"
+      ]
+    },
+    {
+      "category": "Treating a Friend to Lanzhou Noodles",
+      "dataUrl": "https://go.learnyzenglish.com/content/FD-01-013/scene.json",
+      "desc": "Aria 请 Layla 吃兰州牛肉面。两人看师傅现场拉面，聊起事先确认饮食要求，还有彼此都喜欢的辣味。",
+      "duration": "0:52",
+      "externalId": "FD-01-013",
+      "collectionId": "C7",
+      "collectionOrder": 13,
+      "tags": [
+        "dining"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 124,
+      "publishedAt": "2026-12-02T21:10:55Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/FD-01-013/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/FD-01-013/cover.jpg",
+      "region": "Canada",
+      "slug": "your-food-my-food-lanzhou-noodles",
+      "titleEn": "Your Food, My Food: Lanzhou Noodles",
+      "titleZh": "请朋友吃兰州拉面",
+      "video_url": "https://go.learnyzenglish.com/content/FD-01-013/FD-01-013-no-subtitles.mp4",
+      "sentenceCount": 19,
+      "searchKeywords": [
+        "兰州拉面",
+        "牛肉面",
+        "请客",
+        "朋友吃饭",
+        "清真",
+        "手工拉面",
+        "面馆",
+        "点餐",
+        "辣椒油",
+        "拍黄瓜",
+        "饮食禁忌",
+        "餐厅",
+        "noodles",
+        "Lanzhou",
+        "halal",
+        "beef noodles",
+        "restaurant",
+        "treat",
+        "on me",
+        "by hand"
+      ]
+    },
+    {
+      "category": "Returning Final-Sale Clothing",
+      "dataUrl": "https://go.learnyzenglish.com/content/SH-04-001/scene.json",
+      "desc": "Aria 带着尺码不合的裤子到店退货。店员查看小票后解释了这次退货的限制，并提出把实付全额退到礼品卡上。",
+      "duration": "0:54",
+      "externalId": "SH-04-001",
+      "collectionId": "C8",
+      "collectionOrder": 20,
+      "tags": [
+        "shopping"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 125,
+      "publishedAt": "2026-12-02T21:59:09Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/SH-04-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/SH-04-001/cover.jpg",
+      "region": "Canada",
+      "slug": "returning-black-friday-leggings-at-lululemon",
+      "titleEn": "Returning Black Friday Leggings at lululemon",
+      "titleZh": "黑五买的 lululemon，退货只给礼品卡？",
+      "video_url": "https://go.learnyzenglish.com/content/SH-04-001/SH-04-001-no-subtitles.mp4",
+      "sentenceCount": 17,
+      "searchKeywords": [
+        "退货",
+        "lululemon",
+        "黑五",
+        "瑜伽裤",
+        "礼品卡",
+        "小票",
+        "尺码不合",
+        "最终特价",
+        "原路退款",
+        "购物",
+        "余额",
+        "服装退货",
+        "return",
+        "leggings",
+        "gift card",
+        "receipt",
+        "final sale",
+        "refund",
+        "shopping",
+        "Black Friday"
+      ]
+    },
+    {
+      "category": "Asking for a Price Match",
+      "dataUrl": "https://go.learnyzenglish.com/content/SH-04-002/scene.json",
+      "desc": "Aria 拿着手机询问能不能匹配别家更低的耳机价格。店员解释这次优惠为何不符合条件，并介绍店里自己的促销价保证。",
+      "duration": "0:50",
+      "externalId": "SH-04-002",
+      "collectionId": "C8",
+      "collectionOrder": 21,
+      "tags": [
+        "shopping"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 126,
+      "publishedAt": "2026-12-02T22:14:25Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/SH-04-002/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/SH-04-002/cover.jpg",
+      "region": "Canada",
+      "slug": "asking-for-a-black-friday-price-match",
+      "titleEn": "Asking for a Black Friday Price Match",
+      "titleZh": "别家便宜 50 刀，黑五却不给匹配？",
+      "video_url": "https://go.learnyzenglish.com/content/SH-04-002/SH-04-002-no-subtitles.mp4",
+      "sentenceCount": 15,
+      "searchKeywords": [
+        "价格匹配",
+        "黑五",
+        "耳机",
+        "比价",
+        "退差价",
+        "小票",
+        "有货",
+        "同型号",
+        "促销除外",
+        "购物",
+        "电子产品",
+        "省钱",
+        "price match",
+        "headphones",
+        "Black Friday",
+        "in stock",
+        "model",
+        "receipt",
+        "difference",
+        "shopping"
+      ]
+    },
+    {
+      "category": "Ordering a Birthday Cake",
+      "dataUrl": "https://go.learnyzenglish.com/content/SH-01-015/scene.json",
+      "desc": "线上订蛋糕出了问题，生日派对就在明天。Aria 到烘焙柜台询问，最后改选现成蛋糕，再请店员写上生日祝福。",
+      "duration": "0:42",
+      "externalId": "SH-01-015",
+      "collectionId": "C8",
+      "collectionOrder": 22,
+      "tags": [
+        "shopping"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 127,
+      "publishedAt": "2026-12-03T00:10:01Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/SH-01-015/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/SH-01-015/cover.jpg",
+      "region": "Canada",
+      "slug": "the-birthday-cake-mix-up",
+      "titleEn": "The Birthday Cake Mix-Up",
+      "titleZh": "明天过生日，蛋糕还没订好！",
+      "video_url": "https://go.learnyzenglish.com/content/SH-01-015/SH-01-015-no-subtitles.mp4",
+      "sentenceCount": 15,
+      "searchKeywords": [
+        "生日蛋糕",
+        "蛋糕定制",
+        "烘焙店",
+        "拼名字",
+        "蛋糕写字",
+        "现成蛋糕",
+        "提前预订",
+        "线上订单",
+        "儿子生日",
+        "购物",
+        "蛋糕",
+        "birthday cake",
+        "cake",
+        "bakery",
+        "spell",
+        "custom cake",
+        "write on it",
+        "order online",
+        "Leo",
+        "shopping"
+      ]
+    },
+    {
+      "category": "Getting to Know Another Newcomer",
+      "dataUrl": "https://go.learnyzenglish.com/content/ST-01-005/scene.json",
+      "desc": "孩子们在旁边玩，Aria 和另一位妈妈坐着聊天。从来加拿大多久，聊到回过家没有、喜不喜欢这里、为什么选渥太华，以及天气。",
+      "duration": "0:57",
+      "externalId": "ST-01-005",
+      "collectionId": "C5",
+      "collectionOrder": 17,
+      "tags": [
+        "daily"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 128,
+      "publishedAt": "2026-12-03T00:23:57Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/ST-01-005/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/ST-01-005/cover.jpg",
+      "region": "Canada",
+      "slug": "five-questions-every-newcomer-gets",
+      "titleEn": "Five Questions Every Newcomer Gets",
+      "titleZh": "新移民必答五连问",
+      "video_url": "https://go.learnyzenglish.com/content/ST-01-005/ST-01-005-no-subtitles.mp4",
+      "sentenceCount": 18,
+      "searchKeywords": [
+        "闲聊",
+        "新移民",
+        "公园聊天",
+        "渥太华",
+        "天气",
+        "寒暄",
+        "交朋友",
+        "邻居",
+        "移民生活",
+        "日常对话",
+        "small talk",
+        "newcomer",
+        "Canada",
+        "Ottawa",
+        "weather",
+        "How about you",
+        "been in Canada",
+        "back home",
+        "getting used to",
+        "chatting"
+      ]
+    },
+    {
+      "category": "Baby Shower",
+      "dataUrl": "https://go.learnyzenglish.com/content/CE-01-001/scene.json",
+      "desc": "一个寒冷的早晨，Aria 碰到邻居 Karen 抱着大礼物袋匆匆出门。Karen 要去参加 baby shower——Aria 从没听说过这个派对，她的第一反应还完全猜错了。",
+      "duration": "0:50",
+      "externalId": "CE-01-001",
+      "collectionId": "C13",
+      "collectionOrder": 1,
+      "tags": [
+        "culture"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 129,
+      "publishedAt": "2026-12-03T00:39:05Z",
+      "level": "Beginner",
+      "pdfUrl": "https://go.learnyzenglish.com/content/CE-01-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/CE-01-001/cover.jpg",
+      "region": "Canada",
+      "slug": "the-baby-shower",
+      "titleEn": "The Baby Shower",
+      "titleZh": "邻居的 Baby Shower",
+      "video_url": "https://go.learnyzenglish.com/content/CE-01-001/CE-01-001-no-subtitles.mp4",
+      "sentenceCount": 18,
+      "searchKeywords": [
+        "baby shower",
+        "迎婴派对",
+        "准妈妈",
+        "mom-to-be",
+        "预产期",
+        "due date",
+        "礼物清单",
+        "gift registry",
+        "registry",
+        "满月酒",
+        "full-month party",
+        "邻居",
+        "送礼",
+        "习俗",
+        "加拿大文化",
+        "婴儿派对",
+        "尿布",
+        "diapers",
+        "onesies",
+        "文化差异"
+      ]
+    },
+    {
+      "category": "Informal Invitations",
+      "dataUrl": "https://go.learnyzenglish.com/content/CE-02-001/scene.json",
+      "desc": "Kate 约 Aria 和 Leo 去滑冰。Aria 误会了邀请里的 down，Leo 帮她听懂这句口语。",
+      "duration": "0:37",
+      "externalId": "CE-02-001",
+      "collectionId": "C13",
+      "collectionOrder": 2,
+      "tags": [
+        "culture"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 130,
+      "publishedAt": "2026-12-03T00:48:46Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/CE-02-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/CE-02-001/cover.jpg",
+      "region": "Canada",
+      "slug": "i-m-down",
+      "titleEn": "I'm Down",
+      "titleZh": "I'm down.心情不好？",
+      "video_url": "https://go.learnyzenglish.com/content/CE-02-001/CE-02-001-no-subtitles.mp4",
+      "sentenceCount": 18,
+      "searchKeywords": [
+        "I'm down",
+        "俚语",
+        "slang",
+        "滑冰",
+        "skating",
+        "冰场",
+        "rink",
+        "邀请",
+        "答应参加",
+        "Count me in",
+        "toque",
+        "毛线帽",
+        "冬帽",
+        "加拿大口语",
+        "邻居",
+        "误会",
+        "down",
+        "join us",
+        "口语",
+        "习语"
+      ]
+    },
+    {
+      "category": "Understanding Break a Leg",
+      "dataUrl": "https://go.learnyzenglish.com/content/CE-02-003/scene.json",
+      "desc": "体育馆里，Aria 听见教练对 Leo 说 Break a leg，误以为他在祝孩子摔断腿。Leo 解释完，妈妈也学会了这句上场前的祝福。",
+      "duration": "0:36",
+      "externalId": "CE-02-003",
+      "collectionId": "C13",
+      "collectionOrder": 3,
+      "tags": [
+        "culture"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 131,
+      "publishedAt": "2026-12-03T01:00:09Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/CE-02-003/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/CE-02-003/cover.jpg",
+      "region": "Canada",
+      "slug": "break-a-leg",
+      "titleEn": "Break a Leg!",
+      "titleZh": "Break a leg! 原来是祝好运！",
+      "video_url": "https://go.learnyzenglish.com/content/CE-02-003/CE-02-003-no-subtitles.mp4",
+      "sentenceCount": 14,
+      "searchKeywords": [
+        "break a leg",
+        "祝好运",
+        "习语",
+        "idiom",
+        "俚语",
+        "教练",
+        "coach",
+        "比赛",
+        "上场",
+        "鼓励",
+        "误会",
+        "反着说",
+        "good luck",
+        "体育馆",
+        "加油",
+        "祝福",
+        "英语习语",
+        "文化",
+        "篮球比赛",
+        "上场前"
+      ]
+    },
+    {
+      "category": "Shopping and Price Comparisons",
+      "dataUrl": "https://go.learnyzenglish.com/content/CE-02-002/scene.json",
+      "desc": "Xiaoyu 在国内叠优惠买下戴森吹风机，和在渥太华黑五入手的 Aria 一对账，才发现两人的到手价差不多。",
+      "duration": "0:58",
+      "externalId": "CE-02-002",
+      "collectionId": "C13",
+      "collectionOrder": 4,
+      "tags": [
+        "culture"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 132,
+      "publishedAt": "2026-12-03T01:12:25Z",
+      "level": "Intermediate",
+      "pdfUrl": "https://go.learnyzenglish.com/content/CE-02-002/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/CE-02-002/cover.jpg",
+      "region": "Canada",
+      "slug": "same-dryer-same-price",
+      "titleEn": "Same Dryer, Same Price",
+      "titleZh": "两边一样贵",
+      "video_url": "https://go.learnyzenglish.com/content/CE-02-002/CE-02-002-no-subtitles.mp4",
+      "sentenceCount": 23,
+      "searchKeywords": [
+        "戴森",
+        "Dyson",
+        "吹风机",
+        "hair dryer",
+        "比价",
+        "黑五",
+        "Black Friday",
+        "双十一",
+        "国补",
+        "优惠券",
+        "叠优惠",
+        "税前",
+        "税后",
+        "before tax",
+        "all in",
+        "加元",
+        "人民币",
+        "汇率",
+        "到手价",
+        "购物"
+      ]
+    },
+    {
+      "category": "Car Rental",
+      "dataUrl": "https://go.learnyzenglish.com/content/TRV-03-001/scene.json",
+      "desc": "Aria 去门店提取网上订好的租车。柜台前确认订单、婉拒车损险（信用卡自带保障），开走前绕车检查，把后保险杠上的旧划痕当场标进合同。",
+      "duration": "0:45",
+      "externalId": "TRV-03-001",
+      "collectionId": "C10",
+      "collectionOrder": 2,
+      "tags": [
+        "travel"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 133,
+      "publishedAt": "2026-12-03T14:34:57Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/TRV-03-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/TRV-03-001/cover.jpg",
+      "region": "Canada",
+      "slug": "rental-car-pickup",
+      "titleEn": "Rental Car Pickup",
+      "titleZh": "租车提车",
+      "video_url": "https://go.learnyzenglish.com/content/TRV-03-001/TRV-03-001-no-subtitles.mp4",
+      "sentenceCount": 17,
+      "searchKeywords": [
+        "租车",
+        "提车",
+        "租车预订",
+        "租车保险",
+        "车损豁免",
+        "damage waiver",
+        "rental car",
+        "car rental",
+        "pick up a vehicle",
+        "reservation",
+        "driver's licence",
+        "驾照",
+        "押金预授权",
+        "security deposit",
+        "还车",
+        "满油",
+        "full tank",
+        "划痕",
+        "scratch",
+        "rear bumper",
+        "existing damage",
+        "SUV",
+        "自驾游",
+        "credit card"
+      ]
+    },
+    {
+      "category": "Sightseeing Cruise",
+      "dataUrl": "https://go.learnyzenglish.com/content/TRV-04-001/scene.json",
+      "desc": "Aria 去坐多伦多港口的观光游船。登船前确认场次、用手机票检票，上船后问上层甲板、洗手间和下船地点，一趟流程走全套。",
+      "duration": "0:56",
+      "externalId": "TRV-04-001",
+      "collectionId": "C10",
+      "collectionOrder": 3,
+      "tags": [
+        "travel"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 134,
+      "publishedAt": "2026-12-03T14:50:16Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/TRV-04-001/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/TRV-04-001/cover.jpg",
+      "region": "Canada",
+      "slug": "toronto-harbour-cruise",
+      "titleEn": "Toronto Harbour Cruise",
+      "titleZh": "多伦多港口游船",
+      "video_url": "https://go.learnyzenglish.com/content/TRV-04-001/TRV-04-001-no-subtitles.mp4",
+      "sentenceCount": 25
     }
   ],
   "schemaVersion": 2,
-  "updatedAt": "2026-11-15T16:12:34Z"
+  "updatedAt": "2026-12-03T14:50:16Z"
 }
