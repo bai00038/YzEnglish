@@ -24,6 +24,9 @@ let generation = 0;
 let pending: Change[] = [];
 let running: Promise<void> | null = null;
 let again = false;
+let runningGeneration = -1;
+let lastRefresh = 0;
+const REFRESH_INTERVAL = 30000;
 let retryDelay = 2000;
 let timer: ReturnType<typeof setTimeout> | undefined;
 function emit() { revision += 1; window.dispatchEvent(new Event(EVENT)); window.dispatchEvent(new Event('yz-progress-change')); }
@@ -75,22 +78,29 @@ export function activateMemberLearning(fresh = false) {
     owner = read(OWNER, '');
     if (owner) { state = read(cacheKey(owner), empty()); pending = read(queueKey(owner), []); }
   }
-  return syncMemberLearning();
+  return refreshMemberLearning(fresh);
 }
 export function deactivateMemberLearning() {
-  active = false; ready = false; generation++; owner = ''; pending = []; state = empty(); phase = 'local';
+  active = false; ready = false; lastRefresh = 0; generation++; owner = ''; pending = []; state = empty(); phase = 'local';
   if (timer) clearTimeout(timer);
   timer = undefined;
   emit();
 }
-export function syncMemberLearning(): Promise<void> {
+function refreshMemberLearning(force = false): Promise<void> {
+  if (!force && ready && Date.now() - lastRefresh < REFRESH_INTERVAL) return running ?? Promise.resolve();
+  return syncMemberLearning();
+}
+export function syncMemberLearning(): Promise<void> { return runSync(true); }
+function runSync(refresh: boolean): Promise<void> {
   if (!active || !API) return Promise.resolve();
-  if (running) { again = true; return running; }
+  if (running) { if (runningGeneration !== generation) again = true; return running; }
   const epoch = generation;
+  runningGeneration = epoch;
   phase = 'syncing'; emit();
   running = (async () => {
     try {
-      let result = await request();
+      let result = refresh || !ready ? await request() : { learningId: owner, data: state, migrated: true };
+      if (refresh || !ready) lastRefresh = Date.now();
       if (!active || epoch !== generation) return;
       if (owner !== result.learningId) {
         owner = result.learningId; pending = read(queueKey(owner), []); ready = false;
@@ -118,12 +128,12 @@ export function syncMemberLearning(): Promise<void> {
       if (active && epoch === generation) { phase = 'offline'; emit(); if (!unsupported && !timer) timer = setTimeout(() => { timer = undefined; void syncMemberLearning(); }, retryDelay); retryDelay = Math.min(60000, retryDelay * 2); }
     } finally {
       running = null;
-      if (again && active) { again = false; schedule(); }
+      if (again && active) { again = false; void runSync(true); }
     }
   })();
   return running;
 }
-function schedule() { if (!timer) timer = setTimeout(() => { timer = undefined; void syncMemberLearning(); }, 700); }
+function schedule() { if (!timer) timer = setTimeout(() => { timer = undefined; void runSync(false); }, 700); }
 function changeMany(changes: Change[]) {
   if (!active || !changes.length) return;
   pending.push(...changes); state = changes.reduce(apply, state); persist(); schedule();
@@ -169,8 +179,8 @@ export function useMemberLearning() {
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => { void syncMemberLearning(); });
-  window.addEventListener('focus', () => { void syncMemberLearning(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void syncMemberLearning(); });
+  window.addEventListener('focus', () => { void refreshMemberLearning(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void refreshMemberLearning(); });
   window.addEventListener('storage', event => {
     if (!active || !owner) return;
     if (event.key === queueKey(owner)) { pending = read(queueKey(owner), []); void syncMemberLearning(); }

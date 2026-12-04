@@ -7,6 +7,7 @@ import { getCollectionLearningProgress, getSceneProgressId, useAllLearningProgre
 import { useMembershipAccess } from "@/data/membership";
 import { isSceneVisible } from "@/data/preview";
 import { responsiveImageProps } from "@/data/responsive-image";
+import { DeferredCoverImage } from "@/app/components/DeferredCoverImage";
 
 export function CollectionPage() {
   const { collectionId = "" } = useParams();
@@ -65,7 +66,7 @@ export function CollectionPage() {
               <div className={`grid grid-cols-[26px_136px_minmax(0,1fr)] [grid-template-areas:'num_thumb_text''num_thumb_pdf'] items-center gap-x-[12px] gap-y-1.5 px-4 py-[13px] md:grid-cols-[40px_160px_minmax(0,1fr)_auto] md:[grid-template-areas:'num_thumb_text_pdf'] md:gap-x-[18px] md:px-5 md:py-[13px] ${isLive ? "transition-colors hover:bg-secondary/60" : "bg-secondary/55 text-muted-foreground grayscale"}`}>
                 <span className="justify-self-center display-serif text-[19px] font-bold italic text-primary/70 [grid-area:num] md:text-[24px]">{number}</span>
                 <div className="relative aspect-video w-[136px] self-center overflow-hidden rounded-[9px] bg-[#E9E4DA] [grid-area:thumb] md:w-[160px] md:rounded-[10px]">
-                  {scene.photo ? <img {...responsiveImageProps(scene.photo, "(max-width: 767px) 136px, 160px")} alt="" className={`h-full w-full object-cover ${sceneIsLocked ? "saturate-[.72]" : ""}`} loading="lazy" decoding="async" /> : <div className="h-full w-full bg-[radial-gradient(circle_at_70%_30%,rgba(200,241,105,.3),transparent_26%),linear-gradient(145deg,#315848,#0f3527)]" />}
+                  {scene.photo ? <DeferredCoverImage {...responsiveImageProps(scene.photo, "(max-width: 767px) 136px, 160px")} alt="" width={1600} height={900} className={`h-full w-full object-cover ${sceneIsLocked ? "saturate-[.72]" : ""}`} /> : <div className="h-full w-full bg-[radial-gradient(circle_at_70%_30%,rgba(200,241,105,.3),transparent_26%),linear-gradient(145deg,#315848,#0f3527)]" />}
                   {(scene.isFreeExperience || sceneIsLocked) && (
                     <span className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-bold ${scene.isFreeExperience ? "bg-accent text-primary" : "bg-primary/90 text-white"}`}>
                       {sceneIsLocked && <LockKeyhole size={10} />}{scene.isFreeExperience ? "免费体验" : "会员专属"}

@@ -1,0 +1,30 @@
+{
+  "phase": "before",
+  "url": "https://learnyzenglish.com/collections/C2",
+  "coverRequests": 15,
+  "coverTransferBytes": 464730,
+  "coverPaths": [
+    "/content/HC-03-004/cover-card.webp",
+    "/content/HC-01-002/cover-card.webp",
+    "/content/HC-02-001/cover-card.webp",
+    "/content/HC-03-002/cover-card.webp",
+    "/content/HC-03-006/cover-card.webp",
+    "/content/HC-03-005/cover-card.webp",
+    "/content/HC-07-006/cover-card.webp",
+    "/content/HC-07-007/cover-card.webp",
+    "/content/HC-04-001/cover-card.webp",
+    "/content/HC-04-003/cover-card.webp",
+    "/content/HC-01-004/cover-card.webp",
+    "/content/HC-04-002/cover-card.webp",
+    "/content/HC-05-003/cover-card.webp",
+    "/content/HC-01-005/cover-card.webp",
+    "/content/HC-08-001/cover-card.webp"
+  ],
+  "allRequests": 34,
+  "CLS": 0,
+  "LCPms": 4396.28,
+  "cacheDisabled": 1,
+  "warnings": [
+    "Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Status code: 404)"
+  ]
+}

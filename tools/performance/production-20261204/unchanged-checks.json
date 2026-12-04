@@ -1,0 +1,41 @@
+{
+  "src/payments.cjs": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "0ebf74a298a884c1547f413f184d37dbe486beb1f67839f9cdce56b22dc67757"
+  },
+  "src/payments-config.cjs": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "5bf6acbb50b552278ac3768c784765bb2b34037bdbe9b9c493a349679d601d6d"
+  },
+  "src/config.cjs": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "b12f84ab3ccd77e3a99d2b45e4932f8df4d5200a28ca709741edaf1c943f257a"
+  },
+  "config/payment-plans.json": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "f3445e67d98d067e6bc8767b12e2c14196e03b2fa7d49d461d4ce098f546aa95"
+  },
+  "config/membership.json": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "71a5e1092e869db15ba20666ade755a4012fbcd5d969b91245e6b693d5c0e8b8"
+  },
+  "config/free-experience-assets.json": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "5334fb941099111835ac66c06a8cbd82b4a7ff1aecd0fc46d22e8acde3890bf5"
+  },
+  "package.json": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "31c3eff144724bd09ca1686f1aa483541a775a4aa2d6fc7aa8657c0354fa4b8c"
+  },
+  "package-lock.json": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "09be447e92db4c93222595cffebc3141879e98ad1692ab32af8fabfb5f18d495"
+  },
+  "src/config/site.ts": {
+    "sameAsBefore": true
+  },
+  "singleSignHandler": {
+    "sameAsLiveBaseline": true,
+    "SHA256": "45a44b078afef86f9ddfee24dc7c04f647e2643c443fdfc6b822dd2b2c6c7bbf"
+  }
+}

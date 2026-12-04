@@ -1,0 +1,12 @@
+[
+  {
+    "phase": "before",
+    "activationTriggers": 7,
+    "learningGET": 7
+  },
+  {
+    "phase": "after",
+    "activationTriggers": 7,
+    "learningGET": 1
+  }
+]

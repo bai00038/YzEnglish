@@ -44,13 +44,6 @@ function contentImageUrl(url?: string): string | undefined {
   return url ? contentJsonUrl(url) : undefined;
 }
 
-// Temporary compatibility map for uploaded files whose OSS object name does
-// not yet match the older guide.pdf value stored in the manifest.
-const PDF_URL_OVERRIDES: Record<string, string> = {
-  "ordering-a-pizza-by-phone-for-pickup":
-    "https://yz-english-videos.oss-ap-southeast-1.aliyuncs.com/content/FD-01-001/FD-01-001-Ordering%20a%20Pizza%20by%20Phone%20for%20Pickup.pdf",
-};
-
 // Keep the established Brunch artwork available while the planned episode is
 // still missing a cover URL in the remote manifest.
 const PHOTO_URL_OVERRIDES: Record<string, string> = {
@@ -181,7 +174,7 @@ export function manifestEntryToScene(entry: ManifestScene): Scene {
     desc: entry.desc,
     photo: contentImageUrl(cardCoverUrl(entry)),
     videoPoster: contentImageUrl(videoPosterUrl(entry.photo)),
-    pdfUrl: PDF_URL_OVERRIDES[entry.slug] ?? entry.pdfUrl ?? undefined,
+    pdfUrl: entry.pdfUrl ?? undefined,
     video_url: entry.video_url ?? undefined,
     audioUrl: entry.audioUrl ?? undefined,
     lowUrl: entry.lowUrl ?? undefined,

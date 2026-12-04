@@ -30,7 +30,11 @@ export function PaymentReturnPage() {
     return () => { stopped = true;controller.abort();clearTimeout(deadline);clearTimeout(next); };
   }, [sessionId]);
   return <div className="payment-page"><div className="payment-container payment-receipt">
-    {receipt?.membership ? <PaymentSuccessCard receipt={{ ...receipt, membership: receipt.membership }} /> : <section className="learning-card payment-card" aria-live="polite">
+    {receipt?.membership ? <PaymentSuccessCard receipt={{ ...receipt, membership: receipt.membership }} onRetryEmail={async () => {
+      const updated = await readPaymentReceipt(sessionId);
+      if (updated.status !== 'paid' || !updated.membership) throw new Error('receipt_unavailable');
+      setReceipt(updated);
+    }} /> : <section className="learning-card payment-card" aria-live="polite">
       {status === 'checking' && <LoaderCircle className="payment-receipt-icon animate-spin" aria-hidden="true" />}
       <PageHeading>{status === 'checking' ? '正在确认你的付款…' : status === 'paid' ? '付款已成功，会员码正在准备中' : '暂未确认付款'}</PageHeading>
       <p>{status === 'checking' ? '请稍候，我们正在核对付款并准备会员码。' : status === 'paid' ? '请稍后刷新查看会员码。如需帮助，请提供购买邮箱。' : '请稍后刷新查看。如需帮助，请通过联系页联系我们并提供购买邮箱。'}</p>

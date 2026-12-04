@@ -25,18 +25,18 @@ async function client(storage = new Map(), suppliedCookie) {
     cookie = response.headers['Set-Cookie'].map(value => value.split(';')[0]).join('; ');
   }
   const localStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), get length() { return storage.size; }, key: index => [...storage.keys()][index] };
-  let calls = 0; let online = true;
+  let calls = 0; let online = true; const methods = []; const timers = new Map(); let timerId = 0;
   const fetch = async (url, options) => {
-    calls++; if (!online) throw new Error('offline');
+    calls++; methods.push(options.method); if (!online) throw new Error('offline');
     const response = await app({ method: options.method, path: '/v1/learning', headers: { origin: config.allowedOrigins[0], cookie }, body: options.body });
     return { ok: response.statusCode === 200, status: response.statusCode, json: async () => JSON.parse(response.body) };
   };
   const exports = {};
   const context = vm.createContext({ exports, module: { exports }, Event, window: new EventTarget(), document: new EventTarget(), localStorage, fetch,
-    setTimeout: () => 1, clearTimeout: () => {}, console });
+    setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id), console });
   context.window.localStorage = localStorage;
   vm.runInContext(compiled, context);
-  return { api: context.module.exports, storage, cookie, get calls() { return calls; }, setOnline: value => { online = value; } };
+  return { api: context.module.exports, storage, cookie, get calls() { return calls; }, methods, window: context.window, document: context.document, flush: async () => { const tasks = [...timers.values()]; timers.clear(); for (const task of tasks) task(); await new Promise(resolve => setImmediate(resolve)); }, setOnline: value => { online = value; } };
 }
 const plain = value => JSON.parse(JSON.stringify(value));
 test('client migration, two browser refresh, offline queue, account-local detail keys and no anonymous API calls', async () => {
@@ -127,4 +127,18 @@ test('legacy learned-only restoration creates a notebook entry; re-adding and di
   assert.equal(other.api.useMemberLearning().notebook.filter(item => item.entryId === id).length, 1);
   c.api.setEntryLearned(id, true); c.api.addMistake(id, 'manual'); await c.api.syncMemberLearning();
   assert.equal(c.api.useMemberLearning().notebook.find(item => item.entryId === id).source, 'manual');
+});
+
+test('concurrent activations and focus/visibility bursts share one read; scheduled writes need no extra read', async () => {
+  const c = await client();
+  await Promise.all(Array.from({length: 7}, () => c.api.activateMemberLearning()));
+  assert.equal(c.methods.filter(x => x === 'GET').length, 1);
+  c.document.visibilityState = 'visible';
+  for (let i = 0; i < 7; i++) { c.window.dispatchEvent(new Event('focus')); c.document.dispatchEvent(new Event('visibilitychange')); }
+  await c.api.activateMemberLearning();
+  assert.equal(c.methods.filter(x => x === 'GET').length, 1);
+  c.api.addMistake('word-dedup-write', 'manual'); await c.flush();
+  assert.equal(c.methods.filter(x => x === 'GET').length, 1);
+  const other = await client(); await other.api.activateMemberLearning();
+  assert.ok(other.api.useMemberLearning().mistakes.some(x => x.entryId === 'word-dedup-write'));
 });

@@ -1,7 +1,7 @@
 import type { Scene } from './types';
 import { MembershipApiError, requestProtectedAssetUrls } from './membership';
 
-// Enabled only in .env.staging. Formal builds keep the existing single signer.
+// Both release modes opt in explicitly; failures retain the existing single signer.
 export const BATCH_SIGNING_ENABLED = import.meta.env.VITE_BATCH_SIGNING === 'true';
 type AssetResults = Record<string, { url?: string; error?: string }>;
 

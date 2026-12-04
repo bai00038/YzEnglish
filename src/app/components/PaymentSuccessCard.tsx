@@ -6,11 +6,14 @@ import { PageHeading } from './PageHeading';
 import { Btn } from './Btn';
 import type { PaymentReceipt } from '@/data/payments/client';
 import { membershipCodeLink } from '@/data/payments/membership-link';
+import { paymentEmailMessage } from '@/data/payments/email-message';
 
-export function PaymentSuccessCard({ receipt }: { receipt: PaymentReceipt & { membership: NonNullable<PaymentReceipt['membership']> } }) {
+export function PaymentSuccessCard({ receipt, onRetryEmail }: { receipt: PaymentReceipt & { membership: NonNullable<PaymentReceipt['membership']> }; onRetryEmail?: () => Promise<void> }) {
   const { membership } = receipt;
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState('');
   const codeRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!copied) return;
@@ -47,7 +50,14 @@ export function PaymentSuccessCard({ receipt }: { receipt: PaymentReceipt & { me
         <Btn variant="secondary" onClick={() => { void copy(); }}>{copied ? '已复制 ✓' : '复制会员码'}</Btn>
       </div>
     </section>
-    <p className="payment-success-note">{receipt.emailStatus === 'sent' ? '会员码已同步发送到你的邮箱，请注意查收（没看到先翻一下垃圾箱）。' : '本次测试暂未启用邮件发送，请先保存会员码。'}<br />以后换设备时，在新设备的「我的学习」输入这个码即可继续，最多同时用 {MEMBERSHIP_DEVICE_LIMIT} 台设备。</p>
+    <p className="payment-success-note" role="status">{paymentEmailMessage(receipt.emailStatus)}<br />以后换设备时，在新设备的「我的学习」输入这个码即可继续，最多同时用 {MEMBERSHIP_DEVICE_LIMIT} 台设备。</p>
+    {receipt.emailStatus !== 'sent' && onRetryEmail && <button type="button" className="payment-receipt-link" disabled={retrying} onClick={async () => {
+      if (retrying) return;
+      setRetrying(true); setRetryError('');
+      try { await onRetryEmail(); } catch { setRetryError('暂时无法确认邮件状态，请稍后重试或联系我们。'); }
+      finally { setRetrying(false); }
+    }}>{retrying ? '正在重试…' : '重试邮件发送／查询'}</button>}
+    {retryError && <p role="alert">{retryError}</p>}
     <Link to="/contact" className="payment-receipt-link">需要帮助？联系我们 ›</Link>
   </>;
 }

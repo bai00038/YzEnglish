@@ -1,0 +1,37 @@
+{
+  "browser": "Chrome",
+  "privacy": "fresh Guest profile; separate from existing normal and Incognito member sessions",
+  "enteredMembershipCode": false,
+  "release": "index-DBAWiD9L.js",
+  "freePlayback": [
+    {
+      "sceneId": "SH-01-005",
+      "time": "0:11 / 0:43",
+      "result": "pause/play toggle and progressing timeline"
+    },
+    {
+      "sceneId": "ST-01-001",
+      "time": "0:10 / 0:18",
+      "result": "pause/play toggle and progressing timeline"
+    },
+    {
+      "sceneId": "FD-01-001",
+      "time": "0:13 / 0:48",
+      "result": "pause/play toggle and progressing timeline"
+    }
+  ],
+  "memberScene": {
+    "slug": "taking-dental-x-rays",
+    "result": "会员内容 · 输入兑换码解锁"
+  },
+  "learningMemberBrowser": {
+    "bundle": "index-DBAWiD9L.js",
+    "filteredRequests": 1,
+    "status": 200,
+    "networkCacheDisabled": true
+  },
+  "notes": [
+    "Existing Incognito session contained membership data and was not used as anonymous proof. A new Guest profile was created instead.",
+    "Playback verified by advancing player timeline; no claim of human audio listening test."
+  ]
+}

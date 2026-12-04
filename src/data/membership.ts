@@ -2,6 +2,7 @@ import { MEMBERSHIP_DEVICE_LIMIT } from "./membership-limits";
 import { activateMemberLearning, deactivateMemberLearning } from "./member-learning";
 import { useEffect, useSyncExternalStore } from "react";
 import { createAssetSigningCache, type SignedAssetBatch } from './asset-signing-cache';
+import { assetBatchWithFallback } from './asset-signing-fallback';
 
 export type MembershipType = "founder" | "year" | "month";
 
@@ -242,24 +243,31 @@ export async function requestProtectedAssetUrl(sceneId: string, currentUrl: stri
   return result.url;
 }
 
-const signedAssetCache = createAssetSigningCache(async (sceneId, objectKeys) => {
-  let response: Response;
+async function fetchSignedAssetBatch(sceneId: string, objectKeys: string[]) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    response = await fetch(`${MEMBERSHIP_API_URL}/v1/content/sign-batch`, {
-      method: 'POST', credentials: 'include', cache: 'no-store',
+    const response = await fetch(`${MEMBERSHIP_API_URL}/v1/content/sign-batch`, {
+      method: 'POST', credentials: 'include', cache: 'no-store', signal: controller.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ sceneId, objectKeys }),
     });
-  } catch { throw new MembershipApiError('network_error'); }
-  const result = await response.json().catch(() => ({}));
+    const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new MembershipApiError(result.error || 'signing_failed');
   if (!result.assets || !Number.isFinite(Date.parse(result.expiresAt)) || !objectKeys.every(key => {
     const asset = result.assets[key];
     if (asset?.error === 'signing_failed') return true;
     try { return typeof asset?.url === 'string' && new URL(asset.url).protocol === 'https:'; } catch { return false; }
   })) throw new MembershipApiError('invalid_response');
-  return result as SignedAssetBatch;
-});
+    return result as SignedAssetBatch;
+  } catch (error) {
+    if (error instanceof MembershipApiError) throw error;
+    throw new MembershipApiError('network_error');
+  } finally { clearTimeout(timeout); }
+}
+const signedAssetCache = createAssetSigningCache((sceneId, objectKeys) => assetBatchWithFallback(
+  objectKeys, () => fetchSignedAssetBatch(sceneId, objectKeys), key => requestProtectedAssetUrl(sceneId, `/${key}`),
+));
 
 export async function requestProtectedAssetUrls(sceneId: string, urls: string[]) {
   const unique = [...new Set(urls)];
