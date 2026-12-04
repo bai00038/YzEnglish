@@ -5680,9 +5680,62 @@
       "titleEn": "Toronto Harbour Cruise",
       "titleZh": "多伦多港口游船",
       "video_url": "https://go.learnyzenglish.com/content/TRV-04-001/TRV-04-001-no-subtitles.mp4",
-      "sentenceCount": 25
+      "sentenceCount": 25,
+      "searchKeywords": [
+        "游船",
+        "多伦多",
+        "登船",
+        "港口",
+        "码头",
+        "观光游船",
+        "cruise",
+        "harbour cruise",
+        "boarding",
+        "boarding area",
+        "船票",
+        "tickets",
+        "甲板",
+        "upper deck",
+        "lower deck",
+        "CN塔",
+        "CN Tower",
+        "天际线",
+        "渡轮",
+        "ferry",
+        "湖心岛",
+        "Toronto Islands",
+        "washroom",
+        "靠岸",
+        "dock"
+      ]
+    },
+    {
+      "category": "Requests and Independence at Home",
+      "dataUrl": "https://go.learnyzenglish.com/content/PE-01-005/scene.json",
+      "desc": "写完作业换来一碗冰淇淋，Leo 却一会儿要糖针，一会儿要勺子、纸巾。妈妈忙成了服务员，终于用一句玩笑提醒他提前准备。",
+      "duration": "0:46",
+      "externalId": "PE-01-005",
+      "collectionId": "C6",
+      "collectionOrder": 10,
+      "tags": [
+        "parenting"
+      ],
+      "status": "live",
+      "isFreeExperience": false,
+      "featured": false,
+      "id": 135,
+      "publishedAt": "2026-12-04T03:22:03Z",
+      "level": "Beginner+",
+      "pdfUrl": "https://go.learnyzenglish.com/content/PE-01-005/guide.pdf",
+      "photo": "https://go.learnyzenglish.com/content/PE-01-005/cover.jpg",
+      "region": "Canada",
+      "slug": "mom-not-your-waitress",
+      "titleEn": "Mom, Not Your Waitress",
+      "titleZh": "一天喊一万遍：妈！妈！妈！",
+      "video_url": "https://go.learnyzenglish.com/content/PE-01-005/PE-01-005-no-subtitles.mp4",
+      "sentenceCount": 16
     }
   ],
   "schemaVersion": 2,
-  "updatedAt": "2026-12-03T14:50:16Z"
+  "updatedAt": "2026-12-04T03:22:03Z"
 }

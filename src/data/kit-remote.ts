@@ -1,11 +1,13 @@
 // Each file is fetched once per page load. A refresh revalidates through HTTP
-// caching (OSS ETag); local imports remain the offline/bad-data fallback.
-export function createKitRemoteLoader<T>({ url, bundled, validate, fetchImpl = fetch, timeoutMs = 5000 }: {
+// caching (OSS ETag); local imports remain the fallback unless requireFresh is
+// set for order-sensitive access boundaries such as the trial catalogue.
+export function createKitRemoteLoader<T>({ url, bundled, validate, fetchImpl = fetch, timeoutMs = 5000, requireFresh = false }: {
   url: string;
   bundled: () => Promise<T>;
   validate: (value: unknown) => value is T;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  requireFresh?: boolean;
 }) {
   let pending: Promise<T> | undefined;
   return () => {
@@ -14,12 +16,14 @@ export function createKitRemoteLoader<T>({ url, bundled, validate, fetchImpl = f
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const response = await fetchImpl(url, { signal: controller.signal });
+          const response = await fetchImpl(url, { signal: controller.signal, ...(requireFresh ? { cache: 'no-store' as const } : {}) });
           if (!response.ok) throw new Error(`Kit data HTTP ${response.status}`);
           const value: unknown = await response.json();
           if (!validate(value)) throw new Error("Invalid kit data");
           return value;
-        } catch {
+        } catch (error) {
+          // Access boundaries/counts must never silently use an older local order.
+          if (requireFresh) throw error;
           return bundled();
         } finally {
           clearTimeout(timer);

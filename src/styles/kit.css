@@ -188,8 +188,11 @@
 .kit-category-examples > div:last-child { border: 0; padding-bottom: 0; }
 .kit-category-examples strong { display: block; overflow-wrap: anywhere; font-family: var(--font-serif, Georgia, serif); font-size: 22px; font-weight: 400; line-height: 1.3; }
 .kit-category-examples small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; opacity: .9; line-height: 1.5; margin-top: 4px; }
-.kit-category-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 24px; }
-.kit-category-total { display: inline-flex; flex-shrink: 0; align-items: baseline; gap: 5px; font-size: 12px; }
+.kit-category-footer { display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 24px; }
+.kit-category-total { display: inline-flex; flex-direction: column; min-width: 0; align-items: flex-start; gap: 4px; font-size: 12px; }
+.kit-category-count { display: inline-flex; align-items: baseline; gap: 5px; }
+.kit-trial-hint { font-size: 11px; line-height: 1.3; white-space: nowrap; }
+.kit-locked-peek { align-items: center; justify-content: center; gap: 16px; }
 .kit-category-total b { font-family: var(--font-serif, Georgia, serif); font-size: 34px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; line-height: 1; }
 .kit-category-cta { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--kit-deep); color: #fff; font-family: var(--font-sans); font-size: 13px; font-weight: 650; white-space: nowrap; }
 @media (min-width: 768px) and (max-width: 1023px) {
@@ -218,7 +221,6 @@
 .kit-filter-chips button { flex: none; }
 .kit-filter-chips button[aria-pressed="true"] { background: var(--kit-green); color: white; }
 .kit-entry-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.kit-chunk-type { flex: none; padding: 3px 8px; border-radius: 999px; background: #eaf4d3; color: var(--kit-green); font-size: 10px; line-height: 1.5; }
 .kit-context-line { font-family: var(--font-serif, Georgia, serif); font-size: 18px; line-height: 1.55; color: var(--kit-muted); margin-bottom: 10px; padding-right: 26px; }
 /* Phones keep all three categories and both examples; only short screens scroll. */
 @media (max-width: 767px) {
@@ -229,7 +231,7 @@
   .kit-home > .kit-page-header { flex-shrink: 0; }
   .kit-home h1 em { display: inline; margin-left: 8px; font-size: 13px; }
   .kit-home .kit-category-grid { display: flex; flex-direction: column; flex: 1; min-height: 620px; gap: 10px; margin-top: 16px; }
-  .kit-home .kit-category-card { display: grid; grid-template-rows: auto 18px minmax(42px, 1fr) 36px; row-gap: 6px; flex: 1 0 200px; height: auto; min-height: 200px; padding: 16px 20px; }
+  .kit-home .kit-category-card { display: grid; grid-template-rows: auto 18px minmax(42px, 1fr) 44px; row-gap: 6px; flex: 1 0 208px; height: auto; min-height: 208px; padding: 16px 20px; }
   .kit-home .kit-category-heading { grid-row: 1; }
   .kit-home .kit-category-heading h2 { font-size: 24px; }
   .kit-home .kit-category-heading em { margin-top: 3px; font-size: 12px; }
@@ -241,7 +243,7 @@
   .kit-home .kit-category-examples strong { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
   .kit-home .kit-category-examples small { display: block; flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
   .kit-home .kit-category-footer { grid-row: 4; margin: 0; padding: 0; }
-  .kit-home .kit-category-total b { font-size: 30px; }
+  .kit-home .kit-category-total b { font-size: 26px; }
   .kit-home .kit-category-cta { min-height: 36px; padding: 6px 13px; font-size: 12px; }
   .kit-home .kit-word-progress { grid-row: 3; margin: 0; font-size: 11px; }
   .kit-home .kit-word-progress p:last-child { display: none; }

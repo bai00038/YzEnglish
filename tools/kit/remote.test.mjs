@@ -44,6 +44,19 @@ test('a hanging request times out and falls back', async () => {
   assert.equal(await load(), fallback);
 });
 
+test('trial catalogue bypasses cache and never falls back to stale order; failed loads can retry', async () => {
+  let calls=0, fallbackCalls=0;
+  const load=createKitRemoteLoader({url:'/catalogue.json', requireFresh:true, validate:isKitAudioIndex,
+    bundled:async()=>{fallbackCalls++;return fallback;},fetchImpl:async(_url,options)=>{
+      assert.equal(options.cache,'no-store');
+      if(++calls===1) throw new TypeError('offline');
+      return Response.json(remote);
+    }});
+  await assert.rejects(load(),/offline/);
+  assert.deepEqual(await load(),remote);
+  assert.equal(fallbackCalls,0);
+});
+
 test('catalogue validation accepts the complete local data and rejects corrupt shapes', async () => {
   const read = file => JSON.parse(fs.readFileSync(new URL(`../../src/data/kit/${file}`, import.meta.url)));
   const catalogue = read('catalogue.json');

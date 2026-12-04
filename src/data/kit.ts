@@ -53,6 +53,8 @@ const loadRemoteKitCatalogue = createKitRemoteLoader<KitCatalogue>({
   url: kitDataUrl("catalogue.json"),
   bundled: async () => bundledCatalogue as KitCatalogue,
   validate: (value): value is KitCatalogue => isKitCatalogue(value),
+  requireFresh: true,
+  timeoutMs: 15000,
 });
 
 export async function loadKitCatalogue(): Promise<KitCatalogue> {

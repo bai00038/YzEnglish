@@ -1,0 +1,398 @@
+{
+  "catalogueUrl": "https://go.learnyzenglish.com/content/kit/catalogue.json",
+  "catalogueSha256": "40e17c24761fb2ffed46e93868cccd719f22fc39d62ba8cc1e14bb65bf0c82c0",
+  "categories": {
+    "expressions": {
+      "total": 170,
+      "freeEntries": [
+        {
+          "id": "expression-of-course",
+          "text": "Of course."
+        },
+        {
+          "id": "expression-do-you-have",
+          "text": "Do you have...?"
+        },
+        {
+          "id": "expression-you-can",
+          "text": "You can..."
+        },
+        {
+          "id": "expression-thank-you-for",
+          "text": "Thank you for..."
+        },
+        {
+          "id": "expression-got-it",
+          "text": "Got it."
+        },
+        {
+          "id": "expression-no-problem",
+          "text": "No problem."
+        },
+        {
+          "id": "expression-have-a-great-day",
+          "text": "Have a great day!"
+        },
+        {
+          "id": "expression-have-you",
+          "text": "Have you...?"
+        },
+        {
+          "id": "expression-how-can-i-help-you",
+          "text": "How can I help you?"
+        },
+        {
+          "id": "expression-let-me",
+          "text": "Let me..."
+        }
+      ],
+      "eleventh": {
+        "id": "expression-are-you",
+        "text": "Are you...?"
+      }
+    },
+    "chunks": {
+      "total": 215,
+      "freeEntries": [
+        {
+          "id": "chunk-health-card",
+          "text": "health card"
+        },
+        {
+          "id": "chunk-pick-up",
+          "text": "pick up"
+        },
+        {
+          "id": "chunk-right-away",
+          "text": "right away"
+        },
+        {
+          "id": "chunk-bite-down",
+          "text": "bite down"
+        },
+        {
+          "id": "chunk-business-days",
+          "text": "business days"
+        },
+        {
+          "id": "chunk-check-in",
+          "text": "check in"
+        },
+        {
+          "id": "chunk-date-of-birth",
+          "text": "date of birth"
+        },
+        {
+          "id": "chunk-fragrancefree",
+          "text": "fragrance-free"
+        },
+        {
+          "id": "chunk-settle-in",
+          "text": "settle in"
+        },
+        {
+          "id": "chunk-sold-out",
+          "text": "sold out"
+        }
+      ],
+      "eleventh": {
+        "id": "chunk-try-on",
+        "text": "try on"
+      }
+    },
+    "words": {
+      "total": 531,
+      "freeEntries": [
+        {
+          "id": "word-appointment",
+          "text": "appointment"
+        },
+        {
+          "id": "word-filling",
+          "text": "filling"
+        },
+        {
+          "id": "word-pinch",
+          "text": "pinch"
+        },
+        {
+          "id": "word-pressure",
+          "text": "pressure"
+        },
+        {
+          "id": "word-sharp",
+          "text": "sharp"
+        },
+        {
+          "id": "word-sore",
+          "text": "sore"
+        },
+        {
+          "id": "word-treatment",
+          "text": "treatment"
+        },
+        {
+          "id": "word-vibration",
+          "text": "vibration"
+        },
+        {
+          "id": "word-fever",
+          "text": "fever"
+        },
+        {
+          "id": "word-sleeve",
+          "text": "sleeve"
+        }
+      ],
+      "eleventh": {
+        "id": "word-symptoms",
+        "text": "symptoms"
+      }
+    }
+  },
+  "audio": [
+    {
+      "kind": "expressions",
+      "id": "expression-of-course",
+      "text": "Of course.",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-do-you-have",
+      "text": "Do you have...?",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-you-can",
+      "text": "You can...",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-thank-you-for",
+      "text": "Thank you for...",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-got-it",
+      "text": "Got it.",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-no-problem",
+      "text": "No problem.",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-have-a-great-day",
+      "text": "Have a great day!",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-have-you",
+      "text": "Have you...?",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-how-can-i-help-you",
+      "text": "How can I help you?",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "expressions",
+      "id": "expression-let-me",
+      "text": "Let me...",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-health-card",
+      "text": "health card",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-pick-up",
+      "text": "pick up",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-right-away",
+      "text": "right away",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-bite-down",
+      "text": "bite down",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-business-days",
+      "text": "business days",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-check-in",
+      "text": "check in",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-date-of-birth",
+      "text": "date of birth",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-fragrancefree",
+      "text": "fragrance-free",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-settle-in",
+      "text": "settle in",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "chunks",
+      "id": "chunk-sold-out",
+      "text": "sold out",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-appointment",
+      "text": "appointment",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-filling",
+      "text": "filling",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-pinch",
+      "text": "pinch",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-pressure",
+      "text": "pressure",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-sharp",
+      "text": "sharp",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-sore",
+      "text": "sore",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-treatment",
+      "text": "treatment",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-vibration",
+      "text": "vibration",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-fever",
+      "text": "fever",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    },
+    {
+      "kind": "words",
+      "id": "word-sleeve",
+      "text": "sleeve",
+      "status": 206,
+      "type": "audio/mpeg",
+      "cors": "*"
+    }
+  ],
+  "stagingBundle": "index-CJnPytzz.js",
+  "anonymousBrowser": "isolated in-app browser; no membership redemption",
+  "memberBrowser": "existing authenticated Chrome staging session; no membership API modifications"
+}

@@ -9,7 +9,7 @@ import { ArrowRight, ArrowRightLeft, BookOpen, LockKeyhole, Search, X } from "lu
 import { useMembershipAccess } from "@/data/membership";
 import { loadKitCatalogue, loadKitClipsIndex, loadKitAudioIndex, matchesKitSearch, type KitCatalogue, type KitEntry } from "@/data/kit";
 import { stopKitAudio } from "@/data/kit-audio";
-import { kitTestCatalogue } from "@/data/kit-test-access";
+import { canAccessKitEntry, kitEntriesForKind, KIT_FREE_ENTRIES_PER_KIND } from "@/data/kit-access";
 import { MembershipUnlockModal } from "@/app/components/MembershipUnlockModal";
 import { CollectionIcon, CollectionIconDefs, collectionShortcutClass } from "@/app/components/CollectionIcon";
 import "@/styles/kit.css";
@@ -28,7 +28,7 @@ export function KitPage() {
   const [attempt, setAttempt] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [pendingKind, setPendingKind] = useState<KitEntry["kind"] | null>(null);
+  const [pendingEntry, setPendingEntry] = useState<{ entry: KitEntry; scope: string | null } | null>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
   const rememberedCollection = useRef<string | null>(null);
   const [chipEdges, setChipEdges] = useState({ left: false, right: false });
@@ -49,7 +49,7 @@ export function KitPage() {
     setLoadError(false);
     void loadKitClipsIndex().catch(() => {});
     void loadKitAudioIndex().catch(() => {});
-    loadKitCatalogue().then(data => { if (!cancelled) setCatalogue(kitTestCatalogue(data)); })
+    loadKitCatalogue().then(data => { if (!cancelled) setCatalogue(data); })
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
   }, [attempt]);
@@ -61,11 +61,15 @@ export function KitPage() {
   }, [location.key, isUnlocked]);
 
   useEffect(() => {
-    if (!isUnlocked || !pendingKind) return;
-    setParams({ kind: pendingKind });
-    setPendingKind(null);
+    if (!isUnlocked) return;
+    if (pendingEntry) {
+      const next = new URLSearchParams({ kind: pendingEntry.entry.kind, entry: pendingEntry.entry.id });
+      if (pendingEntry.scope && pendingEntry.entry.kind !== 'expression') next.set('collection', pendingEntry.scope);
+      setParams(next);
+      setPendingEntry(null);
+    }
     setModalOpen(false);
-  }, [isUnlocked, pendingKind, setParams]);
+  }, [isUnlocked, pendingEntry, setParams]);
 
   useEffect(() => {
     chipsRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -89,22 +93,27 @@ export function KitPage() {
   }, [catalogue, kind, isHome, isUnlocked, listMode]);
 
   const scopedEntries = useMemo(() => {
-    const source = kind === "word" ? catalogue?.words : kind === "chunk" ? catalogue?.chunks : catalogue?.expressions;
+    const source = catalogue ? kitEntriesForKind(catalogue, kind) : [];
     return (source ?? []).filter(entry => !collectionId || entry.occurrences.some(item => item.collectionId === collectionId));
   }, [catalogue, kind, collectionId]);
   const entries = scopedEntries;
   const selectedIndex = Math.max(0, entries.findIndex(entry => entry.id === params.get("entry")));
   const current = entries[selectedIndex];
+  const currentLocked = Boolean(catalogue && current && !canAccessKitEntry(catalogue, current, isUnlocked));
+  useEffect(() => {
+    if (!isHome && !listMode && currentLocked) { stopKitAudio(); setModalOpen(true); }
+  }, [isHome, listMode, currentLocked, current?.id]);
   const collection = catalogue?.collections.find(item => item.id === collectionId);
   const kindLabel = kind === "word" ? "词汇" : kind === "chunk" ? "词伙" : "表达";
   const kindEnglish = kind === "word" ? "Vocabulary" : kind === "chunk" ? "Chunks" : "Expressions";
   const title = collection ? `${collection.name}·${kindLabel}` : `全部${kindLabel}`;
 
   function openCategory(nextKind: KitEntry["kind"]) {
-    if (!isUnlocked) { setPendingKind(nextKind); setModalOpen(true); return; }
+    setPendingEntry(null);
     setParams({ kind: nextKind });
   }
   function changeFilter(nextKind: KitEntry["kind"], nextCollection: string | null) {
+    setPendingEntry(null);
     const next = new URLSearchParams({ kind: nextKind });
     if (nextKind !== "expression" && nextCollection) next.set("collection", nextCollection);
     if (listMode) next.set("view", "list");
@@ -116,6 +125,10 @@ export function KitPage() {
   const wheelLock = useRef(0);
   const wheelAcc = useRef(0);
   function openEntry(entry: KitEntry, scope = collectionId) {
+    if (!catalogue || !canAccessKitEntry(catalogue, entry, isUnlocked)) {
+      stopKitAudio(); setPendingEntry({ entry, scope }); setModalOpen(true); return;
+    }
+    setPendingEntry(null);
     const next = new URLSearchParams({ kind: entry.kind, entry: entry.id });
     if (scope && entry.kind !== "expression") next.set("collection", scope);
     setParams(next);
@@ -125,23 +138,20 @@ export function KitPage() {
     if (next) { setSlideDir(delta); openEntry(next); }
   }
   useEffect(() => {
-    if (isHome || listMode || !isUnlocked) return;
+    if (isHome || listMode || modalOpen || currentLocked) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable], [role="dialog"]')) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       const next = entries[selectedIndex + (event.key === "ArrowRight" ? 1 : -1)];
       if (!next) return;
       event.preventDefault();
-      setSlideDir(event.key === "ArrowRight" ? 1 : -1);
-      const nextParams = new URLSearchParams(params);
-      nextParams.set("entry", next.id);
-      setParams(nextParams);
+      moveEntry(event.key === "ArrowRight" ? 1 : -1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [entries, selectedIndex, params, setParams, isHome, listMode, isUnlocked]);
+  }, [entries, selectedIndex, params, setParams, isHome, listMode, isUnlocked, catalogue, modalOpen, currentLocked]);
   useEffect(() => {
-    if (isHome || listMode || !isUnlocked) return;
+    if (isHome || listMode || modalOpen || currentLocked) return;
     const onWheel = (event: WheelEvent) => {
       if (!(event.target instanceof HTMLElement) || !event.target.closest(".kit-carousel")) return;
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
@@ -157,12 +167,13 @@ export function KitPage() {
     };
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [entries, selectedIndex, isHome, listMode, isUnlocked]);
+  }, [entries, selectedIndex, isHome, listMode, isUnlocked, catalogue, modalOpen, currentLocked]);
 
-  if (!isUnlocked && !isHome) return <section className="kit-page kit-locked">
+  if (currentLocked && !isHome && !listMode) return <section className="kit-page kit-locked">
     <LockKeyhole size={34} /><PageHeading subtitle="Survival Kit">锦囊库</PageHeading>
-    <p>从真实场景里提炼表达和核心词，听原句，随时回到课程。</p>
-    <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，打开锦囊库</button>
+    <p>每类前 {KIT_FREE_ENTRIES_PER_KIND} 条可免费体验，输入会员码解锁全部条目。</p>
+    <Link to={`/kit?kind=${kind}`}>返回免费体验</Link>
+    <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，解锁全部条目</button>
     <MembershipUnlockModal open={modalOpen} onOpenChange={setModalOpen} />
   </section>;
   if (loadError) return <section className="kit-page"><p role="alert">锦囊库加载失败，请重试。</p>
@@ -209,7 +220,6 @@ export function KitPage() {
           description="场景里真正会用到的词。" isUnlocked={isUnlocked} onClick={() => openCategory("word")}
           collectionTotal={catalogue.collections.length} />
       </div>
-      <MembershipUnlockModal open={modalOpen} onOpenChange={setModalOpen} />
     </> : <>
       {entries.length === 0 ? <div className="kit-pending"><BookOpen size={32} />
         <h2>{kindLabel}提炼中</h2>
@@ -217,12 +227,15 @@ export function KitPage() {
       </div>
       : listMode ? <>
       <KitSearch value={query} onChange={setQuery} label={collection ? "搜这个合集的条目，中英文都可以" : "搜索全部条目，中英文都可以"} />
-      <KitEntryList entries={entries.filter(entry => matchesKitSearch(entry, query))} onSelect={entry => openEntry(entry)} />
+      <KitEntryList entries={entries.filter(entry => matchesKitSearch(entry, query))} onSelect={entry => openEntry(entry)}
+        isLocked={entry => !canAccessKitEntry(catalogue, entry, isUnlocked)} />
     </> : <>
       <EntryCardReview current={current} previous={entries[selectedIndex - 1]} next={entries[selectedIndex + 1]}
-        index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir} />
+        index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir}
+        nextLocked={Boolean(entries[selectedIndex + 1] && !canAccessKitEntry(catalogue, entries[selectedIndex + 1], isUnlocked))} />
       </>}
     </>}
+    <MembershipUnlockModal open={modalOpen} onOpenChange={setModalOpen} />
   </KitPageLayout>;
 }
 
@@ -232,9 +245,9 @@ function CategoryCard({ label, english, kind, entries, description, isUnlocked, 
 }) {
   const completedCollections = new Set(entries.flatMap(entry => entry.occurrences.map(source => source.collectionId))).size;
   return <button type="button" className={`kit-category-card is-${kind}`} onClick={onClick}
-    aria-label={`${label}，${entries.length ? `${entries.length} 条` : '提炼中'}，${isUnlocked ? '开始练习' : '输入会员码解锁'}`}>
+    aria-label={`${label}，${entries.length ? `${isUnlocked ? '' : '共 '}${entries.length} 条${isUnlocked ? '' : ` · 免费体验前 ${KIT_FREE_ENTRIES_PER_KIND} 条`}` : '提炼中'}，开始练习`}>
     <div className="kit-category-heading"><h2>{label}<em>{english}</em></h2>
-      {!isUnlocked && <span className="kit-member-label"><LockKeyhole size={11} />会员专属</span>}
+      {!isUnlocked && <span className="kit-member-label">免费体验</span>}
     </div>
     <p className="kit-category-description">{description}</p>
     {kind === "word" && entries.length === 0
@@ -245,8 +258,9 @@ function CategoryCard({ label, english, kind, entries, description, isUnlocked, 
           {entries.slice(0, 2).map(entry => <div key={entry.id}><strong>{entry.text}</strong><small>{entry.meaningZh.length > 24 ? entry.meaningZh.split(/[；;。]/)[0] : entry.meaningZh}</small></div>)}
         </div>}
     <div className="kit-category-footer">
-      <span className="kit-category-total">{entries.length > 0 ? <><b>{entries.length}</b><span>条</span></> : '提炼中'}</span>
-      <span className="kit-category-cta" aria-hidden="true">{isUnlocked ? '开始练习' : '解锁练习'}<ArrowRight size={16} /></span>
+      <span className="kit-category-total">{entries.length > 0 ? <><span className="kit-category-count">{!isUnlocked && <span>共 </span>}<b>{entries.length}</b><span> 条</span></span>
+        {!isUnlocked && <small className="kit-trial-hint"> · 免费体验前 {KIT_FREE_ENTRIES_PER_KIND} 条</small>}</> : '提炼中'}</span>
+      <span className="kit-category-cta" aria-hidden="true">{isUnlocked ? '开始练习' : '免费体验'}<ArrowRight size={16} /></span>
     </div>
   </button>;
 }

@@ -1,8 +1,7 @@
 import { Link } from "react-router";
 import { useSyncExternalStore } from 'react';
-import { Music2, BookMarked, MessageCircle, LockKeyhole } from "lucide-react";
+import { Music2, BookMarked, MessageCircle } from "lucide-react";
 
-import { useMembershipAccess } from "@/data/membership";
 
 const SOCIAL_ICONS = [
   { label: "抖音", Icon: Music2 },
@@ -18,7 +17,6 @@ function subscribeToDesktopNav(listener: () => void) {
 }
 
 export function Footer() {
-  const { isUnlocked } = useMembershipAccess();
   const desktopNav = useSyncExternalStore(subscribeToDesktopNav, () => window.matchMedia(DESKTOP_NAV_QUERY).matches, () => true);
   if (!desktopNav) return null;
   return (
@@ -38,7 +36,7 @@ export function Footer() {
             <p className="mb-4 text-xs font-medium tracking-[0.28em] text-white/50">导航</p>
             <nav className="grid gap-2.5 text-[15px]" aria-label="页脚导航">
               {([["首页", "/"], ["场景库", "/explore"], ["锦囊库", "/kit"], ["我的学习", "/my-learning"], ["关于", "/about"], ["联系我们", "/contact"]] as [string, string][]).map(([label, path]) => (
-                <Link key={label} to={path} className="flex w-fit items-center gap-1 text-white/85 transition-colors hover:text-accent">{label}{path === "/kit" && !isUnlocked && <LockKeyhole size={12} aria-label="未解锁" />}</Link>
+                <Link key={label} to={path} className="flex w-fit items-center gap-1 text-white/85 transition-colors hover:text-accent">{label}</Link>
               ))}
             </nav>
           </div>
