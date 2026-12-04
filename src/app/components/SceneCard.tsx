@@ -3,6 +3,8 @@ import { LockKeyhole } from "lucide-react";
 import { CATEGORY_BG } from "@/data/scenes";
 import { getSceneCardCategoryLabel } from "@/data/scene-categories";
 import type { Scene } from "@/data/types";
+import { SceneCover } from "./SceneCover";
+import { DeferredCoverImage } from "./DeferredCoverImage";
 import { ImgBox } from "@/app/components/primitives";
 import { DurationLabel, LevelBadge } from "@/app/components/badges";
 import { SceneBadges } from "@/app/components/SceneBadges";
@@ -20,9 +22,9 @@ export function SceneCard({ scene, collectionLabels = [], compact = false, resum
   if (compact) {
     return (
       <Link to={sceneHref} className="group flex h-full w-full flex-col overflow-hidden rounded-[16px] bg-card shadow-[0_1px_2px_rgba(18,51,37,0.04),0_6px_18px_rgba(18,51,37,0.06)] text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(18,36,28,0.09)]">
-        <div className="relative aspect-video shrink-0 overflow-hidden bg-[#E9E4DA]">
+        <SceneCover className="bg-[#E9E4DA]">
           {scene.photo ? (
-            <img {...responsiveImageProps(scene.photo, "(max-width: 767px) 78vw, (max-width: 1023px) 50vw, 25vw")} alt={scene.titleEn} className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${isMemberOnly ? "saturate-[.72]" : ""}`} loading="lazy" decoding="async" />
+            <DeferredCoverImage {...responsiveImageProps(scene.photo, "(max-width: 767px) 78vw, (max-width: 1023px) 50vw, 25vw")} alt={scene.titleEn} width={1600} height={900} className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${isMemberOnly ? "saturate-[.72]" : ""}`} />
           ) : (
             <ImgBox label={scene.category} className={`h-full w-full ${catColor}`} />
           )}
@@ -37,8 +39,8 @@ export function SceneCard({ scene, collectionLabels = [], compact = false, resum
               <span className="block h-full bg-accent" style={{ width: `${progress.percent}%` }} />
             </span>
           )}
-        </div>
-        <div className="flex flex-1 flex-col p-3">
+        </SceneCover>
+        <div className="scene-card-compact-body flex flex-1 flex-col p-3">
           <div className="h-[60px]">
             <p className="line-clamp-1 font-sans text-[17px] font-bold leading-tight text-primary md:text-[18px]">{scene.titleZh}</p>
             <p className="mt-0.5 line-clamp-2 font-sans text-[12px] italic leading-[1.25] text-muted-foreground md:text-[13px]">{scene.titleEn}</p>
@@ -54,9 +56,9 @@ export function SceneCard({ scene, collectionLabels = [], compact = false, resum
 
   return (
     <Link to={sceneHref} className="group flex h-full w-full flex-col overflow-hidden rounded-[22px] bg-card shadow-[0_1px_2px_rgba(18,51,37,0.04),0_6px_18px_rgba(18,51,37,0.06)] text-left transition-all duration-200 hover:-translate-y-[5px] hover:shadow-[0_22px_44px_rgba(18,36,28,0.13)]">
-      <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-[#E9E4DA]">
+      <SceneCover className="bg-[#E9E4DA]">
         {scene.photo ? (
-          <img {...responsiveImageProps(scene.photo, "(max-width: 767px) 88vw, (max-width: 1023px) 50vw, 33vw")} alt={scene.titleEn} className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${isMemberOnly ? "saturate-[.72]" : ""}`} loading="lazy" decoding="async" />
+          <DeferredCoverImage {...responsiveImageProps(scene.photo, "(max-width: 767px) 88vw, (max-width: 1023px) 50vw, 33vw")} alt={scene.titleEn} width={1600} height={900} className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${isMemberOnly ? "saturate-[.72]" : ""}`} />
         ) : (
           <ImgBox label={scene.category} className={`w-full h-full ${catColor}`} />
         )}
@@ -73,7 +75,7 @@ export function SceneCard({ scene, collectionLabels = [], compact = false, resum
             <span className="block h-full bg-accent" style={{ width: `${progress.percent}%` }} />
           </span>
         )}
-      </div>
+      </SceneCover>
       <div className="flex flex-1 flex-col px-[22px] pb-[18px] pt-5">
         <div className="mb-2 h-[60px]">
           <p className="line-clamp-1 font-sans text-[18px] font-bold leading-tight text-primary md:text-[19px]">{scene.titleZh}</p>

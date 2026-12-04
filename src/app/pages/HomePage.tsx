@@ -3,10 +3,12 @@ import { Link } from "react-router";
 import { ArrowRight, Headphones, PenLine, Play } from "lucide-react";
 import { useFreeTrialScenes } from "@/data/collections-access";
 import { useLatestScenes } from "@/data/scenes-access";
-import { LoadingState, ErrorState, EmptyState } from "@/app/components/DataState";
+import { EditorialSceneSkeleton, editorialSceneSize } from "@/app/components/CatalogueSkeleton";
+import { ErrorState, EmptyState } from "@/app/components/DataState";
 import { getSceneCardCategoryLabel } from "@/data/scene-categories";
 import type { Scene } from "@/data/types";
 import { responsiveImageProps } from "@/data/responsive-image";
+import { DeferredCoverImage } from "@/app/components/DeferredCoverImage";
 
 const HOME_COVER_FALLBACKS: Record<string, string> = {
   "SH-01-007": "https://go.learnyzenglish.com/content/SH-01-007/cover.png",
@@ -18,10 +20,10 @@ function HomeEditorialScene({ scene, featured = false, badge = "免费体验", s
   return (
     <Link
       to={`/scenes/${scene.slug}`}
-      className={`group relative overflow-hidden rounded-[20px] bg-[#E9E4DA] text-white shadow-[0_18px_42px_rgba(18,36,28,.08)] ${short ? "min-h-[230px] md:min-h-[250px]" : "min-h-[300px] md:min-h-[330px] min-[1025px]:min-h-[430px]"}`}
+      className={`group relative overflow-hidden rounded-[20px] bg-[#E9E4DA] text-white shadow-[0_18px_42px_rgba(18,36,28,.08)] ${editorialSceneSize(short)}`}
     >
       {cover ? (
-        <img {...responsiveImageProps(cover, "(max-width: 1024px) 33vw, 40vw")} alt={scene.titleEn} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" loading="lazy" decoding="async" />
+        <DeferredCoverImage {...responsiveImageProps(cover, "(max-width: 1024px) 33vw, 40vw")} alt={scene.titleEn} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" priority={!short} fetchPriority={featured ? "high" : "auto"} width={1600} height={900} />
       ) : scene.video_url ? (
         <video src={`${scene.video_url}#t=0.001`} aria-label={scene.titleEn} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" muted playsInline preload="metadata" />
       ) : (
@@ -137,29 +139,21 @@ export function HomePage({ onExploreEnter }: { onExploreEnter?: () => void }) {
           </div>
         </div>
 
-        {freeLoading ? <LoadingState label="Loading free experience…" /> : freeError ? <ErrorState message={freeError} /> : scenes.length ? (
-          <div className="grid items-stretch gap-3.5 md:grid-cols-[1.45fr_1fr_1fr]">{scenes.map((scene, index) => <HomeEditorialScene key={scene.id} scene={scene} featured={index === 0} />)}</div>
-        ) : <EmptyState title="No scenes yet." />}
+        <div className="grid items-stretch gap-3.5 md:grid-cols-[1.45fr_1fr_1fr]" aria-busy={freeLoading}>
+          {freeLoading ? [0, 1, 2].map(key => <EditorialSceneSkeleton key={key} />) : freeError ? <ErrorState message={freeError} /> : scenes.length ? scenes.map((scene, index) => <HomeEditorialScene key={scene.id} scene={scene} featured={index === 0} />) : <EmptyState title="No scenes yet." />}
+        </div>
         <div className="mt-5 text-center"><Link to="/explore" onClick={onExploreEnter} className="inline-flex items-center gap-2 rounded-full border border-primary bg-primary px-5 py-3 text-sm font-bold text-white">进入场景库 <ArrowRight size={15} /></Link></div>
       </section>
 
       {showFreshSection ? (
         <section className="mx-auto max-w-[1180px] px-5 pb-2 pt-12 md:px-8" id="fresh">
-          {latestLoading ? <LoadingState label="Loading latest scenes…" /> : (
-            <>
-              {latestScenes.length ? (
-                <div>
-                  <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <PageHeading as="h2" subtitle="Just Added">最新上架</PageHeading>
-                    </div>
-                    <Link to="/explore" onClick={onExploreEnter} className="inline-flex items-center gap-2 text-sm font-bold text-primary">逛全部场景 <ArrowRight size={15} /></Link>
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{latestScenes.map((scene) => <HomeEditorialScene key={scene.externalId ?? scene.id} scene={scene} short badge={scene.isFreeExperience ? "免费体验" : "NEW"} />)}</div>
-                </div>
-              ) : null}
-            </>
-          )}
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <PageHeading as="h2" subtitle="Just Added">最新上架</PageHeading>
+            <Link to="/explore" onClick={onExploreEnter} className="inline-flex items-center gap-2 text-sm font-bold text-primary">逛全部场景 <ArrowRight size={15} /></Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={latestLoading}>
+            {latestLoading ? [0, 1, 2, 3].map(key => <EditorialSceneSkeleton key={key} short />) : latestScenes.map(scene => <HomeEditorialScene key={scene.externalId ?? scene.id} scene={scene} short badge={scene.isFreeExperience ? "免费体验" : "NEW"} />)}
+          </div>
         </section>
       ) : null}
 

@@ -1,0 +1,140 @@
+{
+  "method": {
+    "lighthouseVersion": "13.7.0",
+    "mode": "devtools",
+    "viewport": {
+      "width": 393,
+      "height": 852,
+      "dpr": 2
+    },
+    "preset": "Chrome DevTools Fast 4G",
+    "targetDownloadMbps": 9,
+    "targetUploadMbps": 1.5,
+    "targetRttMs": 60,
+    "cdpLatencyMs": 165,
+    "downloadThroughputKbps": 8100,
+    "uploadThroughputKbps": 1350,
+    "cpuSlowdown": 1,
+    "cacheDisabledThroughout": true,
+    "pauseAfterLoadMs": 5000,
+    "scroll": "none",
+    "note": "browser cache disabled; OSS/CDN server caches are not flushed"
+  },
+  "runs": [
+    {
+      "report": "after-explore-1.json",
+      "fetchTime": "2026-12-04T02:08:21.770Z",
+      "requests": 25,
+      "transferBytes": 1494673,
+      "coverRequests": 6,
+      "coverTransferBytes": 169154,
+      "CLS": 0,
+      "LCP_ms": 5638.063,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "after-explore-2.json",
+      "fetchTime": "2026-12-04T02:08:49.483Z",
+      "requests": 24,
+      "transferBytes": 1494308,
+      "coverRequests": 6,
+      "coverTransferBytes": 169155,
+      "CLS": 0,
+      "LCP_ms": 5722.266,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "after-explore-3.json",
+      "fetchTime": "2026-12-04T02:09:17.074Z",
+      "requests": 25,
+      "transferBytes": 1494595,
+      "coverRequests": 6,
+      "coverTransferBytes": 169153,
+      "CLS": 0,
+      "LCP_ms": 5975.28,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "after-home-1.json",
+      "fetchTime": "2026-12-04T02:09:45.925Z",
+      "requests": 24,
+      "transferBytes": 1591450,
+      "coverRequests": 2,
+      "coverTransferBytes": 78867,
+      "CLS": 0,
+      "LCP_ms": 5739.966,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "before-explore-1.json",
+      "fetchTime": "2026-12-04T02:04:56.466Z",
+      "requests": 39,
+      "transferBytes": 1922575,
+      "coverRequests": 20,
+      "coverTransferBytes": 597923,
+      "CLS": 0,
+      "LCP_ms": 5022.97,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "before-explore-2.json",
+      "fetchTime": "2026-12-04T02:05:23.609Z",
+      "requests": 39,
+      "transferBytes": 1922572,
+      "coverRequests": 20,
+      "coverTransferBytes": 597922,
+      "CLS": 0,
+      "LCP_ms": 5047.15,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "before-explore-3.json",
+      "fetchTime": "2026-12-04T02:05:50.155Z",
+      "requests": 39,
+      "transferBytes": 1922619,
+      "coverRequests": 20,
+      "coverTransferBytes": 597918,
+      "CLS": 0,
+      "LCP_ms": 6005.936,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    },
+    {
+      "report": "before-home-1.json",
+      "fetchTime": "2026-12-04T02:06:20.038Z",
+      "requests": 28,
+      "transferBytes": 1665651,
+      "coverRequests": 5,
+      "coverTransferBytes": 153565,
+      "CLS": 0,
+      "LCP_ms": 5872.77,
+      "cacheDisabledCheck": 1,
+      "warnings": [],
+      "runtimeError": null
+    }
+  ],
+  "slogan": {
+    "beforeBytes": 339600,
+    "afterBytes": 89392,
+    "size": [
+      1844,
+      853
+    ],
+    "alphaIdentical": true,
+    "usage": "CSS alpha mask; source RGB is not rendered",
+    "sha256": "e2237dee4f27564016c2892067a74c8194d7a9990fb6a9a3c7a817766ab69761"
+  }
+}

@@ -1,0 +1,886 @@
+{
+  "node-probe": [
+    {
+      "path": "/",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/index.html",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/explore",
+      "runs": [
+        {
+          "status": 404,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 404,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/listen",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 835,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 835,
+          "sha256": "c6930e5b6c24c648f23cf22ee1cb6a2ff8cf5c2d3371d50c75d150cb75932185"
+        },
+        {
+          "status": 200,
+          "wireBytes": 835,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 835,
+          "sha256": "c6930e5b6c24c648f23cf22ee1cb6a2ff8cf5c2d3371d50c75d150cb75932185"
+        }
+      ]
+    },
+    {
+      "path": "/announcements.json",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 21,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": null,
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 21,
+          "sha256": "552fc7344605827d0a4dc75d2baf66cf7ad9b77b9e400a6cd698f2349c6e962b",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 21,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": null,
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 21,
+          "sha256": "552fc7344605827d0a4dc75d2baf66cf7ad9b77b9e400a6cd698f2349c6e962b",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/index-B19MSJgh.js",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 264257,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 1136033,
+          "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 262424,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 1136033,
+          "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/index-DndMbJtr.css",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 41590,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 244864,
+          "sha256": "3e1166cd697a96269f852f36a7fb3389fa649aa1a84f4546b0f521a0320ef922",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 41590,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 244864,
+          "sha256": "3e1166cd697a96269f852f36a7fb3389fa649aa1a84f4546b0f521a0320ef922",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/xiaohongshu-qr-code-CSLEf_zu.jpg",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 148793,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 148793,
+          "sha256": "094219bbe6276a841ec812f2c2d9fc830d1e2ffb2739736a9049603f239a82f7",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 148793,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": null,
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 148793,
+          "sha256": "094219bbe6276a841ec812f2c2d9fc830d1e2ffb2739736a9049603f239a82f7",
+          "matchesBuild": true
+        }
+      ]
+    }
+  ],
+  "public-probe": [
+    {
+      "path": "/",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/index.html",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/explore",
+      "runs": [
+        {
+          "status": 404,
+          "wireBytes": 1825,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 404,
+          "wireBytes": 1825,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/listen",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 835,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 835,
+          "sha256": "c6930e5b6c24c648f23cf22ee1cb6a2ff8cf5c2d3371d50c75d150cb75932185"
+        },
+        {
+          "status": 200,
+          "wireBytes": 835,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 835,
+          "sha256": "c6930e5b6c24c648f23cf22ee1cb6a2ff8cf5c2d3371d50c75d150cb75932185"
+        }
+      ]
+    },
+    {
+      "path": "/announcements.json",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 21,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": null,
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 21,
+          "sha256": "552fc7344605827d0a4dc75d2baf66cf7ad9b77b9e400a6cd698f2349c6e962b",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 21,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": null,
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 21,
+          "sha256": "552fc7344605827d0a4dc75d2baf66cf7ad9b77b9e400a6cd698f2349c6e962b",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/index-B19MSJgh.js",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1136033,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 1136033,
+          "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1136033,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 1136033,
+          "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/index-DndMbJtr.css",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 41590,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 244864,
+          "sha256": "3e1166cd697a96269f852f36a7fb3389fa649aa1a84f4546b0f521a0320ef922",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 41590,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 244864,
+          "sha256": "3e1166cd697a96269f852f36a7fb3389fa649aa1a84f4546b0f521a0320ef922",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/xiaohongshu-qr-code-CSLEf_zu.jpg",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 148793,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 148793,
+          "sha256": "094219bbe6276a841ec812f2c2d9fc830d1e2ffb2739736a9049603f239a82f7",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 148793,
+          "remoteIp": "47.237.33.79",
+          "httpVersion": "1.1",
+          "server": "AliyunOSS",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": null,
+          "x-swift-cachetime": null,
+          "decodedBytes": 148793,
+          "sha256": "094219bbe6276a841ec812f2c2d9fc830d1e2ffb2739736a9049603f239a82f7",
+          "matchesBuild": true
+        }
+      ]
+    }
+  ],
+  "public-doh-probe": [
+    {
+      "path": "/",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/index.html",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/explore",
+      "runs": [
+        {
+          "status": 404,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        },
+        {
+          "status": 404,
+          "wireBytes": 1825,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": "gzip",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 4129,
+          "sha256": "d12f1c3f872acd9057463aa2f36d2f171e030aeda9c92c7b2271affda3e0d7f8",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/listen",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 835,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 835,
+          "sha256": "c6930e5b6c24c648f23cf22ee1cb6a2ff8cf5c2d3371d50c75d150cb75932185"
+        },
+        {
+          "status": 200,
+          "wireBytes": 835,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "no-cache",
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 835,
+          "sha256": "c6930e5b6c24c648f23cf22ee1cb6a2ff8cf5c2d3371d50c75d150cb75932185"
+        }
+      ]
+    },
+    {
+      "path": "/announcements.json",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 21,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": null,
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 21,
+          "sha256": "552fc7344605827d0a4dc75d2baf66cf7ad9b77b9e400a6cd698f2349c6e962b",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 21,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": null,
+          "content-encoding": null,
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-cachetime": "0",
+          "decodedBytes": 21,
+          "sha256": "552fc7344605827d0a4dc75d2baf66cf7ad9b77b9e400a6cd698f2349c6e962b",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/index-B19MSJgh.js",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 262341,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 1136033,
+          "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 261827,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 1136033,
+          "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/index-DndMbJtr.css",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 41590,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 244864,
+          "sha256": "3e1166cd697a96269f852f36a7fb3389fa649aa1a84f4546b0f521a0320ef922",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 41590,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": "gzip",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 244864,
+          "sha256": "3e1166cd697a96269f852f36a7fb3389fa649aa1a84f4546b0f521a0320ef922",
+          "matchesBuild": true
+        }
+      ]
+    },
+    {
+      "path": "/assets/xiaohongshu-qr-code-CSLEf_zu.jpg",
+      "runs": [
+        {
+          "status": 200,
+          "wireBytes": 148793,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": null,
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 148793,
+          "sha256": "094219bbe6276a841ec812f2c2d9fc830d1e2ffb2739736a9049603f239a82f7",
+          "matchesBuild": true
+        },
+        {
+          "status": 200,
+          "wireBytes": 148793,
+          "remoteIp": "163.181.60.190",
+          "httpVersion": "2",
+          "server": "Tengine",
+          "cache-control": "max-age=31536000",
+          "content-encoding": null,
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-cachetime": "31536000",
+          "decodedBytes": 148793,
+          "sha256": "094219bbe6276a841ec812f2c2d9fc830d1e2ffb2739736a9049603f239a82f7",
+          "matchesBuild": true
+        }
+      ]
+    }
+  ],
+  "rollback-baseline": {
+    "capturedAt": "2026-12-03T19:59:36.116984-05:00",
+    "domain": "learnyzenglish.com",
+    "record": {
+      "host": "@",
+      "type": "CNAME",
+      "value": "yz-english-site.ap-southeast-1.thepacificlmc.com",
+      "ttlSeconds": 600,
+      "line": "默认",
+      "weight": 1,
+      "status": "启用"
+    },
+    "newCname": "learnyzenglish.com.queniuaa.com",
+    "source": "yz-english-site.oss-ap-southeast-1.aliyuncs.com",
+    "verificationTxt": {
+      "host": "verification",
+      "value": "verify_389d6ac366b77083c2eeced05820aeb0"
+    },
+    "dnsCutoverDone": true,
+    "cutoverRecordedAt": "2026-12-03T20:09:23.496653-05:00"
+  },
+  "tls-before": {
+    "subject": [
+      [
+        [
+          "commonName",
+          "learnyzenglish.com"
+        ]
+      ]
+    ],
+    "subjectAltName": [
+      [
+        "DNS",
+        "learnyzenglish.com"
+      ],
+      [
+        "DNS",
+        "www.learnyzenglish.com"
+      ]
+    ],
+    "issuer": [
+      [
+        [
+          "countryName",
+          "US"
+        ]
+      ],
+      [
+        [
+          "organizationName",
+          "DigiCert Inc"
+        ]
+      ],
+      [
+        [
+          "organizationalUnitName",
+          "www.digicert.com"
+        ]
+      ],
+      [
+        [
+          "commonName",
+          "Encryption Everywhere DV TLS CA - G2"
+        ]
+      ]
+    ],
+    "notAfter": "Jan 31 23:59:59 2027 GMT",
+    "tlsVersion": "TLSv1.2"
+  },
+  "tls-cdn": {
+    "verified": true,
+    "notAfter": "Jan 31 23:59:59 2027 GMT",
+    "subjectAltName": [
+      [
+        "DNS",
+        "learnyzenglish.com"
+      ],
+      [
+        "DNS",
+        "www.learnyzenglish.com"
+      ]
+    ],
+    "alpn": "h2",
+    "tlsVersion": "TLSv1.2"
+  },
+  "brotli-verification": {
+    "encoding": "br",
+    "wireBytes": 334549,
+    "decodedBytes": 1136033,
+    "matchesBuild": true,
+    "sha256": "90c65c7836f9996b11c265bef735cce5915839eb852dc6dfa688298b60299468"
+  }
+}

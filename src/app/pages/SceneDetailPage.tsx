@@ -23,6 +23,7 @@ import { SceneKitText } from "@/app/components/SceneKitText";
 import { buildSceneSpeakers, normalizeSpeaker, SPEAKER_STYLES } from "@/data/speakerRoles";
 import { getSceneProgressId, readLearningProgress, updateLearningPosition, writeLearningProgress, type LearningStep } from "@/data/learning-progress";
 import { membershipErrorMessage, requestProtectedAssetUrl, SECURE_MEMBERSHIP_ENABLED, useMembershipAccess } from "@/data/membership";
+import { BATCH_SIGNING_ENABLED, requestSceneAssetBatch, requireBatchAsset } from '@/data/scene-asset-urls';
 import type { CultureTipItem, KeyExpressionItem } from "@/data/types";
 
 // Key Expressions card — expressionEn/expressionZh, the only two fields
@@ -243,7 +244,10 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
     void Promise.all([
       openScene(scene, collection?.scenes ?? [scene], sceneNavigation.from, savedTime),
       !scene.pdfUrl ? Promise.resolve(null) : requiresSignedAssets
-        ? requestProtectedAssetUrl(scene.externalId!, scene.pdfUrl) : Promise.resolve(scene.pdfUrl),
+        ? BATCH_SIGNING_ENABLED
+          ? requestSceneAssetBatch(scene).then(assets => requireBatchAsset(assets, scene.pdfUrl))
+          : requestProtectedAssetUrl(scene.externalId!, scene.pdfUrl)
+        : Promise.resolve(scene.pdfUrl),
     ]).then(([track, pdfUrl]) => {
       if (cancelled || !track) return;
       setProtectedVideoUrl(track.videoUrl); setProtectedPdfUrl(pdfUrl);

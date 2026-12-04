@@ -32,7 +32,7 @@ export function AboutPage() {
   const sceneCount = scenes?.length;
   const collectionCount = scenes ? new Set(scenes.map((scene) => scene.collectionId)).size : undefined;
   const stats: { value: string; suffix: string; label: string }[] = [
-    { value: sceneCount != null ? String(sceneCount) : "", suffix: "+", label: "真实场景，持续更新" },
+    { value: sceneCount != null ? String(sceneCount) : "", suffix: "+", label: "真实场景，学完就能用" },
     { value: collectionCount != null ? String(collectionCount) : "", suffix: "", label: "主题合集，从看牙到安家" },
     { value: "3", suffix: " 步", label: "看视频 · 学对话 · 开口练" },
   ];
@@ -57,8 +57,8 @@ export function AboutPage() {
           <aside className="grid grid-cols-3 gap-4 border-t border-[#DCD4BE] pt-6 md:block md:border-l md:border-t-0 md:pl-8 md:pt-1">
             {stats.map((stat, index) => (
               <div key={stat.label} className={index === 0 ? "md:pb-[18px]" : "md:border-t md:border-[#E3DCC6] md:py-[18px]"}>
-                <span className="display-serif block min-h-[34px] text-[34px] font-semibold leading-none text-primary md:min-h-[42px] md:text-[42px]">
-                  {stat.value}
+                <span className="display-serif block h-[34px] text-[34px] font-semibold leading-none text-primary md:h-[42px] md:text-[42px]">
+                  {stat.value || <span aria-hidden="true" className="inline-block h-[.8em] w-[3ch] animate-pulse rounded bg-primary/10" />}
                   {stat.value ? <span className="text-[#4E9F3D]">{stat.suffix}</span> : null}
                 </span>
                 <p className="mt-1.5 text-[12.5px] tracking-[0.05em] text-muted-foreground md:mt-2 md:text-[13.5px]">{stat.label}</p>

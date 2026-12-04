@@ -223,6 +223,32 @@ function createApp({ repository, objectSigner, ebookSigner, config, now = () => 
       return response;
     }
 
+    if (path === "/v1/content/sign-batch" && method === "POST") {
+      let body;
+      try { body = readJsonBody(request); } catch { return json(400, { error: "invalid_request" }, cors); }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: "invalid_request" }, cors);
+      const sceneId = typeof body.sceneId === 'string' ? body.sceneId.toUpperCase() : '';
+      if (!SCENE_ID_RE.test(sceneId) || !Array.isArray(body.objectKeys)
+        || body.objectKeys.length < 1 || body.objectKeys.length > 8
+        || body.objectKeys.some(key => typeof key !== 'string' || !SAFE_OBJECT_RE.test(key)
+          || !key.startsWith(`content/${sceneId}/`) || key.includes('..') || key.includes('//'))) {
+        return json(400, { error: "invalid_object" }, cors);
+      }
+      const keys = [...new Set(body.objectKeys)];
+      const entirelyFree = Object.hasOwn(FREE_EXPERIENCE_ASSETS, sceneId)
+        && keys.every(key => FREE_EXPERIENCE_ASSETS[sceneId].includes(key));
+      const auth = entirelyFree ? null : await authenticate(request);
+      if (auth?.error) return json(auth.error === 'session_limit_reached' ? 409 : 401, { error: auth.error }, cors);
+      const ttl = Math.min(900, Math.max(60, Number(config.signedUrlTtlSeconds) || 600));
+      const assets = Object.fromEntries(await Promise.all(keys.map(async key => {
+        try { return [key, { url: await objectSigner.sign(key, ttl) }]; }
+        catch { return [key, { error: 'signing_failed' }]; }
+      })));
+      const response = json(200, { assets, expiresAt: new Date(now() + ttl * 1000).toISOString() }, cors);
+      if (auth) response.headers['Set-Cookie'] = [renewedSessionCookie(auth)];
+      return response;
+    }
+
     if (path === "/v1/content/sign" && method === "POST") {
       let body;
       try {

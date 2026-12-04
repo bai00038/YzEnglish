@@ -1,0 +1,9 @@
+.scene-cover{position:relative;width:100%;aspect-ratio:16/9;flex-shrink:0;overflow:hidden}
+.scene-cover>img,.scene-cover>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene-card-compact-body{min-height:106px}
+.scene-shelf-mobile{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.scene-shelf-mobile::-webkit-scrollbar{display:none}
+.scene-shelf-tile{display:flex;width:78vw;flex:none;scroll-snap-align:start}
+.scene-shelf-desktop{display:none}
+@media(min-width:768px){.scene-shelf-mobile{display:none}.scene-shelf-desktop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(min-width:1024px){.scene-shelf-desktop{grid-template-columns:repeat(4,minmax(0,1fr))}}

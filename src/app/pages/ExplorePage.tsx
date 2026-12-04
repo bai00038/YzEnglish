@@ -5,15 +5,16 @@ import { Link, useSearchParams } from "react-router";
 import { CollectionIcon, CollectionIconDefs, collectionShortcutClass } from "@/app/components/CollectionIcon";
 import { SceneCard } from "@/app/components/SceneCard";
 import { useNavVisibility } from "@/app/components/nav-visibility";
-import { LoadingState, ErrorState } from "@/app/components/DataState";
+import { CollectionShelfHeader, CollectionShelfSkeleton, SceneShelfSkeleton } from "@/app/components/CatalogueSkeleton";
+import { ErrorState } from "@/app/components/DataState";
 import { useCollections } from "@/data/collections-access";
-import { COLLECTION_TAGS } from "@/data/content-collections";
+import { COLLECTION_TAGS, DEFAULT_COLLECTIONS } from "@/data/content-collections";
 import type { CollectionWithScenes } from "@/data/collections-access";
 import { isSceneVisible } from "@/data/preview";
 
 const CATALOGUE_TAGS = [{ id: "All", label: "全部" }, ...COLLECTION_TAGS];
 
-function CollectionShortcuts({ collections, onSelect }: { collections: CollectionWithScenes[]; onSelect: (id: string) => void }) {
+function CollectionShortcuts({ collections, onSelect, loading = false }: { collections: CollectionWithScenes[]; loading?: boolean; onSelect: (id: string) => void }) {
   const navRef = useRef<HTMLElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -44,7 +45,7 @@ function CollectionShortcuts({ collections, onSelect }: { collections: Collectio
     <div className="relative mt-2">
       <nav ref={navRef} aria-label="合集快捷导航" className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div ref={rowRef} className="flex w-max min-w-full gap-3 lg:justify-between lg:gap-2">
-          {collections.filter(collection => collection.scenes.some(scene => scene.status === "live")).map(collection => (
+          {collections.filter(collection => loading || collection.scenes.some(scene => scene.status === "live")).map(collection => (
             <button key={collection.id} type="button" onClick={() => onSelect(collection.id)} className={collectionShortcutClass}>
               <CollectionIcon id={collection.id} size={15} className="text-primary" />
               {collection.name}
@@ -85,29 +86,19 @@ function CollectionSection({ collection, eager = false }: { collection: Collecti
 
   return (
     <section ref={sectionRef} id={`shelf-${collection.id}`} className="scroll-mt-[192px] lg:scroll-mt-[212px]" aria-labelledby={`collection-${collection.id}`}>
-      <div className="mb-3">
-        <div className="flex items-center gap-3">
-          <CollectionIcon id={collection.id} size={27} className="shrink-0 text-primary" />
-          <h2 id={`collection-${collection.id}`} className="shrink-0 font-sans text-[24px] font-bold leading-tight text-primary">{collection.name}</h2>
-          <div className="ml-auto flex shrink-0 items-center gap-3">
-            <span className="text-[12px] font-semibold text-secondary-foreground">共 {liveScenes.length} 集</span>
-            <Link to={`/collections/${collection.id}`} className="text-[13px] font-bold text-primary hover:underline">查看全部 →</Link>
-          </div>
-        </div>
-        <p className="mt-1 truncate pl-[39px] text-[12.5px] text-muted-foreground">{collection.tagline}</p>
-      </div>
+      <CollectionShelfHeader collection={collection} count={liveScenes.length} />
       {isNearViewport ? <>
-        <div className="flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
+        <div className="scene-shelf-mobile">
           {liveScenes.map(scene => (
-            <div key={scene.externalId ?? scene.id} className="flex w-[78vw] flex-none snap-start">
+            <div key={scene.externalId ?? scene.id} className="scene-shelf-tile">
               <SceneCard compact showProgress={false} scene={scene} collectionLabels={[collection.name]} />
             </div>
           ))}
         </div>
-        <div className="hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-4">
+        <div className="scene-shelf-desktop">
           {liveScenes.slice(0, 4).map(scene => <SceneCard compact showProgress={false} key={scene.externalId ?? scene.id} scene={scene} collectionLabels={[collection.name]} />)}
         </div>
-      </> : <div aria-hidden="true" className="h-[310px] animate-pulse rounded-[16px] bg-secondary/45 md:h-[280px]" />}
+      </> : <SceneShelfSkeleton />}
     </section>
   );
 }
@@ -121,7 +112,7 @@ export function ExplorePage({
 }) {
   const [searchParams] = useSearchParams();
   const { data: collectionsData, loading, error } = useCollections();
-  const collections = collectionsData ?? [];
+  const collections = collectionsData ?? DEFAULT_COLLECTIONS.filter(collection => !collection.hidden).slice().sort((a, b) => a.shelfOrder - b.shelfOrder).map(collection => ({ ...collection, scenes: [] }));
   const requestedTag = searchParams.get("tag");
   const { hidden: navHidden, hold: holdNav } = useNavVisibility();
   const releaseHoldRef = useRef<(() => void) | null>(null);
@@ -158,7 +149,7 @@ export function ExplorePage({
             <button type="submit" className="flex-shrink-0 rounded-full bg-accent px-4 py-1.5 text-[13px] font-bold text-accent-foreground transition-[filter] hover:brightness-95 md:px-5">搜索</button>
           </form>
           {!hasActiveFilter && collections.length > 0 && (
-            <CollectionShortcuts collections={collections} onSelect={id => {
+            <CollectionShortcuts collections={collections} loading={loading} onSelect={id => {
               const release = holdNav();
               window.setTimeout(release, 1200);
               document.getElementById(`shelf-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -168,7 +159,7 @@ export function ExplorePage({
       </div>
 
       <main className="mx-auto max-w-[1180px] px-3 py-2 md:px-8 md:py-2">
-        {loading ? <LoadingState label="Loading scene library…" /> : error ? <ErrorState message={error} /> : hasActiveFilter ? (
+        {loading ? <div className="space-y-8">{collections.map(collection => <CollectionShelfSkeleton key={collection.id} collection={collection} />)}</div> : error ? <ErrorState message={error} /> : hasActiveFilter ? (
           <section>
             <div className="mb-4 flex items-center justify-between gap-4">
               <PageHeading>搜索结果</PageHeading>

@@ -31,7 +31,7 @@ export function Footer() {
             </Link>
             <p className="mt-2 text-sm text-white/60">深入真实场景，摆脱口语困境</p>
             <div role="img" aria-label="Real scenes for real life." className="mt-5 w-[280px] max-w-full bg-accent"
-              style={{ aspectRatio: "1844 / 853", maskImage: "url('/yz-english-slogan-transparent.png?v=b713fc61ce86')", WebkitMaskImage: "url('/yz-english-slogan-transparent.png?v=b713fc61ce86')", maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }} />
+              style={{ aspectRatio: "1844 / 853", maskImage: "url('/yz-english-slogan-mask.webp')", WebkitMaskImage: "url('/yz-english-slogan-mask.webp')", maskMode: "alpha", maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }} />
           </div>
 
           <div>

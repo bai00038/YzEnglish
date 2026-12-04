@@ -1,6 +1,7 @@
 import { MEMBERSHIP_DEVICE_LIMIT } from "./membership-limits";
 import { activateMemberLearning, deactivateMemberLearning } from "./member-learning";
 import { useEffect, useSyncExternalStore } from "react";
+import { createAssetSigningCache, type SignedAssetBatch } from './asset-signing-cache';
 
 export type MembershipType = "founder" | "year" | "month";
 
@@ -58,6 +59,8 @@ function readStoredUnlock(): MembershipUnlock | null {
 
 function writeStoredUnlock(unlock: MembershipUnlock | null) {
   if (typeof window === "undefined") return;
+  const previous = readStoredUnlock();
+  if (previous?.type !== unlock?.type || previous?.expiresAt !== unlock?.expiresAt) signedAssetCache.clear();
   try {
     if (unlock) window.localStorage.setItem(MEMBERSHIP_STORAGE_KEY, JSON.stringify(unlock));
     else window.localStorage.removeItem(MEMBERSHIP_STORAGE_KEY);
@@ -75,7 +78,7 @@ function getMembershipSnapshot(): string {
 
 function subscribeToMembership(onStoreChange: () => void) {
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === MEMBERSHIP_STORAGE_KEY) onStoreChange();
+    if (event.key === MEMBERSHIP_STORAGE_KEY || event.key === null) { signedAssetCache.clear(); onStoreChange(); }
   };
   window.addEventListener("storage", handleStorage);
   window.addEventListener(MEMBERSHIP_CHANGE_EVENT, onStoreChange);
@@ -161,6 +164,7 @@ export function useMembershipAccess() {
 
 export async function redeemMembershipCode(input: string): Promise<MembershipUnlock | null> {
   if (!SECURE_MEMBERSHIP_ENABLED) throw new MembershipApiError("server_error");
+  signedAssetCache.clear();
   let response: Response;
   try {
     response = await fetch(`${MEMBERSHIP_API_URL}/v1/membership/redeem`, {
@@ -187,6 +191,7 @@ export async function redeemMembershipCode(input: string): Promise<MembershipUnl
 }
 
 export async function logoutMembershipDevice(): Promise<void> {
+  signedAssetCache.clear();
   if (!SECURE_MEMBERSHIP_ENABLED) {
     writeStoredUnlock(null);
     lastRefreshAt = 0;
@@ -235,6 +240,34 @@ export async function requestProtectedAssetUrl(sceneId: string, currentUrl: stri
   const result = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!response.ok || !result.url) throw new MembershipApiError(result.error || "signing_failed");
   return result.url;
+}
+
+const signedAssetCache = createAssetSigningCache(async (sceneId, objectKeys) => {
+  let response: Response;
+  try {
+    response = await fetch(`${MEMBERSHIP_API_URL}/v1/content/sign-batch`, {
+      method: 'POST', credentials: 'include', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sceneId, objectKeys }),
+    });
+  } catch { throw new MembershipApiError('network_error'); }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new MembershipApiError(result.error || 'signing_failed');
+  if (!result.assets || !Number.isFinite(Date.parse(result.expiresAt)) || !objectKeys.every(key => {
+    const asset = result.assets[key];
+    if (asset?.error === 'signing_failed') return true;
+    try { return typeof asset?.url === 'string' && new URL(asset.url).protocol === 'https:'; } catch { return false; }
+  })) throw new MembershipApiError('invalid_response');
+  return result as SignedAssetBatch;
+});
+
+export async function requestProtectedAssetUrls(sceneId: string, urls: string[]) {
+  const unique = [...new Set(urls)];
+  if (!SECURE_MEMBERSHIP_ENABLED) return Object.fromEntries(unique.map(url => [url, { url }]));
+  let keys: string[];
+  try { keys = unique.map(objectKeyFromUrl); } catch { throw new MembershipApiError('invalid_asset_url'); }
+  const batch = await signedAssetCache.get(sceneId, keys);
+  return Object.fromEntries(unique.map((url, index) => [url, batch.assets[keys[index]]]));
 }
 
 export function membershipErrorMessage(error: unknown): string {

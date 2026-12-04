@@ -7,6 +7,7 @@ import { buildSceneHref, type SceneOrigin } from '@/data/scene-navigation';
 import { updateLearningPosition, writeLearningProgress } from '@/data/learning-progress';
 import { stopKitAudio } from '@/data/kit-audio';
 import type { Scene } from '@/data/types';
+import { BATCH_SIGNING_ENABLED, requestSceneAssetBatch, requireBatchAsset } from '@/data/scene-asset-urls';
 const LOOP_KEY = "yzenglish:episodeLoop";
 interface ScenePlayback { episodeLoop: boolean; setEpisodeLoop: (enabled: boolean) => void; openScene: (scene: Scene, sequence: Scene[], from: SceneOrigin | undefined, startTime?: number) => Promise<Track | null> }
 const Context = createContext<ScenePlayback | null>(null);
@@ -30,7 +31,12 @@ function Coordinator({ children }: { children: ReactNode }) {
     const sign = (url?: string | null) => !url ? Promise.resolve(null)
       : !SECURE_MEMBERSHIP_ENABLED ? Promise.resolve(url)
       : requestProtectedAssetUrl(scene.externalId!, url);
-    const [videoUrl, audioUrl, lowUrl] = await Promise.all([
+    const batch = BATCH_SIGNING_ENABLED && SECURE_MEMBERSHIP_ENABLED ? await requestSceneAssetBatch(scene) : null;
+    const [videoUrl, audioUrl, lowUrl] = batch ? [
+      requireBatchAsset(batch, scene.video_url),
+      scene.audioUrl ? batch[scene.audioUrl]?.url ?? null : null,
+      scene.lowUrl ? batch[scene.lowUrl]?.url ?? null : null,
+    ] : await Promise.all([
       sign(scene.video_url), sign(scene.audioUrl).catch(() => null), sign(scene.lowUrl).catch(() => null),
     ]);
     if (!videoUrl) throw new Error('Missing lesson video');

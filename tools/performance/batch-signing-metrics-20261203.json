@@ -1,0 +1,94 @@
+{
+  "before": {
+    "runs": [
+      {
+        "run": 1,
+        "signingPosts": 8,
+        "preflights": 8,
+        "totalRequests": 45,
+        "transferBytes": 1902873,
+        "signingReadyMs": 6885.4769999831915,
+        "LCPms": 5419.086,
+        "CLS": 0.0002165098889137346,
+        "cacheDisabled": true
+      },
+      {
+        "run": 2,
+        "signingPosts": 8,
+        "preflights": 8,
+        "totalRequests": 46,
+        "transferBytes": 1903401,
+        "signingReadyMs": 6512.146999999881,
+        "LCPms": 4613.328,
+        "CLS": 0.0002165098889137346,
+        "cacheDisabled": true
+      },
+      {
+        "run": 3,
+        "signingPosts": 8,
+        "preflights": 8,
+        "totalRequests": 46,
+        "transferBytes": 1902882,
+        "signingReadyMs": 5875.618000000715,
+        "LCPms": 4305.675,
+        "CLS": 0.0002165098889137346,
+        "cacheDisabled": true
+      }
+    ],
+    "median": {
+      "signingPosts": 8,
+      "preflights": 8,
+      "totalRequests": 46,
+      "transferBytes": 1902882,
+      "signingReadyMs": 6512.146999999881,
+      "LCPms": 4613.328,
+      "CLS": 0.0002165098889137346
+    }
+  },
+  "after": {
+    "runs": [
+      {
+        "run": 1,
+        "signingPosts": 1,
+        "preflights": 1,
+        "totalRequests": 32,
+        "transferBytes": 1898657,
+        "signingReadyMs": 6052.478000000119,
+        "LCPms": 5188.441,
+        "CLS": 0.0002165098889137346,
+        "cacheDisabled": true
+      },
+      {
+        "run": 2,
+        "signingPosts": 1,
+        "preflights": 1,
+        "totalRequests": 32,
+        "transferBytes": 1897736,
+        "signingReadyMs": 7129.959000006318,
+        "LCPms": 6199.258,
+        "CLS": 0.0002165098889137346,
+        "cacheDisabled": true
+      },
+      {
+        "run": 3,
+        "signingPosts": 1,
+        "preflights": 1,
+        "totalRequests": 32,
+        "transferBytes": 1897152,
+        "signingReadyMs": 5849.862000003457,
+        "LCPms": 4901.147,
+        "CLS": 0.0002165098889137346,
+        "cacheDisabled": true
+      }
+    ],
+    "median": {
+      "signingPosts": 1,
+      "preflights": 1,
+      "totalRequests": 32,
+      "transferBytes": 1897736,
+      "signingReadyMs": 6052.478000000119,
+      "LCPms": 5188.441,
+      "CLS": 0.0002165098889137346
+    }
+  }
+}
