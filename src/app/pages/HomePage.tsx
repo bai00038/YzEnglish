@@ -34,9 +34,9 @@ function HomeEditorialScene({ scene, featured = false, badge = "免费体验", s
       <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/92 text-primary shadow-sm backdrop-blur-sm">
         <Play size={15} fill="currentColor" />
       </span>
-      <div className="absolute inset-x-5 bottom-5 z-10 md:inset-x-6 md:bottom-6">
+      <div className={`absolute inset-x-5 z-10 md:inset-x-6 ${short ? "bottom-3" : "bottom-5 md:bottom-6"}`}>
         <p className="text-[11px] font-bold tracking-[0.12em] text-white/76">{getSceneCardCategoryLabel(scene.collectionId, scene.category)}</p>
-        <h3 className={`mt-2 font-sans font-black leading-[1.18] tracking-[-0.02em] text-white ${short ? "truncate text-[20px] md:text-[21px]" : featured ? "text-[27px] md:text-[31px]" : "text-[23px] md:text-[26px]"}`}>
+        <h3 className={`mt-2 font-sans font-black leading-[1.18] tracking-[-0.02em] text-white ${short ? "line-clamp-2 min-h-[2.36em] break-words text-[18px] md:text-[19px]" : featured ? "text-[24px] md:text-[28px]" : "text-[20px] md:text-[23px]"}`}>
           {scene.titleZh || scene.titleEn}
         </h3>
         <p className={`mt-1.5 line-clamp-2 font-sans italic leading-snug text-white/78 ${short ? "min-h-[2.6em]" : ""} ${featured ? "text-[14px] md:text-[15px]" : "text-[13px] md:text-[14px]"}`}>{scene.titleEn}</p>
