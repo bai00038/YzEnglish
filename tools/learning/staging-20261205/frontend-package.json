@@ -1,0 +1,8 @@
+{
+  "bundle": "/assets/index-DuvPbLXg.js",
+  "sha256": "addc0763dc593408c736e699970b4664b46a3c1581a534a3497a3e70516948dc",
+  "apiDomains": [
+    "https://api-staging.learnyzenglish.com"
+  ],
+  "productionApiOccurrences": 0
+}

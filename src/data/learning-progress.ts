@@ -1,13 +1,14 @@
 import { memberProgress, memberProgressStorageKey, recordMemberProgress } from "./member-learning";
 import { useEffect, useState } from "react";
 import type { Scene } from "./types";
+import { isLessonCompleted, mergeProgressRecords, type LearningMilestones } from "./learning-status";
 
 export const LEARNING_PROGRESS_PREFIX = "yz_progress_";
 export const LEARNING_PROGRESS_EVENT = "yz-progress-change";
 
 export type LearningStep = "watch" | "dialogue" | "language" | "pdf";
 
-export interface LearningProgress {
+export interface LearningProgress extends LearningMilestones {
   videoPercent: number;
   sentencesDone: number;
   sentencesTotal: number;
@@ -22,6 +23,7 @@ export interface LearningProgress {
 }
 
 const DEFAULT_PROGRESS: LearningProgress = {
+  completionVersion: 2,
   videoPercent: 0,
   sentencesDone: 0,
   sentencesTotal: 0,
@@ -61,9 +63,6 @@ function calculatePercent(progress: Pick<LearningProgress, "videoPercent" | "sen
 function normalizeProgress(value: unknown): LearningProgress {
   if (!value || typeof value !== "object") return DEFAULT_PROGRESS;
   const record = value as Partial<LearningProgress>;
-  // Records created by the former section-based system only had percent,
-  // lastStep and videoTime. Keep their resume position, but deliberately do
-  // not carry the old artificial percentage into the action-based model.
   const hasActionProgress = "videoPercent" in record
     || "sentencesDone" in record
     || "dictationDone" in record;
@@ -78,6 +77,9 @@ function normalizeProgress(value: unknown): LearningProgress {
     Math.max(completedSentenceIndexes.length, Math.floor(Number(record.sentencesDone) || 0)),
   );
   const normalized: LearningProgress = {
+    ...(record.completionVersion === 2 ? { completionVersion: 2 as const } : {}),
+    ...(typeof record.watchedAt === 'string' && Number.isFinite(Date.parse(record.watchedAt)) ? { watchedAt: record.watchedAt } : {}),
+    ...(typeof record.completedAt === 'string' && Number.isFinite(Date.parse(record.completedAt)) ? { completedAt: record.completedAt } : {}),
     videoPercent: hasActionProgress ? clampPercent(record.videoPercent) : 0,
     sentencesDone: hasActionProgress ? sentencesDone : 0,
     sentencesTotal: hasActionProgress ? sentencesTotal : 0,
@@ -93,9 +95,7 @@ function normalizeProgress(value: unknown): LearningProgress {
   const calculatedPercent = calculatePercent(normalized);
   return {
     ...normalized,
-    percent: hasActionProgress
-      ? Math.max(calculatedPercent, Math.round(clampPercent(record.percent)))
-      : 0,
+    percent: isLessonCompleted(record) ? 100 : Math.min(99, Math.max(calculatedPercent, Math.round(clampPercent(record.percent)))),
   };
 }
 
@@ -112,12 +112,12 @@ export function readLearningProgress(sceneId: string): LearningProgress {
     const cloud = memberProgress();
     if (cloud) {
       const record = cloud[sceneId];
-      return record ? { ...local, percent: record.percent, updatedAt: record.updatedAt } : { ...DEFAULT_PROGRESS };
+      return record ? normalizeProgress({ ...local, completionVersion: undefined, ...mergeProgressRecords(local.updatedAt ? local : undefined, record) }) : { ...DEFAULT_PROGRESS };
     }
     return local;
   } catch {
     const cloud = memberProgress()?.[sceneId];
-    return cloud ? { ...DEFAULT_PROGRESS, percent: cloud.percent, updatedAt: cloud.updatedAt } : DEFAULT_PROGRESS;
+    return cloud ? normalizeProgress(cloud) : DEFAULT_PROGRESS;
   }
 }
 
@@ -143,12 +143,17 @@ export function writeLearningProgress(
     dictationAvailable: update.dictationAvailable ?? current.dictationAvailable,
     downloadedPdf: current.downloadedPdf || update.downloadedPdf === true,
   };
+  const now = new Date().toISOString();
+  const completedAt = current.completedAt || (isLessonCompleted(current) ? current.updatedAt || now : update.completedAt);
   const next = normalizeProgress({
     ...current,
     ...update,
     ...components,
+    completionVersion: 2,
+    watchedAt: current.watchedAt || update.watchedAt,
+    completedAt,
     percent: Math.max(current.percent, calculatePercent(components)),
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
   });
   try {
     window.localStorage.setItem(memberProgressStorageKey(sceneId), JSON.stringify(next));
@@ -156,7 +161,7 @@ export function writeLearningProgress(
   } catch {
     // Storage may be disabled. The lesson remains usable without persistence.
   }
-  recordMemberProgress(sceneId, { percent: next.percent, updatedAt: next.updatedAt });
+  recordMemberProgress(sceneId, { percent: next.percent, updatedAt: next.updatedAt, completionVersion: 2, ...(next.watchedAt ? { watchedAt: next.watchedAt } : {}), ...(next.completedAt ? { completedAt: next.completedAt } : {}) });
   return next;
 }
 
@@ -214,7 +219,7 @@ export function getCollectionLearningProgress(
   progressByScene: Record<string, LearningProgress>,
 ) {
   const records = scenes.map(scene => progressByScene[getSceneProgressId(scene)] ?? DEFAULT_PROGRESS);
-  const completedCount = records.filter(progress => progress.percent === 100).length;
+  const completedCount = records.filter(isLessonCompleted).length;
   const hasAnyProgress = records.some(progress => progress.percent > 0);
   const totalCount = scenes.length;
   const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;

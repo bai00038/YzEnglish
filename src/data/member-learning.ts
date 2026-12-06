@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { mergeProgressRecords, type ProgressRecord } from './learning-status';
 
-export interface CloudProgress { percent: number; updatedAt: string }
+export interface CloudProgress extends ProgressRecord {}
 export interface Mistake { entryId: string; source: 'manual' | 'dictation'; sceneId: string | null; addedAt: string }
 export interface MemberLearning { progress: Record<string, CloudProgress>; learned: string[]; mistakes: Mistake[] }
 type Change = { type: 'progress'; sceneId: string; value: CloudProgress } | { type: 'learn' | 'unlearn' | 'removeMistake'; entryId: string } | { type: 'addMistake'; value: Mistake };
@@ -34,7 +35,7 @@ function persist() { if (owner) { write(cacheKey(owner), state); write(queueKey(
 function apply(data: MemberLearning, change: Change): MemberLearning {
   const next = { progress: { ...data.progress }, learned: [...data.learned], mistakes: data.mistakes.map(item => ({ ...item })) };
   if (change.type === 'progress') {
-    if (!next.progress[change.sceneId] || change.value.updatedAt >= next.progress[change.sceneId].updatedAt) next.progress[change.sceneId] = change.value;
+    next.progress[change.sceneId] = mergeProgressRecords(next.progress[change.sceneId], change.value);
   } else if (change.type === 'learn') next.learned = [...new Set([...next.learned, change.entryId])];
   else if (change.type === 'unlearn') next.learned = next.learned.filter(id => id !== change.entryId);
   else if (change.type === 'removeMistake') next.mistakes = next.mistakes.filter(item => item.entryId !== change.entryId);
@@ -51,7 +52,7 @@ function legacyData(): MemberLearning {
       const key = localStorage.key(index);
       if (!key?.startsWith('yz_progress_')) continue;
       const value = read(key, null);
-      if (/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(key.slice(12)) && !['constructor', 'prototype', '__proto__'].includes(key.slice(12)) && value && Number.isFinite(value.percent) && value.percent >= 0 && value.percent <= 100 && Number.isFinite(Date.parse(value.updatedAt))) result.progress[key.slice(12)] = { percent: value.percent, updatedAt: value.updatedAt };
+      if (/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(key.slice(12)) && !['constructor', 'prototype', '__proto__'].includes(key.slice(12)) && value && Number.isFinite(value.percent) && value.percent >= 0 && value.percent <= 100 && Number.isFinite(Date.parse(value.updatedAt))) result.progress[key.slice(12)] = { percent: value.percent, updatedAt: value.updatedAt, ...(value.completionVersion === 2 ? { completionVersion: 2 } : {}), ...(value.watchedAt ? { watchedAt: value.watchedAt } : {}), ...(value.completedAt ? { completedAt: value.completedAt } : {}) };
     }
     // Reserved local fallback for the lightweight learned/mistake controls.
     const entryId = /^(?:word|chunk|pattern)-[A-Za-z0-9_-]{1,160}$/;

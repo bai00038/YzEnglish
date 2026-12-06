@@ -3,6 +3,7 @@ import { LockKeyhole } from "lucide-react";
 import { CATEGORY_BG } from "@/data/scenes";
 import { getSceneCardCategoryLabel } from "@/data/scene-categories";
 import type { Scene } from "@/data/types";
+import { SceneLearningBadge } from "./SceneLearningBadge";
 import { SceneCover } from "./SceneCover";
 import { DeferredCoverImage } from "./DeferredCoverImage";
 import { ImgBox } from "@/app/components/primitives";
@@ -32,6 +33,7 @@ export function SceneCard({ scene, collectionLabels = [], compact = false, resum
           {(scene.isFreeExperience || isMemberOnly) && <span className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${scene.isFreeExperience ? "bg-accent/80 text-primary" : "bg-primary/90 text-white"}`}>
             {isMemberOnly && <LockKeyhole size={10} />}{scene.isFreeExperience ? "免费体验" : "会员专属"}
           </span>}
+          <SceneLearningBadge progress={progress} className="absolute bottom-2.5 right-2.5" />
           <SceneBadges isNew={scene.isNew} isHot={scene.isHot} isComing={scene.status === "coming"} className="absolute right-2.5 top-2.5" />
           <span className="absolute bottom-2.5 left-2.5 rounded-full bg-primary/90 px-2.5 py-1 text-[10px] font-medium text-white">{getSceneCardCategoryLabel(scene.collectionId, scene.category)}</span>
           {hasProgress && (
@@ -66,6 +68,7 @@ export function SceneCard({ scene, collectionLabels = [], compact = false, resum
         {(scene.isFreeExperience || isMemberOnly) && <span className={`absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold ${scene.isFreeExperience ? "bg-accent/80 text-primary" : "bg-primary/90 text-white"}`}>
           {isMemberOnly && <LockKeyhole size={12} />}{scene.isFreeExperience ? "免费体验" : "会员专属"}
         </span>}
+        <SceneLearningBadge progress={progress} className="absolute bottom-3.5 right-3.5" />
         <SceneBadges isNew={scene.isNew} isHot={scene.isHot} isComing={scene.status === "coming"} className="absolute right-3.5 top-3.5" />
         <span className="absolute bottom-3.5 left-3.5 rounded-full bg-primary px-3 py-1.5 text-[12px] font-medium text-white">
           {getSceneCardCategoryLabel(scene.collectionId, scene.category)}

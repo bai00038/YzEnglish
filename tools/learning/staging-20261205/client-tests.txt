@@ -1,0 +1,24 @@
+✔ client migration, two browser refresh, offline queue, account-local detail keys and no anonymous API calls (9.96725ms)
+✔ corrupt local fallback does not prevent valid legacy progress migration (1.0165ms)
+✔ changing membership never imports the previous member cache or old anonymous snapshot (1.928084ms)
+✔ notebook learned/restore round trip preserves provenance across browsers, reloads and offline queue (3.78575ms)
+✔ legacy learned-only restoration creates a notebook entry; re-adding and dictation errors reopen learned entries (2.84825ms)
+✔ concurrent activations and focus/visibility bursts share one read; scheduled writes need no extra read (3.483334ms)
+✔ watched and completed milestones synchronize across devices and survive stale/older-client progress (2.267375ms)
+✔ video metrics and sentence completion alone never grant watched or completed; ended grants watched only (3.728417ms)
+✔ practice result completes without watching; reload and subsequent video ticks cannot undo it (1.207333ms)
+✔ legacy percent-only and action-based 100 records stay completed; unfinished legacy records are not promoted (2.238917ms)
+✔ cloud-only badges work on another device; legacy cloud 100 preserved; payload carries milestones (0.738292ms)
+✔ 3 continuing + 8 completed are disjoint and sorted most recent first (11.274958ms)
+✔ notices have stable read IDs across session refresh and day changes (9.397042ms)
+✔ announcement schema rejects unsafe links, duplicates and malformed data; empty is valid (0.354625ms)
+✔ new scene publish preserves manual notices and is idempotent; corrupt files refuse overwrite (0.359209ms)
+✔ watched stays in continuing, direct practice and legacy completed are disjoint from continuing (0.190167ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 293.566584

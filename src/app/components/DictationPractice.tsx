@@ -154,7 +154,7 @@ export function DictationPractice(props: Props) {
     </div>
     <PracticeActionBar position={position} total={lines.length} onPrevious={() => goTo(position - 1)} previousDisabled={position === 0}
       isPlaying={isPlaying} onTogglePlay={() => isPlaying ? onStopPlayback() : onPlayLine(line.index)} playLabel={isPlaying ? '暂停当前听写句' : '播放当前听写句'}
-      onNext={() => goTo(position + 1)} playbackRate={props.playbackRate} onPlaybackRateChange={props.onPlaybackRateChange}
+      onNext={() => goTo(position + 1)} nextLabel={position === lines.length - 1 ? "提交练习" : "下一句 →"} playbackRate={props.playbackRate} onPlaybackRateChange={props.onPlaybackRateChange}
       repeatLine={props.repeatLine} onRepeatLineChange={props.onRepeatLineChange} bilingualMode={props.bilingualMode} onBilingualModeChange={props.onBilingualModeChange}
       onCheck={() => submit()} checkDisabled={checked || !draft.trim()} inputFocused={inputFocused} />
   </div>;

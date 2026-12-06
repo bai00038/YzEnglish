@@ -1,10 +1,11 @@
+import { isLessonCompleted, lessonStatus, type ProgressRecord } from './learning-status.ts';
 // Presentation selectors only: §十五's persisted records remain unchanged.
-export function splitLearningScenes<T extends { id: number; externalId?: string }>(scenes: T[], progress: Record<string, { percent: number; updatedAt: string }>) {
+export function splitLearningScenes<T extends { id: number; externalId?: string }>(scenes: T[], progress: Record<string, ProgressRecord>) {
   const records = scenes.flatMap(scene => {
     const record = progress[scene.externalId || String(scene.id)];
-    return record && record.percent > 0 ? [{ scene, progress: record }] : [];
+    return record && lessonStatus(record) !== 'unstarted' ? [{ scene, progress: record }] : [];
   }).sort((a, b) => b.progress.updatedAt.localeCompare(a.progress.updatedAt));
-  return { continuing: records.filter(item => item.progress.percent < 100), completed: records.filter(item => item.progress.percent >= 100) };
+  return { continuing: records.filter(item => !isLessonCompleted(item.progress)), completed: records.filter(item => isLessonCompleted(item.progress)) };
 }
 
 export type MessageAction = { label: string; path: string };

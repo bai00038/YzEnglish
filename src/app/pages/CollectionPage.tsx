@@ -3,10 +3,11 @@ import { ArrowLeft, ArrowRight, FileText, LockKeyhole } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { LoadingState, ErrorState } from "@/app/components/DataState";
 import { useCollections } from "@/data/collections-access";
-import { getCollectionLearningProgress, getSceneProgressId, useAllLearningProgress } from "@/data/learning-progress";
+import { getSceneProgressId, useAllLearningProgress } from "@/data/learning-progress";
 import { useMembershipAccess } from "@/data/membership";
 import { isSceneVisible } from "@/data/preview";
 import { responsiveImageProps } from "@/data/responsive-image";
+import { SceneLearningBadge } from "@/app/components/SceneLearningBadge";
 import { DeferredCoverImage } from "@/app/components/DeferredCoverImage";
 
 export function CollectionPage() {
@@ -23,7 +24,6 @@ export function CollectionPage() {
 
   const liveScenes = collection.scenes.filter(scene => scene.status === "live");
   const liveCount = liveScenes.length;
-  const learningProgress = getCollectionLearningProgress(liveScenes, progressByScene);
   const nextCollection = collections.find(item => item.shelfOrder > collection.shelfOrder);
 
   return (
@@ -33,24 +33,12 @@ export function CollectionPage() {
           <div className="mb-2 flex items-center justify-between gap-4 text-sm">
             <Link to="/explore" className="inline-flex items-center gap-2 font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> 返回场景库</Link>
             <p className="font-semibold text-foreground">
-              {learningProgress.hasAnyProgress
-                ? `已学完 ${learningProgress.completedCount} / ${learningProgress.totalCount} 集`
-                : `共 ${collection.scenes.length} 集 · 已上线 ${liveCount} 集`}
+              共 {collection.scenes.length} 集 · 已上线 {liveCount} 集
             </p>
           </div>
           <PageHeading subtitle={collection.titleEn}>{collection.name}</PageHeading>
           <p className="mt-1 max-w-[760px] text-[13.5px] leading-relaxed text-secondary-foreground md:mt-1.5 md:text-base">{collection.tagline}</p>
-          {learningProgress.hasAnyProgress && (
-            <div className="mt-3">
-              <div className="mb-1 flex items-center justify-between text-[12px] font-bold text-secondary-foreground">
-                <span>{learningProgress.isComplete ? "✓ 整套已学完" : `已学完 ${learningProgress.completedCount} / ${learningProgress.totalCount} 集`}</span>
-                <span>{learningProgress.percent}%</span>
-              </div>
-              <div role="progressbar" aria-label={`${collection.name}合集进度`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={learningProgress.percent} className="h-1.5 overflow-hidden rounded-full bg-primary/10">
-                <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${learningProgress.percent}%` }} />
-              </div>
-            </div>
-          )}
+
         </div>
       </header>
 
@@ -80,6 +68,7 @@ export function CollectionPage() {
                 </div>
                 <div className="min-w-0 [grid-area:text]">
                   <h2 className="font-sans text-[16px] font-bold leading-tight text-primary md:text-[17px]">{scene.titleZh}<span className="mt-0.5 block truncate font-sans text-[11px] font-normal italic text-muted-foreground md:ml-[9px] md:mt-0 md:inline md:text-[12.5px]">{scene.titleEn}</span></h2>
+                  <SceneLearningBadge progress={sceneProgress} className="mt-1" />
                   <p className="mt-1 hidden line-clamp-2 text-[13px] leading-relaxed text-secondary-foreground md:block md:max-w-[660px]">{scene.desc}</p>
                 </div>
                 <div className="flex items-center gap-1.5 text-[12px] font-semibold [grid-area:pdf] md:gap-2 md:text-sm md:justify-end">

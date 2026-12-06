@@ -1,0 +1,9 @@
+{
+  "sourceDifferences": [
+    "src/learning.cjs"
+  ],
+  "files": 3858,
+  "paymentAndOtherFilesByteIdentical": true,
+  "zipBytes": 6603731,
+  "sha256": "accda1ae4cbfba7ce94df598ef9c8bc85f61c97318ebc9b383cdb94639b2c868"
+}

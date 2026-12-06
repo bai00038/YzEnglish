@@ -1,0 +1,107 @@
+[
+  {
+    "sceneId": "SH-01-005",
+    "assets": [
+      {
+        "key": "content/SH-01-005/SH-01-005-no-subtitles.mp4",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "video/mp4"
+      },
+      {
+        "key": "content/SH-01-005/SH-01-005-audio.mp3",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "audio/mpeg"
+      },
+      {
+        "key": "content/SH-01-005/SH-01-005-low.mp4",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "video/mp4"
+      }
+    ]
+  },
+  {
+    "sceneId": "ST-01-001",
+    "assets": [
+      {
+        "key": "content/ST-01-001/ST-01-001-no-subtitles.mp4",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "video/mp4"
+      },
+      {
+        "key": "content/ST-01-001/ST-01-001-audio.mp3",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "audio/mpeg"
+      },
+      {
+        "key": "content/ST-01-001/ST-01-001-low.mp4",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "video/mp4"
+      }
+    ]
+  },
+  {
+    "sceneId": "FD-01-001",
+    "assets": [
+      {
+        "key": "content/FD-01-001/FD-01-001-no-subtitles.mp4",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "video/mp4"
+      },
+      {
+        "key": "content/FD-01-001/FD-01-001-audio.mp3",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "audio/mpeg"
+      },
+      {
+        "key": "content/FD-01-001/FD-01-001-low.mp4",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "video/mp4"
+      }
+    ]
+  },
+  {
+    "sceneId": "NCP-001",
+    "assets": [
+      {
+        "key": "content/NCP-001/NCP-001-audio.mp3",
+        "single": 200,
+        "batch": 200,
+        "mediaStatus": 206,
+        "type": "audio/mpeg"
+      }
+    ]
+  },
+  {
+    "path": "/v1/content/sign",
+    "memberAnonymousStatus": 401,
+    "error": "membership_required"
+  },
+  {
+    "path": "/v1/content/sign-batch",
+    "memberAnonymousStatus": 401,
+    "error": "membership_required"
+  },
+  {
+    "path": "/v1/learning",
+    "status": 401,
+    "error": "membership_required"
+  }
+]

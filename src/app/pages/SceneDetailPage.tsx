@@ -809,6 +809,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
     if (!progressSceneId) return;
     writeLearningProgress(progressSceneId, {
       dictationDone: true,
+      completedAt: new Date().toISOString(),
       sentencesTotal: playableDialogueLineIndexes.length,
       dictationAvailable: dictationLines.length > 0,
       lastStep: "dialogue",
@@ -879,9 +880,9 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   ];
 
   return (
-    <div className={`scene-page bg-background px-3 py-4 md:px-6 md:py-5 ${videoDocked ? "is-video-docked" : ""} ${keyboardOpen ? "is-keyboard-open" : ""}`}
+    <div className={`scene-page mx-auto max-w-[1180px] bg-background px-3 py-4 md:px-8 md:py-5 ${videoDocked ? "is-video-docked" : ""} ${keyboardOpen ? "is-keyboard-open" : ""}`}
       style={{ "--scene-viewport-top": `${viewportTop}px` } as CSSProperties}>
-      <div className="scene-shell mx-auto max-w-[1240px] overflow-hidden rounded-[28px] border border-primary/15 bg-card shadow-[0_12px_40px_rgba(15,53,39,0.04)]">
+      <div className="scene-shell mx-auto max-w-[1180px] overflow-hidden rounded-[28px] border border-primary/15 bg-card shadow-[0_12px_40px_rgba(15,53,39,0.04)]">
 
       {/* Breadcrumb */}
       <div className="scene-section-pad scene-breadcrumb px-5 pt-4 md:px-10 md:pt-5">
@@ -1408,7 +1409,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
         <>
           <div aria-hidden="true" className="scene-episode-bar-spacer h-[70px] lg:h-[76px]" />
           <nav aria-label="上一集 / 下一集" className={`fixed inset-x-0 bottom-[var(--mobile-nav-height)] z-40 border-t border-primary/15 bg-white/95 shadow-[0_-10px_36px_rgba(15,53,39,0.10)] backdrop-blur-md lg:bottom-0 ${episodeBarHidden ? "hidden" : ""}`}>
-            <div className="mx-auto flex h-[64px] max-w-[1240px] items-center gap-2 px-3 sm:gap-3 sm:px-5">
+            <div className="mx-auto flex h-[64px] max-w-[1180px] items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
               {prevScene ? (
                 <Link to={adjacentSceneHref(prevScene.slug)} className="inline-flex h-11 shrink-0 items-center gap-0.5 rounded-full border border-primary/25 px-3.5 text-[13px] font-bold text-primary transition-colors hover:bg-secondary">
                   <ChevronLeft size={16} />上一集

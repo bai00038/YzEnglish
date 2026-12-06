@@ -1,0 +1,32 @@
+{
+  "learningStatus": 200,
+  "legacy": [
+    {
+      "sceneId": "HC-04-001",
+      "preserved": true
+    },
+    {
+      "sceneId": "ST-01-002",
+      "preserved": true
+    },
+    {
+      "sceneId": "SH-01-015",
+      "preserved": true
+    }
+  ],
+  "scenes": {
+    "SH-01-005": {
+      "percent": 100,
+      "updatedAt": "2026-12-06T01:57:24.870Z",
+      "completionVersion": 2,
+      "watchedAt": "2026-12-06T01:56:29.545Z",
+      "completedAt": "2026-12-06T01:57:24.859Z"
+    },
+    "ST-01-001": {
+      "percent": 100,
+      "updatedAt": "2026-12-06T01:58:05.618Z",
+      "completionVersion": 2,
+      "completedAt": "2026-12-06T01:58:05.597Z"
+    }
+  }
+}

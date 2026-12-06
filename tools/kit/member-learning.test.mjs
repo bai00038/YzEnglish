@@ -2,7 +2,8 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-import { transform } from 'esbuild';
+import { build } from 'esbuild';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { createApp } = require('../../aliyun-membership-api/src/app.cjs');
@@ -17,7 +18,7 @@ beforeEach(() => {
   app = createApp({ repository, config, objectSigner: {} });
 });
 let source = fs.readFileSync(new URL('../../src/data/member-learning.ts', import.meta.url), 'utf8').replace("import { useSyncExternalStore } from 'react';", 'const useSyncExternalStore = () => {};').replace('import.meta.env.VITE_MEMBERSHIP_API_URL', '"https://api.test"');
-const compiled = (await transform(source, { loader: 'ts', format: 'cjs' })).code;
+const compiled = (await build({ stdin: { contents: source, resolveDir: path.resolve('src/data'), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false })).outputFiles[0].text;
 async function client(storage = new Map(), suppliedCookie) {
   let cookie = suppliedCookie;
   if (!cookie) {
@@ -141,4 +142,14 @@ test('concurrent activations and focus/visibility bursts share one read; schedul
   assert.equal(c.methods.filter(x => x === 'GET').length, 1);
   const other = await client(); await other.api.activateMemberLearning();
   assert.ok(other.api.useMemberLearning().mistakes.some(x => x.entryId === 'word-dedup-write'));
+});
+
+test('watched and completed milestones synchronize across devices and survive stale/older-client progress', async () => {
+ const a=await client(),b=await client();await a.api.activateMemberLearning();await b.api.activateMemberLearning();
+ const watchedAt='2026-12-05T12:00:00Z',completedAt='2026-12-05T12:01:00Z';
+ a.api.recordMemberProgress('SH-01-005',{percent:30,updatedAt:watchedAt,completionVersion:2,watchedAt});await a.api.syncMemberLearning();await b.api.syncMemberLearning();
+ assert.ok(b.api.memberProgress()['SH-01-005'].watchedAt);assert.equal(b.api.memberProgress()['SH-01-005'].completedAt,undefined);
+ a.api.recordMemberProgress('SH-01-005',{percent:100,updatedAt:completedAt,completionVersion:2,watchedAt,completedAt});await a.api.syncMemberLearning();
+ b.api.recordMemberProgress('SH-01-005',{percent:10,updatedAt:'2026-12-05T12:02:00Z'});await b.api.syncMemberLearning();await a.api.syncMemberLearning();
+ assert.equal(a.api.memberProgress()['SH-01-005'].percent,100);assert.ok(a.api.memberProgress()['SH-01-005'].completedAt);
 });

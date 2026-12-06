@@ -77,7 +77,7 @@ function Coordinator({ children }: { children: ReactNode }) {
       if (event.type === 'time' && event.paused && event.time === 0) return;
       const id = scenePlaybackId(scene), now = Date.now();
       if (event.type === 'ended' && event.mode === 'episode') {
-        writeLearningProgress(id, { videoPercent: 100, videoTime: 0, lastStep: 'watch' });
+        writeLearningProgress(id, { videoPercent: 100, videoTime: 0, lastStep: 'watch', watchedAt: new Date().toISOString() });
       } else if (['time', 'play', 'pause'].includes(event.type) && (event.type !== 'time' || now - (lastWrite.current.get(id) ?? 0) >= 1500)) {
         lastWrite.current.set(id, now);
         if (event.mode === 'episode' && event.duration > 0) {

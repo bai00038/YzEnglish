@@ -1,0 +1,75 @@
+
+> yz-english-aliyun-membership-api@0.1.0 test
+> node --test
+
+✔ rejects an invalid membership code (11.4775ms)
+✔ redeems a valid code and returns an authenticated status (10.921584ms)
+✔ signs only an authenticated scene object under its own prefix (1.2905ms)
+✔ enforces three devices for legacy and new codes; fourth blocked, existing device retained (2.554292ms)
+✔ releases an inactive slot and automatically reacquires it with the signed cookie (1.160542ms)
+✔ logout immediately releases the current session (1.417084ms)
+✔ two browsers share progress, learned marks and three mistakes; removal survives refresh and repeated migration (7.301458ms)
+✔ duplicate mistakes update date/source without duplication; independent operations retain each other (0.724209ms)
+✔ learning API requires valid membership and allowed origin; rejects arbitrary fields and malformed records (0.850541ms)
+✔ a different membership has a different learning identity and no access to the first member data (0.776125ms)
+✔ staging cookie namespace does not replace production credentials (36.056791ms)
+✔ signs member MP3 and low MP4 only under the authenticated scene prefix (0.910291ms)
+✔ membership card receives actual plan and current active device count (1.305458ms)
+✔ membership card exit releases even an expired signed device session (0.283584ms)
+✔ anonymous visitors can sign every exact free experience asset without creating a session (4.978542ms)
+✔ free signing rejects other lessons, unlisted files, traversal and foreign origins (0.428917ms)
+✔ expired membership cookies do not block free experience playback (0.305375ms)
+✔ 31-character code alphabet and grouped format are shared by both pool environments (293.408ms)
+✔ manual CLI preserves prefix, custom code, membership type and expiry without contacting OSS (14.36575ms)
+✔ purchase and renewal mail use exact new copy in HTML and text while retaining subject and code button (108.749875ms)
+✔ ebook redirects anonymously to a fresh member-bucket PDF signature, not content bucket or query-selected object (48.44475ms)
+✔ ebook signer failures return a safe retriable response without leaking secrets (14.968541ms)
+✔ ebook TTL is configurable and bounded (4.418458ms)
+✔ both mail formats use only the environment-specific first-party ebook link (20.456917ms)
+✔ optional v2 milestones round-trip and invalid dates/version rejected (29.827208ms)
+✔ direct practice completion survives newer legacy writes and stale device milestones (0.393792ms)
+✔ old completed record upgrades without rollback; legacy client cannot complete a known v2 watched record (0.286125ms)
+✔ OSS atomic append retries a simultaneous device update and preserves both records (3.301375ms)
+✔ separate OSS workers allocate once per session and renew one email without changing code (41.507458ms)
+✔ renewing an expired code starts from payment date; leap-year anniversaries clamp to February (0.759125ms)
+✔ issued code works with the existing membership redeem and three-device rules (2.836625ms)
+✔ mail follows demo structure and is durable pending configuration without pretending delivery (36.482625ms)
+✔ staging and production pools, renewals, receipts and mail are isolated in the same OSS bucket (59.992542ms)
+✔ production capacity and format are distinct; a paid production code redeems only through its own ledger (85.767333ms)
+✔ legacy staging pool is reused unchanged and untagged production pool is rejected (0.792792ms)
+mail_send_failed session=cs_test_checkoutFixture123 error=directmail_send_failed:Throttling
+mail_send_failed session=cs_test_checkoutFixture123 error=directmail_send_failed:Throttling
+✔ mail config is fail-closed: null until account and key pair are all set (1.891708ms)
+✔ signed request carries the SingleSendMail parameters and a valid HMAC-SHA1 signature (13.333708ms)
+✔ sendMail resolves on success and throws on a DirectMail error response (1.813791ms)
+✔ configured transport sends the code mail once and status reports sent (55.088208ms)
+✔ transport failure keeps the issued code and never reports sent (4.444666ms)
+✔ configuration requires test keys, distinct prices and staging origin (44.899291ms)
+✔ Checkout uses configured one-time CNY price and stable idempotency; email is collected on hosted page (20.212833ms)
+✔ client amount, unknown plan, unapproved origin and invalid Stripe price cannot override config (1.136833ms)
+✔ valid raw signature is required; parsed/reformatted payload and unsigned webhook do not create paid records (2.48925ms)
+✔ concurrent/replayed completed events create only one durable paid session, with normalized delivery email (29.530875ms)
+✔ unpaid, live, wrong amount, wrong price, missing email or unknown checkout never confirms payment (10.535833ms)
+✔ return URL alone cannot mark paid or reveal orders; status requires the receipt token and exposes no email (5.438709ms)
+✔ storage failure makes webhook retryable, and retry then confirms once (1.65875ms)
+✔ OSS paid record uses atomic create-if-absent across independent repository instances (0.687584ms)
+✔ price rotation preserves outstanding checkouts, including pre-snapshot legacy sessions (3.106708ms)
+✔ production is explicit and rejects mixed keys, origins and storage namespaces (0.7105ms)
+✔ live checkout, signed webhook and receipt work only in the production environment (45.776875ms)
+✔ both year and two-year Checkout sessions expose promotion code entry (1.13225ms)
+✔ Stripe-confirmed 20-yuan discount records actual payment, sends one code mail and redeems full plan validity (129.461959ms)
+✔ discounts with wrong subtotal, total or discount amount still reject payment without issuance (4.577291ms)
+✔ free batch deduplicates keys, preserves no-store and expiry, without auth cookie (3.593416ms)
+✔ member batch checks account and device exactly once, renews once (1.579541ms)
+✔ anonymous private or mixed free/private batch never signs any keys (0.276125ms)
+✔ rejects malformed, oversized, cross-scene and traversal batches atomically (0.506708ms)
+✔ device limit and untrusted origin remain blocked (0.483417ms)
+✔ optional signing failure is isolated; internal errors are not disclosed; TTL bounded (0.61575ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1003.802625

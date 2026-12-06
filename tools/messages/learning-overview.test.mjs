@@ -43,3 +43,8 @@ test('new scene publish preserves manual notices and is idempotent; corrupt file
   assert.deepEqual(mergeSceneAnnouncement(first, entry), first);
   assert.throws(() => mergeSceneAnnouncement({}, entry));
 });
+
+test('watched stays in continuing, direct practice and legacy completed are disjoint from continuing',()=>{
+ const scenes=[{id:1},{id:2},{id:3}];const progress={1:{percent:30,completionVersion:2,watchedAt:'2026-12-05T10:00:00Z',updatedAt:'2026-12-05T10:00:00Z'},2:{percent:100,completionVersion:2,completedAt:'2026-12-05T10:00:00Z',updatedAt:'2026-12-05T10:00:00Z'},3:{percent:100,updatedAt:'2026-12-01T10:00:00Z'}};
+ const result=splitLearningScenes(scenes,progress);assert.deepEqual(result.continuing.map(x=>x.scene.id),[1]);assert.deepEqual(result.completed.map(x=>x.scene.id),[2,3]);
+});

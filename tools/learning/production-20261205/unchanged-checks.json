@@ -1,0 +1,8 @@
+{
+  "liveCodeDifferences": [
+    "src/learning.cjs"
+  ],
+  "learningMatchesNewPackage": true,
+  "exportedConfigUnchangedExceptLocalCodePath": true,
+  "other3857FilesUnchanged": true
+}

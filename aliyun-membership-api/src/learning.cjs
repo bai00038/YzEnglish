@@ -4,7 +4,13 @@ const emptyLearning = () => ({ progress: {}, learned: [], mistakes: [], migrated
 const validDate = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 function progressRecord(value) {
   if (!value || !Number.isFinite(value.percent) || value.percent < 0 || value.percent > 100 || !validDate(value.updatedAt)) throw new Error('invalid_learning_data');
-  return { percent: value.percent, updatedAt: new Date(value.updatedAt).toISOString() };
+  if (value.completionVersion !== undefined && value.completionVersion !== 2) throw new Error('invalid_learning_data');
+  for (const key of ['watchedAt', 'completedAt']) if (value[key] !== undefined && !validDate(value[key])) throw new Error('invalid_learning_data');
+  return { percent: value.percent, updatedAt: new Date(value.updatedAt).toISOString(),
+    ...(value.completionVersion === 2 ? { completionVersion: 2 } : {}),
+    ...(value.watchedAt ? { watchedAt: new Date(value.watchedAt).toISOString() } : {}),
+    ...(value.completedAt ? { completedAt: new Date(value.completedAt).toISOString() } : {}) };
+
 }
 function mistakeRecord(value) {
   if (!value || !ENTRY.test(value.entryId) || !['manual', 'dictation'].includes(value.source) || (value.sceneId != null && !SCENE.test(value.sceneId)) || !validDate(value.addedAt)) throw new Error('invalid_learning_data');
@@ -32,7 +38,15 @@ function validateChange(body) {
 function applyChange(previous, change, deviceHash) {
   const state = structuredClone(previous ?? emptyLearning());
   const putProgress = (id, value) => {
-    if (!state.progress[id] || Date.parse(value.updatedAt) > Date.parse(state.progress[id].updatedAt)) state.progress[id] = value;
+    const previous = state.progress[id];
+    const latest = !previous || Date.parse(value.updatedAt) >= Date.parse(previous.updatedAt) ? value : previous;
+    if (previous?.completionVersion !== 2 && value.completionVersion !== 2) { state.progress[id] = latest; return; }
+    const completedAt = previous?.completedAt || value.completedAt
+      || (previous && previous.completionVersion !== 2 && previous.percent >= 100 ? previous.updatedAt : undefined)
+      || (previous?.completionVersion !== 2 && value.completionVersion !== 2 && value.percent >= 100 ? value.updatedAt : undefined);
+    const watchedAt = previous?.watchedAt || value.watchedAt;
+    state.progress[id] = { ...latest, completionVersion: 2, ...(watchedAt ? { watchedAt } : {}), ...(completedAt ? { completedAt } : {}),
+      percent: completedAt ? 100 : Math.min(99, latest.percent) };
   };
   const putMistake = value => {
     const current = state.mistakes.find(item => item.entryId === value.entryId);

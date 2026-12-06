@@ -1,3 +1,5 @@
+import { SceneLearningBadge } from "@/app/components/SceneLearningBadge";
+import { getSceneProgressId, useLearningProgress } from "@/data/learning-progress";
 import { PageHeading } from "@/app/components/PageHeading";
 import { Link } from "react-router";
 import { ArrowRight, Headphones, PenLine, Play } from "lucide-react";
@@ -16,6 +18,7 @@ const HOME_COVER_FALLBACKS: Record<string, string> = {
 };
 
 function HomeEditorialScene({ scene, featured = false, badge = "免费体验", short = false }: { scene: Scene; featured?: boolean; badge?: string; short?: boolean }) {
+  const progress = useLearningProgress(getSceneProgressId(scene));
   const cover = scene.photo ?? (scene.externalId ? HOME_COVER_FALLBACKS[scene.externalId] : undefined);
   return (
     <Link
@@ -35,7 +38,7 @@ function HomeEditorialScene({ scene, featured = false, badge = "免费体验", s
         <Play size={15} fill="currentColor" />
       </span>
       <div className={`absolute inset-x-5 z-10 md:inset-x-6 ${short ? "bottom-3" : "bottom-5 md:bottom-6"}`}>
-        <p className="text-[11px] font-bold tracking-[0.12em] text-white/76">{getSceneCardCategoryLabel(scene.collectionId, scene.category)}</p>
+        <div className="flex items-center gap-2"><p className="text-[11px] font-bold tracking-[0.12em] text-white/76">{getSceneCardCategoryLabel(scene.collectionId, scene.category)}</p><SceneLearningBadge progress={progress} /></div>
         <h3 className={`mt-2 font-sans font-black leading-[1.18] tracking-[-0.02em] text-white ${short ? "line-clamp-2 min-h-[2.36em] break-words text-[18px] md:text-[19px]" : featured ? "text-[24px] md:text-[28px]" : "text-[20px] md:text-[23px]"}`}>
           {scene.titleZh || scene.titleEn}
         </h3>
