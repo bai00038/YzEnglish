@@ -1,0 +1,24 @@
+.supporter-offer { background: #103b2c; color: #f8f5eb; font-family: var(--font-sans); }
+.supporter-offer-inner { max-width: 1180px; margin: auto; padding: 11px 24px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; line-height: 1.6; text-align: center; }
+.supporter-offer-tag { padding: 2px 8px; border: 1px solid #ffffff60; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.supporter-offer-message { overflow-wrap: anywhere; font-weight: 600; }
+.supporter-offer-message strong { color: #e5f2af; font-weight: 750; white-space: nowrap; }
+.supporter-offer-dates { color: #e1e9e3; font-size: 13px; white-space: nowrap; }
+.supporter-offer-code { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #d7e8a5; border-radius: 5px; padding: 5px 12px; background: #e5efc9; color: #103b2c; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.supporter-offer-code strong { font-size: 15px; font-weight: 750; letter-spacing: .03em; }
+.supporter-offer-copy-label { min-width: 61px; font-size: 12px; }
+.supporter-offer-actions { display: inline-flex; flex: none; align-items: center; gap: 10px; white-space: nowrap; }
+.supporter-offer-cta { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.supporter-offer-close { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: #d3ded5; cursor: pointer; }
+.supporter-offer button:focus-visible, .supporter-offer a:focus-visible { outline: 2px solid #d3edaa; outline-offset: 3px; }
+.supporter-offer-hint { margin: 4px 0 20px; padding: 13px 15px; border: 1px solid #cbd9ae; border-left: 3px solid #7c9a4b; border-radius: 10px; background: #edf3de; color: #214432; font-size: 14px; font-weight: 500; line-height: 1.8; }
+.supporter-offer-hint strong { font-weight: 750; letter-spacing: .025em; }
+.supporter-offer-deadline { white-space: nowrap; }
+@media (min-width: 1100px) { .supporter-offer-hint { font-size: 13px; white-space: nowrap; } }
+@media (max-width: 639px) {
+  .supporter-offer-inner { display: block; padding: 10px 12px; font-size: 13px; line-height: 2.2; }
+  .supporter-offer-inner > :not(.sr-only) { margin-inline: 5px; vertical-align: middle; }
+  .supporter-offer-tag, .supporter-offer-dates { font-size: 12px; }
+  .supporter-offer-code { gap: 5px; padding: 3px 9px; }
+  .supporter-offer-copy-label { min-width: 56px; font-size: 11px; }
+}

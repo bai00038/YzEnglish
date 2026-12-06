@@ -6,15 +6,14 @@ import { Btn } from '@/app/components/Btn';
 import { defaultPaymentPlans, formatPaymentPrice, loadPaymentPlans, startCheckout, hasPendingCheckout, type PaymentPlan } from '@/data/payments/client';
 import { subscribeCheckoutReturn } from '@/data/payments/checkout-return';
 import { TEST_MODE } from '@/config/site';
+import { SupporterOfferHint } from '@/app/components/SupporterOffer';
+import { fetchManifestScenes } from '@/data/oss-content';
+import { loadKitCatalogue } from '@/data/kit';
+import { useAsyncData } from '@/data/useAsyncData';
+import { catalogueCountLabel, publishedSceneCount, kitCatalogueCount } from '@/data/catalogue-counts';
 import '@/styles/learning.css';
 import '@/styles/payments.css';
 
-const benefits = [
-  '全部 100+ 集真实场景视频（看病、家长会、购物、安家……会员期内新增免费同步解锁）',
-  '精听 ＋ 挖空听写 ＋ 锁屏听（逐句练，跟上每一句）',
-  '每集配套讲义 PDF（可下载、可打印）',
-  '锦囊库全开（表达 · 词伙 · 词汇，全部提炼自场景原句）',
-];
 export function PaymentPlanPicker({ plans, selected, onChange, disabled }: {
   plans: PaymentPlan[]; selected: string; onChange: (id: string) => void; disabled: boolean;
 }) {
@@ -28,6 +27,18 @@ export function PaymentPlanPicker({ plans, selected, onChange, disabled }: {
   </fieldset>;
 }
 export function PurchasePage() {
+  const scenes = useAsyncData(fetchManifestScenes, []);
+  const catalogue = useAsyncData(loadKitCatalogue, []);
+  const sceneTotal = catalogueCountLabel(scenes.data ? publishedSceneCount(scenes.data) : undefined);
+  const kitTotal = catalogueCountLabel(catalogue.data ? kitCatalogueCount(catalogue.data) : undefined);
+  // If a catalogue cannot load, keep the benefit truthful without a stale number.
+  const benefits = [
+    [`${sceneTotal ? `${sceneTotal} 集` : '全部'}真实场景视频，`, '会员期内新增场景', '免费同步解锁'],
+    ['逐句精听 + ', '挖空听写 + ', '锁屏听，', '把每一句练熟'],
+    ['《海外生活锦囊》电子书', '（50 集）+ 配套音频，', '随时听、随手查'],
+    ['每集配套 PDF 讲义，', '可下载、可打印，', '方便复习'],
+    ['锦囊库全部解锁：', `${kitTotal ? `${kitTotal} 条` : ''}表达、词伙、词汇，`, '都提炼自真实场景'],
+  ];
   const [params] = useSearchParams();
   const [plans, setPlans] = useState(defaultPaymentPlans);
   const [selected, setSelected] = useState('two_year');
@@ -63,6 +74,7 @@ export function PurchasePage() {
     <PageHeading subtitle="Membership">开通会员</PageHeading>
     <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>
     <section className="learning-card payment-card"><h2>购买即将开放</h2>
+      <SupporterOfferHint />
       <p>现在是测试阶段，购买功能还没开放。如果你有会员码，直接在「我的学习」输码就能用。</p>
       <Btn asChild className="payment-checkout"><Link to="/my-learning">去「我的学习」输码</Link></Btn>
     </section>
@@ -73,11 +85,12 @@ export function PurchasePage() {
     <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>
     <div className="payment-grid">
       <div className="payment-benefits-column"><section className="learning-card payment-card"><h2>会员包含</h2>
-        <ul className="payment-benefits">{benefits.map(text => <li key={text}><span><Check size={13} strokeWidth={2.5} aria-hidden="true" /></span><p>{text}</p></li>)}</ul>
+        <ul className="payment-benefits">{benefits.map(phrases => <li key={phrases.join('')}><span><Check size={13} strokeWidth={2.5} aria-hidden="true" /></span><p>{phrases.map((phrase, index) => <span className="payment-benefit-phrase" key={index}>{phrase}</span>)}</p></li>)}</ul>
       </section>
       <p className="payment-trust">我们希望你每次续费，都是因为它真的有用。不支持无理由退款，详见<Link to="/refund-policy">《退款政策》</Link>与<Link to="/terms">《服务条款》</Link>。</p>
       </div>
       <section className="learning-card payment-card"><h2>选择时长</h2>
+        <SupporterOfferHint />
         <PaymentPlanPicker plans={plans} selected={selected} onChange={setSelected} disabled={busy} />
         <Btn className="payment-checkout" disabled={busy || connecting} onClick={() => { void checkout(); }}>
           {busy ? <><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />正在前往安全结账…</> : connecting ? '正在准备安全结账…' : `立即开通 · ${formatPaymentPrice(plan.amount)}`}

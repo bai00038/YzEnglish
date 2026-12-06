@@ -23,8 +23,8 @@ export function DesktopNav() {
               {label}{path === "/my-learning" && hasUnread && <span className="learning-dot" aria-label="有未读消息" />}
             </Link>
           ))}
-          {!isUnlocked && <a href="/#free" className="ml-1 rounded-full border border-accent bg-accent px-4 py-2.5 font-semibold text-primary transition-[filter] hover:brightness-95 xl:px-5 xl:py-3">免费体验</a>}
         </div>
+        {!isUnlocked && <Link to="/membership" className="ml-auto shrink-0 whitespace-nowrap rounded-full border border-accent bg-accent px-3 py-2 text-[12px] font-semibold text-primary transition-[filter] hover:brightness-95 sm:px-4 sm:text-sm lg:ml-1 lg:py-2.5 lg:text-[15px] xl:px-5 xl:py-3 xl:text-[16px]">开通会员</Link>}
       </div>
     </nav>
   );

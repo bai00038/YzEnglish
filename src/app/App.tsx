@@ -7,6 +7,7 @@ import { MessagesPage, MessageDetailPage } from "@/app/pages/MessagesPage";
 import { useState, useEffect, useRef } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigationType } from "react-router";
 import { DesktopNav } from "@/app/components/DesktopNav";
+import { SupporterOfferBanner } from "@/app/components/SupporterOffer";
 import { NavVisibilityProvider } from "@/app/components/nav-visibility";
 import { MobileNav } from "@/app/components/MobileNav";
 import { Footer } from "@/app/components/Footer";
@@ -87,12 +88,13 @@ export default function App() {
   };
 
   // Printed-book QR destination: independent of site navigation and lesson playback.
-  if (/^\/listen\/?$/.test(pathname)) return <div className="min-h-screen bg-background text-foreground"><main><ListenPage /></main></div>;
+  if (/^\/listen\/?$/.test(pathname)) return <div className="min-h-screen bg-background text-foreground"><SupporterOfferBanner /><main><ListenPage /></main></div>;
 
   return (
     <ScenePlaybackProvider><div className="mobile-nav-page-padding min-h-screen bg-background text-foreground">
       <NavVisibilityProvider>
       <ScrollToTop />
+      <SupporterOfferBanner />
       <DesktopNav />
       <main>
         <Routes>

@@ -1,0 +1,10 @@
+{
+  "bundle": "/assets/index-CE6OqSxv.js",
+  "apiDomain": "https://api-staging.learnyzenglish.com",
+  "stagingApiPresent": true,
+  "productionApiOccurrences": 0,
+  "sha256": "65732e7c625b5e84f03027e5bea9b4426767b9496e2f77bddfa95b46f6473aaa",
+  "startsAt": "2026-12-05T00:00:00-05:00",
+  "endsAtExclusive": "2026-12-08T00:00:00-05:00",
+  "timeZone": "America/Toronto"
+}

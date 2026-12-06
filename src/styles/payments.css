@@ -7,6 +7,8 @@
 .payment-benefits { display: grid; gap: 20px; }
 .payment-benefits li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.7; color: #22392E; }
 .payment-benefits li > span { display: grid; flex: none; place-items: center; margin-top: 4px; width: 20px; height: 20px; border-radius: 50%; background: #EAF4D3; color: #1A4A35; }
+.payment-benefits p { min-width: 0; text-wrap: pretty; }
+.payment-benefit-phrase { display: inline-block; max-width: 100%; vertical-align: top; }
 .payment-plan-options { display: grid; gap: 14px; }
 .payment-plan { position: relative; display: block; padding: 18px; border: 1.5px solid var(--border); border-radius: 18px; cursor: pointer; transition: border-color .15s, background .15s; }
 .payment-plan.is-selected { border-color: #1A4A35; background: #FBFDF7; }
