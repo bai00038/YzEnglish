@@ -1,0 +1,23 @@
+{
+  "assets": [
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "matchesSource": true,
+      "sha256": "eeea2bb6f0d667600fc305fc2debcef704c27e5e32384b5a88ca0d220ac2546b"
+    },
+    {
+      "path": "/favicon-transparent.png",
+      "status": 200,
+      "contentType": "image/png",
+      "matchesSource": true,
+      "sha256": "254f558d57998591ea2b6f62f51818009b82e597707f167655883eb0b8de45b0"
+    }
+  ],
+  "icons": [
+    "<link rel=\"icon\" type=\"image/png\" href=\"/favicon-transparent.png\" />",
+    "<link rel=\"icon\" type=\"image/svg+xml\" sizes=\"any\" href=\"/favicon.svg\" />"
+  ],
+  "desktopManifestUnchanged": true
+}

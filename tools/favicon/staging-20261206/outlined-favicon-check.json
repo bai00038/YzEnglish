@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "contentType": "image/png",
+  "matchesExistingOutlinedLogo": true,
+  "sha256": "8665f358c7def827908c58730961c546435d0e93f02dbffc6701739cc61ba30c",
+  "icons": [
+    "<link rel=\"icon\" type=\"image/png\" href=\"/favicon-outlined.png\" />"
+  ]
+}

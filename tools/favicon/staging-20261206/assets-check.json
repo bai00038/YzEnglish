@@ -1,0 +1,82 @@
+[
+  {
+    "path": "/apple-touch-icon.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 16715,
+    "sha256": "a49210032a5f69da82fa301a10e93221c99617fe9fb2285bf3c34251c0e4bf70",
+    "matchesSource": true
+  },
+  {
+    "path": "/favicon-144.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 14325,
+    "sha256": "ba6aa24b3c873d4b3ee617f54c57afae6e00863fa50dbce02db130a59d4e02a1",
+    "matchesSource": true
+  },
+  {
+    "path": "/favicon-192.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 19305,
+    "sha256": "9e56988266d4593c66426e334fbf7e6bb9a7d677017cc8e05049d65c214a4553",
+    "matchesSource": true
+  },
+  {
+    "path": "/favicon-48.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 3949,
+    "sha256": "ea8df89f7b7090a1c927a77fbd669fc0d90edb17e602a62ff6111709a74eda7d",
+    "matchesSource": true
+  },
+  {
+    "path": "/favicon-96.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 9180,
+    "sha256": "32758caeed00f84b8643b11685ed93a65260b72aab229df944ffa150f91c9ab1",
+    "matchesSource": true
+  },
+  {
+    "path": "/favicon.ico",
+    "status": 200,
+    "contentType": "image/x-icon",
+    "bytes": 7072,
+    "sha256": "7bce8f44727f869476f756a8030f1a72556cff4f6d6f95c97072ba7d17843bc9",
+    "matchesSource": true
+  },
+  {
+    "path": "/icon-192.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 17762,
+    "sha256": "5492b588c10a92f757a5eb1a3c968fcfc520ed748d0261cb6a49e05fe0531b67",
+    "matchesSource": true
+  },
+  {
+    "path": "/icon-512-maskable.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 45992,
+    "sha256": "862ac1a1c6148b5219c97aaadde94d94b6523dd67f3f9eb7f5b0f017db63a211",
+    "matchesSource": true
+  },
+  {
+    "path": "/icon-512.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 50378,
+    "sha256": "b994bd8c330e7440c84d5981fcf78b1d93f483bc1f47987c63d83c7243e70255",
+    "matchesSource": true
+  },
+  {
+    "path": "/site.webmanifest",
+    "status": 200,
+    "contentType": "application/manifest+json",
+    "bytes": 582,
+    "sha256": "5b8f9d3d9230e866946aef1c1bf31a8075e76ffdab7174a5009cd2fc6ae184e9",
+    "matchesSource": true
+  }
+]

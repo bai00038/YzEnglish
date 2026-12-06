@@ -1,0 +1,44 @@
+{
+  "verifiedAt": "2026-12-06T16:02:57.576Z",
+  "homepage": 200,
+  "homepageMatches": true,
+  "assets": [
+    {
+      "file": "favicon-outlined.png",
+      "status": 200,
+      "mime": "image/png",
+      "matches": true
+    },
+    {
+      "file": "apple-touch-icon-compact.png",
+      "status": 200,
+      "mime": "image/png",
+      "matches": true
+    },
+    {
+      "file": "icon-192-compact.png",
+      "status": 200,
+      "mime": "image/png",
+      "matches": true
+    },
+    {
+      "file": "icon-512-compact.png",
+      "status": 200,
+      "mime": "image/png",
+      "matches": true
+    },
+    {
+      "file": "icon-512-maskable-compact.png",
+      "status": 200,
+      "mime": "image/png",
+      "matches": true
+    },
+    {
+      "file": "site.webmanifest",
+      "status": 200,
+      "mime": "application/manifest+json",
+      "matches": true
+    }
+  ],
+  "appBundlesUnchanged": true
+}
