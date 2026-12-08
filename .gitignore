@@ -5,6 +5,9 @@ supabase/.temp/
 .env
 .env.local
 .env.*.local
+*.swp
+aliyun-membership-api/*.zip
+ossutil_output/
 
 .DS_Store
 Thumbs.db

@@ -16,6 +16,10 @@
 .supporter-offer-deadline { white-space: nowrap; }
 @media (min-width: 1100px) { .supporter-offer-hint { font-size: 13px; white-space: nowrap; } }
 @media (max-width: 639px) {
+  .supporter-offer { position: relative; }
+  .supporter-offer-actions { display: contents; }
+  .supporter-offer-cta { display: none; }
+  .supporter-offer-close { position: absolute; top: 2px; right: 2px; width: 36px; height: 36px; }
   .supporter-offer-inner { display: block; padding: 10px 12px; font-size: 13px; line-height: 2.2; }
   .supporter-offer-inner > :not(.sr-only) { margin-inline: 5px; vertical-align: middle; }
   .supporter-offer-tag, .supporter-offer-dates { font-size: 12px; }

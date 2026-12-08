@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {createRequire} from 'node:module';
-const code=(await build({entryPoints:['src/data/payments/client.ts'],bundle:true,format:'cjs',platform:'node',write:false,define:{'import.meta.env':'{"VITE_PAYMENTS_API_URL":"https://api-staging.learnyzenglish.com"}'}})).outputFiles[0].text;
+const code=(await build({entryPoints:['src/data/payments/client.ts'],bundle:true,format:'cjs',platform:'node',write:false,define:{'import.meta.env':'{"VITE_PURCHASES_OPEN":"true","VITE_PAYMENTS_API_URL":"https://api-staging.learnyzenglish.com"}'}})).outputFiles[0].text;
 function setup(t,handler){
  const oldFetch=globalThis.fetch,oldStorage=globalThis.sessionStorage;const store=new Map();
  globalThis.sessionStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};

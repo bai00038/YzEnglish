@@ -1,9 +1,10 @@
+import { PurchaseComingSoon } from './PurchaseComingSoon';
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, LoaderCircle, LockKeyhole, QrCode } from "lucide-react";
 import { Link } from "react-router";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { membershipErrorMessage, membershipTypeLabel, redeemMembershipCode } from "@/data/membership";
-import { TEST_MODE } from "@/config/site";
+import { TEST_MODE, PURCHASES_OPEN } from "@/config/site";
 import { defaultPaymentPlans, formatPaymentPrice, startCheckout } from "@/data/payments/client";
 import { subscribeCheckoutReturn } from "@/data/payments/checkout-return";
 import { MEMBERSHIP_CODE_CHANGE_EVENT, saveMembershipDisplayCode } from "./membership-code-display";
@@ -26,7 +27,7 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
   }), []);
 
   async function checkout(planId: string) {
-    if (TEST_MODE || checkoutInFlight.current) return;
+    if (!PURCHASES_OPEN || TEST_MODE || checkoutInFlight.current) return;
     checkoutInFlight.current = true;
     setCheckoutPlan(planId);
     setCheckoutError("");
@@ -107,7 +108,7 @@ export function MembershipUnlockPanel({ onUnlocked, initialCode = "" }: { onUnlo
       </section>
 
       <section className="rounded-[18px] border border-primary/15 bg-secondary p-4 sm:rounded-[20px] sm:p-6 md:rounded-l-none md:border-l-0 md:p-8">
-        {TEST_MODE ? (
+        {!PURCHASES_OPEN ? <PurchaseComingSoon /> : TEST_MODE ? (
           <div className="flex h-full min-h-0 flex-col justify-center sm:min-h-[280px]">
             <h3 className="font-sans text-lg font-bold text-primary">测试阶段</h3>
             <p className="mt-1.5 text-xs font-semibold leading-5 text-secondary-foreground sm:mt-3 sm:text-sm sm:leading-7">

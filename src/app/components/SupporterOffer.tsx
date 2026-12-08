@@ -17,7 +17,7 @@ function dismissedSnapshot() {
   try { return memoryDismissals.has(key) || window.localStorage.getItem(key) === '1'; }
   catch { return memoryDismissals.has(key); }
 }
-function useOfferEligibility() {
+function useOfferEligibility(includeMembers = false) {
   const { isUnlocked } = useMembershipAccess();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -34,11 +34,11 @@ function useOfferEligibility() {
     document.addEventListener('visibilitychange', refresh);
     return () => { clearTimeout(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
   }, []);
-  return !isUnlocked && isOfferActive(SUPPORTER_OFFER, now);
+  return (includeMembers || !isUnlocked) && isOfferActive(SUPPORTER_OFFER, now);
 }
 
 export function SupporterOfferBanner() {
-  const eligible = useOfferEligibility();
+  const eligible = useOfferEligibility(import.meta.env.VITE_SUPPORTER_OFFER_SHOW_MEMBERS === 'true');
   const dismissed = useSyncExternalStore(subscribe, dismissedSnapshot, () => false);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   useEffect(() => {
@@ -59,7 +59,7 @@ export function SupporterOfferBanner() {
   }
   return <aside className="supporter-offer" aria-label="首批礼遇">
     <div className="supporter-offer-inner">
-      <span className="supporter-offer-tag">限时 3 天</span>
+      <span className="supporter-offer-tag">首发限时优惠</span>
       <span className="supporter-offer-message">首批礼遇 · 年卡、双年卡<strong>立减 ¥20</strong></span>
       <span className="supporter-offer-dates">{offerDates(SUPPORTER_OFFER).range}</span>
       <button type="button" className="supporter-offer-code" onClick={() => { void copyCode(); }} aria-label={`复制优惠码 ${SUPPORTER_OFFER.code}`}>

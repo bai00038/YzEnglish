@@ -18,7 +18,9 @@ function loadPaymentConfig(env = process.env) {
     return { ...plan, priceId, legacyPriceIds };
   });
   if (new Set(configured.map(p => p.priceId)).size !== configured.length) throw new Error('Payment plans must use distinct Stripe prices');
-  return { ...policy, secretKey: env.STRIPE_SECRET_KEY, webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+  const checkoutClosesAt = env.PAYMENTS_CHECKOUT_CLOSES_AT ? Date.parse(env.PAYMENTS_CHECKOUT_CLOSES_AT) : null;
+  if (checkoutClosesAt !== null && !Number.isFinite(checkoutClosesAt)) throw new Error('Invalid checkout closing time');
+  return { ...policy, checkoutClosesAt, checkoutEnabled: env.PAYMENTS_CHECKOUT_ENABLED === 'true' || (!policy.live && env.PAYMENTS_CHECKOUT_ENABLED !== 'false'), secretKey: env.STRIPE_SECRET_KEY, webhookSecret: env.STRIPE_WEBHOOK_SECRET,
     siteOrigin: origin.origin, purchasePath: env.PAYMENTS_PURCHASE_PATH || '/membership',
     prefix: paymentPrefix(env.PAYMENTS_DATA_PREFIX, policy.environment), plans: configured };
 }

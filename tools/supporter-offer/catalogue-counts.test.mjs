@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogueCountLabel, publishedSceneCount, kitCatalogueCount } from '../../src/data/catalogue-counts.ts';
 
-test('counts advance to 140+ only when at least 140 are available; missing data never invents a count', () => {
-  assert.equal(catalogueCountLabel(130), '130+');
-  assert.equal(catalogueCountLabel(139), '130+');
-  assert.equal(catalogueCountLabel(140), '140+');
-  assert.equal(catalogueCountLabel(149), '140+');
-  assert.equal(catalogueCountLabel(969), '960+');
+test('labels show exact available totals; missing data never invents a count', () => {
+  assert.equal(catalogueCountLabel(130), '130');
+  assert.equal(catalogueCountLabel(139), '139');
+  assert.equal(catalogueCountLabel(140), '140');
+  assert.equal(catalogueCountLabel(149), '149');
+  assert.equal(catalogueCountLabel(969), '969');
   assert.equal(catalogueCountLabel(undefined), undefined);
   assert.equal(catalogueCountLabel(NaN), undefined);
   assert.equal(catalogueCountLabel(0), undefined);

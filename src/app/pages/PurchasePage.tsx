@@ -1,3 +1,4 @@
+import { PurchaseComingSoon } from '@/app/components/PurchaseComingSoon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Check, LoaderCircle } from 'lucide-react';
@@ -5,7 +6,7 @@ import { PageHeading } from '@/app/components/PageHeading';
 import { Btn } from '@/app/components/Btn';
 import { defaultPaymentPlans, formatPaymentPrice, loadPaymentPlans, startCheckout, hasPendingCheckout, type PaymentPlan } from '@/data/payments/client';
 import { subscribeCheckoutReturn } from '@/data/payments/checkout-return';
-import { TEST_MODE } from '@/config/site';
+import { TEST_MODE, PURCHASES_OPEN } from '@/config/site';
 import { SupporterOfferHint } from '@/app/components/SupporterOffer';
 import { fetchManifestScenes } from '@/data/oss-content';
 import { loadKitCatalogue } from '@/data/kit';
@@ -57,6 +58,7 @@ export function PurchasePage() {
     setReturnedFromCheckout(hasPendingCheckout());
   }), []);
   useEffect(() => {
+    if (!PURCHASES_OPEN || TEST_MODE) { setConnecting(false);return; }
     const controller = new AbortController();
     const deadline = setTimeout(() => { setConnecting(false);setError('暂时无法连接安全结账，请稍后重试，或通过联系页联系我们。');controller.abort(); }, 10000);
     loadPaymentPlans(controller.signal).then(setPlans).catch(() => {
@@ -65,11 +67,15 @@ export function PurchasePage() {
     return () => { clearTimeout(deadline);controller.abort(); };
   }, []);
   async function checkout() {
-    if (inFlight.current) return;
+    if (!PURCHASES_OPEN || TEST_MODE || inFlight.current) return;
     inFlight.current = true;setBusy(true);setError('');
     try { window.location.assign(await startCheckout(selected)); }
     catch { inFlight.current = false;setBusy(false);setError('暂时无法前往安全结账，请重新尝试；仍有问题请通过联系页联系我们。'); }
   }
+  if (!PURCHASES_OPEN) return <div className="payment-page"><div className="payment-container">
+    <PageHeading subtitle="Membership">开通会员</PageHeading>
+    <PurchaseComingSoon />
+  </div></div>;
   if (TEST_MODE) return <div className="payment-page"><div className="payment-container">
     <PageHeading subtitle="Membership">开通会员</PageHeading>
     <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>

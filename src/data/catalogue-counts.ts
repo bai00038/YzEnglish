@@ -1,8 +1,8 @@
-/** Marketing totals use complete tens; never round up beyond available content. */
+/** Display the actual available count; missing data must not invent a total. */
 export function catalogueCountLabel(total: number | undefined): string | undefined {
   if (total === undefined || !Number.isFinite(total) || total < 1) return undefined;
   const count = Math.floor(total);
-  return `${count < 10 ? count : Math.floor(count / 10) * 10}+`;
+  return String(count);
 }
 
 export function publishedSceneCount(scenes: readonly { externalId: string; status?: 'live' | 'coming' }[]): number {

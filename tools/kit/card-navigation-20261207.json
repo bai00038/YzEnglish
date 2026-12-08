@@ -1,0 +1,32 @@
+{
+  "problem": "Card viewport minimum height ignored the launch banner and clipped previous/next controls",
+  "fix": "Allow the card shell to shrink to the remaining viewport space",
+  "checks": [
+    {
+      "viewport": [
+        1280,
+        720
+      ],
+      "before_button_bottom": 765.3,
+      "after_button_bottom": 704,
+      "previous_and_next": "passed"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "button_bottom": 760,
+      "mobile_navigation_top": 768
+    },
+    {
+      "viewport": [
+        390,
+        667
+      ],
+      "button_bottom": 583,
+      "mobile_navigation_top": 591,
+      "next_click": "passed"
+    }
+  ]
+}

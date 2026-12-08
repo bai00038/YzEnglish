@@ -8,7 +8,7 @@ async function panel(testMode = false) {
   const result = await build({ entryPoints: ['src/app/components/MembershipUnlockModal.tsx'], bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic',
     alias: { '@': new URL('../../src', import.meta.url).pathname }, external: ['react', 'react-router'],
     plugins: [{ name: 'isolated-unlock', setup(b) {
-      b.onLoad({ filter: /[\\/]config[\\/]site\.ts$/ }, () => ({ contents: `export const TEST_MODE = ${testMode};`, loader: 'ts' }));
+      b.onLoad({ filter: /[\\/]config[\\/]site\.ts$/ }, () => ({ contents: `export const TEST_MODE = ${testMode}; export const PURCHASES_OPEN = true;`, loader: 'ts' }));
       b.onLoad({ filter: /[\\/]data[\\/]membership\.ts$/ }, () => ({ contents: `
         export const redeemMembershipCode = code => globalThis.__redeemForTest(code);
         export const membershipTypeLabel = () => '年会员';

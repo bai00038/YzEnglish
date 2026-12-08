@@ -1,3 +1,4 @@
+import { PURCHASES_OPEN } from '../../config/site';
 import configuredPlans from '../../../aliyun-membership-api/config/payment-plans.json';
 export interface PaymentPlan { id: string; name: string; years: number; amount: number; currency: string; period: string; note: string }
 export const defaultPaymentPlans: PaymentPlan[] = configuredPlans;
@@ -17,6 +18,7 @@ export async function loadPaymentPlans(signal?: AbortSignal): Promise<PaymentPla
   return data.plans;
 }
 export async function startCheckout(planId: string): Promise<string> {
+  if (!PURCHASES_OPEN) throw new Error('purchases_not_open');
   if (!API) throw new Error('payments_unavailable');
   let draft;
   try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch { /* Start a new attempt. */ }

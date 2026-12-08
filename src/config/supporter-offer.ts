@@ -1,9 +1,9 @@
 // One place to schedule the campaign. Production stays off until the launch batch.
 export const SUPPORTER_OFFER = {
-  enabled: import.meta.env.MODE === 'staging',
-  id: 'first-supporters-20261205',
-  startsAt: '2026-12-05T00:00:00-05:00',
-  endsAt: '2026-12-08T00:00:00-05:00', // Exclusive: includes all of December 7.
+  enabled: import.meta.env.VITE_SUPPORTER_OFFER_ENABLED === 'true' || (import.meta.env.MODE === 'staging' && import.meta.env.VITE_SUPPORTER_OFFER_ENABLED !== 'false'),
+  id: import.meta.env.VITE_SUPPORTER_OFFER_ID || 'first-supporters-20261205',
+  startsAt: import.meta.env.VITE_SUPPORTER_OFFER_STARTS_AT || '2026-12-05T00:00:00-05:00',
+  endsAt: import.meta.env.VITE_SUPPORTER_OFFER_ENDS_AT || '2026-12-08T00:00:00-05:00',
   timeZone: 'America/Toronto',
   code: 'YZ20',
 } as const;

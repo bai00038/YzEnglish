@@ -73,7 +73,11 @@ export function ListenPage() {
 
   return <div className="listen-page">
     <header className="listen-heading">
-      <PageHeading className="listen-title">听</PageHeading>
+      <div className="listen-brand-row">
+        <img className="listen-brand-logo" src="/yz-english-lockup-v1.png" alt="YZ English" width={575} height={179} />
+        <span className="listen-brand-divider" aria-hidden="true" />
+        <PageHeading className="listen-title">听</PageHeading>
+      </div>
       <p>《海外生活锦囊》第一册同步音频</p>
     </header>
     <label className="listen-search">

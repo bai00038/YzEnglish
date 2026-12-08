@@ -1,0 +1,10 @@
+.async-page-shell { min-height: calc(100svh - 65px); }
+@media (min-width: 1024px) { .async-page-shell { min-height: calc(100svh - 77px); } }
+.async-page-skeleton { padding: 24px 20px; }
+.async-skeleton-title, .async-skeleton-copy, .async-skeleton-video, .async-skeleton-cards > div { background: var(--secondary); border-radius: 16px; }
+.async-skeleton-title { width: 42%; height: 36px; margin-bottom: 20px; }
+.async-skeleton-copy { width: 80%; height: 24px; margin-bottom: 32px; }
+.async-skeleton-video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.async-skeleton-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.async-skeleton-cards > div { min-height: 440px; }
+@media (max-width: 639px) { .async-skeleton-cards { grid-template-columns: 1fr; } }

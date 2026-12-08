@@ -9,7 +9,8 @@ import { ChevronRight, ChevronLeft, Download, Info, LoaderCircle, LockKeyhole, P
 import { useSceneDetail } from "@/data/scenes-access";
 import { useCollection } from "@/data/collections-access";
 import { getSceneCategoryLabel } from "@/data/scene-categories";
-import { LoadingState, ErrorState } from "@/app/components/DataState";
+import { ErrorState } from "@/app/components/DataState";
+import { AsyncPageSkeleton } from "@/app/components/AsyncPageSkeleton";
 import { DictationPractice, type DictationLineInput } from "@/app/components/DictationPractice";
 import { MembershipUnlockModal } from "@/app/components/MembershipUnlockModal";
 import "@/styles/kit.css";
@@ -837,8 +838,8 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
 
   if (loading) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-24">
-        <LoadingState label="Loading scene…" />
+      <div className="scene-page async-page-shell mx-auto max-w-[1180px] bg-background px-3 py-4 md:px-8 md:py-5">
+        <AsyncPageSkeleton label="正在加载场景…" video />
       </div>
     );
   }
@@ -880,7 +881,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   ];
 
   return (
-    <div className={`scene-page mx-auto max-w-[1180px] bg-background px-3 py-4 md:px-8 md:py-5 ${videoDocked ? "is-video-docked" : ""} ${keyboardOpen ? "is-keyboard-open" : ""}`}
+    <div className={`scene-page async-page-shell mx-auto max-w-[1180px] bg-background px-3 py-4 md:px-8 md:py-5 ${videoDocked ? "is-video-docked" : ""} ${keyboardOpen ? "is-keyboard-open" : ""}`}
       style={{ "--scene-viewport-top": `${viewportTop}px` } as CSSProperties}>
       <div className="scene-shell mx-auto max-w-[1180px] overflow-hidden rounded-[28px] border border-primary/15 bg-card shadow-[0_12px_40px_rgba(15,53,39,0.04)]">
 

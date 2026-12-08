@@ -63,6 +63,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
     if (url.pathname === '/v1/payments/plans' && method === 'GET') return respond(200, { plans: config.plans.map(({ priceId, priceEnv, legacyPriceIds, ...plan }) => plan) });
     if (url.pathname === '/v1/payments/checkout' && method === 'POST') {
       if (origin !== config.siteOrigin) return respond(403, { error: 'origin_not_allowed' });
+      if (config.checkoutEnabled === false || (policy.live && config.checkoutEnabled !== true) || (config.checkoutClosesAt !== null && config.checkoutClosesAt !== undefined && now() >= config.checkoutClosesAt)) return respond(503, { error: 'purchases_not_open' });
       if (!rateAllowed(request.ip)) return respond(429, { error: 'checkout_rate_limited' });
       let input; try { input = readJsonBody(request); } catch { return respond(400, { error: 'invalid_request' }); }
       const plan = config.plans.find(p => p.id === input.planId);
@@ -72,6 +73,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
         const receiptHash = hash(input.receiptToken);
         const session = await stripe.checkout.sessions.create({
           locale: 'zh', allow_promotion_codes: true,
+          wallet_options: { link: { display: 'never' } },
           mode: 'payment', line_items: [{ price: plan.priceId, quantity: 1 }], client_reference_id: input.requestId,
           metadata: { integration: policy.integration, plan: plan.id, receipt_hash: receiptHash },
           adaptive_pricing: { enabled: false },

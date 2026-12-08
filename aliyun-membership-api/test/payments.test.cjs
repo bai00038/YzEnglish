@@ -11,7 +11,7 @@ const baseConfig = loadPaymentConfig({ STRIPE_SECRET_KEY: 'sk_test_local_fixture
 function setup(environment = 'staging', options = {}) {
   const live = environment === 'production';
   const config = live ? loadPaymentConfig({ STRIPE_SECRET_KEY: 'sk_live_local_fixture', STRIPE_WEBHOOK_SECRET: secret,
-    STRIPE_PRICE_YEAR_ID: 'price_liveYear', STRIPE_PRICE_TWO_YEAR_ID: 'price_liveTwoYear', PAYMENTS_ENVIRONMENT: environment }) : structuredClone(baseConfig);
+    STRIPE_PRICE_YEAR_ID: 'price_liveYear', STRIPE_PRICE_TWO_YEAR_ID: 'price_liveTwoYear', PAYMENTS_ENVIRONMENT: environment, PAYMENTS_CHECKOUT_ENABLED: 'true' }) : structuredClone(baseConfig);
   const repository = new MemoryPaymentRepository(environment), requests = [];
   const sessionId = `cs_${live ? 'live' : 'test'}_checkoutFixture123`;
   const stripe = { prices: { retrieve: async id => { const plan = config.plans.find(p => p.priceId === id); return { livemode: live, active: true, type: 'one_time', currency: plan.currency, unit_amount: plan.amount }; } },
@@ -44,7 +44,7 @@ test('Checkout uses configured one-time CNY price and stable idempotency; email 
   const f = setup();assert.equal((await f.checkout()).statusCode, 200);await f.checkout();
   const { input, options } = f.requests[0];
   assert.equal(input.mode, 'payment');assert.deepEqual(input.line_items, [{ price: 'price_testTwoYear', quantity: 1 }]);
-  assert.equal(input.customer_email, undefined);assert.equal(input.payment_method_types, undefined);assert.equal(input.wallet_options, undefined);assert.equal(input.allow_promotion_codes, true);
+  assert.equal(input.customer_email, undefined);assert.equal(input.payment_method_types, undefined);assert.equal(input.wallet_options.link.display, 'never');assert.equal(input.allow_promotion_codes, true);
   assert.equal(input.adaptive_pricing.enabled, false);assert.equal(options.idempotencyKey, f.requests[1].options.idempotencyKey);
   assert.ok(input.cancel_url.includes('checkout=cancelled'));assert.ok(input.success_url.includes('{CHECKOUT_SESSION_ID}'));
   assert.equal(await f.repository.getPaid(f.sessionId), null);
@@ -203,4 +203,30 @@ test('discounts with wrong subtotal, total or discount amount still reject payme
     assert.equal(await f.repository.getIssued(f.sessionId),null);
     assert.equal(await f.repository.getMail(f.sessionId),null);
   }
+});
+
+test('closing purchases blocks new sessions but preserves paid webhooks and receipts', async () => {
+  const f = setup('production');
+  await f.checkout();
+  const event = f.event();
+  f.config.checkoutEnabled = false;
+  const before = f.requests.length;
+  assert.equal((await f.checkout()).statusCode, 503);
+  assert.equal(f.requests.length, before);
+  assert.equal((await f.hook(event)).statusCode, 200);
+  const receipt = body(await f.req(`/v1/payments/status?session_id=${f.sessionId}`, 'GET', undefined, { authorization: `Bearer ${f.receiptToken}` }));
+  assert.equal(receipt.status, 'paid');
+  assert.ok(receipt.membership.code);
+});
+
+test('timed checkout window expires without interrupting existing paid orders', async () => {
+  let time = Date.now();
+  const f = setup('production', {now: () => time});
+  f.config.checkoutClosesAt = time + 300000;
+  assert.equal((await f.checkout()).statusCode, 200);
+  const event = f.event();
+  time += 300000;
+  assert.equal(body(await f.checkout()).error, 'purchases_not_open');
+  assert.equal(f.requests.length, 1);
+  assert.equal((await f.hook(event)).statusCode, 200);
 });

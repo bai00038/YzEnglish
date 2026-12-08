@@ -306,6 +306,8 @@
 .mobile-nav-page-padding:has(.kit-card-page) > main { flex: 1; min-height: 0; }
 .mobile-nav-page-padding:has(.kit-card-page) > main > footer { display: none; }
 .kit-card-page { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; }
+/* The card fills the space below navigation and the launch banner, not the viewport. */
+.kit-card-page.async-page-shell { min-height: 0; }
 .kit-card-page > .kit-page-header, .kit-card-page > .kit-filters,
 .kit-card-page > .kit-progress, .kit-card-page > .kit-card-navigation { flex-shrink: 0; }
 .kit-card-page .kit-entry-top { flex-shrink: 0; }

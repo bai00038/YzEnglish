@@ -1,4 +1,5 @@
 import { ViewModeSwitch } from "@/app/components/ViewModeSwitch";
+import { AsyncPageSkeleton } from "@/app/components/AsyncPageSkeleton";
 import { KitEntryList } from "@/app/components/KitEntryList";
 import { PageHeading } from "@/app/components/PageHeading";
 import { PageSectionHeader } from "@/app/components/PageSectionHeader";
@@ -178,14 +179,14 @@ export function KitPage() {
   </section>;
   if (loadError) return <section className="kit-page"><p role="alert">锦囊库加载失败，请重试。</p>
     <button className="kit-primary is-pill" onClick={() => setAttempt(value => value + 1)}>重新加载</button></section>;
-  if (!catalogue) return <section className="kit-page" role="status">正在加载锦囊库…</section>;
+  if (!catalogue) return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page async-page-shell"><AsyncPageSkeleton label="正在加载锦囊库…" /></KitPageLayout>;
 
   const changeView = (nextListMode: boolean) => {
     const next = new URLSearchParams(params);
     if (nextListMode) next.set("view", "list"); else next.delete("view");
     setParams(next);
   };
-  return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page">
+  return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page async-page-shell">
     <PageSectionHeader title={isHome ? '锦囊库' : title} subtitle={isHome ? 'Survival Kit' : undefined}
       back={isHome ? undefined : { to: '/kit', label: '返回锦囊库' }}
       description={!isHome ? `${collection?.titleEn || ''}${collection ? ' · ' : ''}${kindEnglish}` : undefined}
