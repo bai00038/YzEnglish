@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "page": "scene",
+      "url": "https://learnyzenglish.com/scenes/taking-dental-x-rays",
+      "CLS": null,
+      "LCP_ms": null,
+      "runtimeError": {
+        "code": "ERRORED_DOCUMENT_REQUEST",
+        "message": "Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Status code: 404)",
+        "errorStack": "LighthouseError: ERRORED_DOCUMENT_REQUEST\n    at getNetworkError (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/lib/navigation-error.js:61:14)\n    at getPageLoadError (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/lib/navigation-error.js:165:24)\n    at _computeNavigationResult (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/gather/navigation-runner.js:148:7)\n    at async gatherFn (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/gather/navigation-runner.js:300:23)\n    at async Runner.gather (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/runner.js:236:25)\n    at async navigationGather (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/gather/navigation-runner.js:306:21)\n    at async navigation (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/index.js:59:24)\n    at async runLighthouse (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/cli/run.js:273:30)\n    at async begin (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/cli/bin.js:135:12)\n    at async file:///private/tmp/yz-performance-audit/node_modules/lighthouse/cli/index.js:10:1",
+        "artifactKey": "PageLoadError"
+      }
+    },
+    {
+      "page": "kit",
+      "url": "https://learnyzenglish.com/kit",
+      "CLS": null,
+      "LCP_ms": null,
+      "runtimeError": {
+        "code": "ERRORED_DOCUMENT_REQUEST",
+        "message": "Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Status code: 404)",
+        "errorStack": "LighthouseError: ERRORED_DOCUMENT_REQUEST\n    at getNetworkError (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/lib/navigation-error.js:61:14)\n    at getPageLoadError (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/lib/navigation-error.js:165:24)\n    at _computeNavigationResult (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/gather/navigation-runner.js:148:7)\n    at async gatherFn (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/gather/navigation-runner.js:300:23)\n    at async Runner.gather (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/runner.js:236:25)\n    at async navigationGather (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/gather/navigation-runner.js:306:21)\n    at async navigation (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/core/index.js:59:24)\n    at async runLighthouse (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/cli/run.js:273:30)\n    at async begin (file:///private/tmp/yz-performance-audit/node_modules/lighthouse/cli/bin.js:135:12)\n    at async file:///private/tmp/yz-performance-audit/node_modules/lighthouse/cli/index.js:10:1",
+        "artifactKey": "PageLoadError"
+      }
+    }
+  ],
+  "freeLessonPlayback": {
+    "scene": "SH-01-005",
+    "playedToSeconds": 5.9,
+    "paused": true
+  },
+  "memberLessonRemainsLocked": true,
+  "formalNumericAuditBlockedByDeepLinkHttp404": true
+}

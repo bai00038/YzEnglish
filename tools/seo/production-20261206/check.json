@@ -1,0 +1,9 @@
+{
+  "description": "YZ English: real-scene English for real life. 130+ one-minute episodes recreating everyday situations in Canada — doctor visits, parent-teacher meetings, supermarkets, renting — with line-by-line listening and shadowing practice. Rehearse the scene first, then face it with confidence.",
+  "fields": [
+    "meta description",
+    "og:description",
+    "WebSite.description"
+  ],
+  "appBundlesUnchanged": true
+}

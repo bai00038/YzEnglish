@@ -1,0 +1,15 @@
+✔ counts advance to 140+ only when at least 140 are available; missing data never invents a count (0.544208ms)
+✔ only published unique scenes count, including legacy live entries (0.117792ms)
+✔ kit total comes from actual entries, not collections or occurrences (0.104042ms)
+✔ campaign boundaries are inclusive start / exclusive end and invalid/disabled campaigns stay off (47.731125ms)
+✔ checkout hint shares scheduling and membership eligibility; dates use Toronto even in UTC (33.991958ms)
+✔ expired yesterday and disabled configuration remove the hint; each new campaign has a new dismissal key (1.905375ms)
+✔ production campaign is closed independently of staging preview (10.775375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.74725

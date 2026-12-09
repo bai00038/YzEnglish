@@ -1,0 +1,148 @@
+[
+  {
+    "page": "home",
+    "url": "https://staging.learnyzenglish.com/",
+    "fetchedAt": "2026-12-06T21:44:31.509Z",
+    "formFactor": "desktop",
+    "throttlingMethod": "simulate",
+    "CLS": 0,
+    "LCP_ms": 2924.666100000001,
+    "shifts": [],
+    "warnings": []
+  },
+  {
+    "page": "explore",
+    "url": "https://staging.learnyzenglish.com/explore",
+    "fetchedAt": "2026-12-06T21:44:38.088Z",
+    "formFactor": "desktop",
+    "throttlingMethod": "simulate",
+    "CLS": 0,
+    "LCP_ms": 4877.032000000001,
+    "shifts": [],
+    "warnings": []
+  },
+  {
+    "page": "scene",
+    "url": "https://staging.learnyzenglish.com/scenes/taking-dental-x-rays",
+    "fetchedAt": "2026-12-06T21:42:56.293Z",
+    "formFactor": "desktop",
+    "throttlingMethod": "simulate",
+    "CLS": 0.8451583924349881,
+    "LCP_ms": 4996.0655,
+    "shifts": [
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-1-DIV",
+          "path": "1,HTML,1,BODY,1,DIV,1,DIV,2,MAIN,0,DIV",
+          "selector": "div#root > div.mobile-nav-page-padding > main > div.scene-page",
+          "boundingRect": {
+            "top": 138,
+            "bottom": 2724,
+            "left": 85,
+            "right": 1265,
+            "width": 1180,
+            "height": 2585
+          },
+          "snippet": "<div class=\"scene-page mx-auto max-w-[1180px] bg-background px-3 py-4 md:px-8 md:py-5  \" style=\"--scene-viewport-top: 0px;\">",
+          "nodeLabel": "返回场景库\n场景库\n/\n牙科\n/\n拍牙片\n拍牙片\n\n牙科助理为患者拍摄口内牙片和全景牙片。患者需要听懂咬合、下巴位置、舌头位置和保持不动等指令，也要在感应器不…"
+        },
+        "score": 0.8451583924349881
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "page": "kit",
+    "url": "https://staging.learnyzenglish.com/kit",
+    "fetchedAt": "2026-12-06T21:43:35.766Z",
+    "formFactor": "desktop",
+    "throttlingMethod": "simulate",
+    "CLS": 0.24647627626740218,
+    "LCP_ms": 4090.3601,
+    "shifts": [
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-1-FOOTER",
+          "path": "1,HTML,1,BODY,0,DIV,1,DIV,2,MAIN,1,FOOTER",
+          "selector": "div#root > div.mobile-nav-page-padding > main > footer.bg-primary",
+          "boundingRect": {
+            "top": 796,
+            "bottom": 1205,
+            "left": 0,
+            "right": 1350,
+            "width": 1350,
+            "height": 409
+          },
+          "snippet": "<footer class=\"bg-primary px-3 text-white/75 md:px-8\">",
+          "nodeLabel": "深入真实场景，摆脱口语困境\n\n导航\n\n首页\n场景库\n锦囊库\n我的学习\n关于\n联系我们\n\n关注我们\n\n抖音\n小红书\n视频号\n© 2026 Yz English.…"
+        },
+        "score": 0.2464722960992908,
+        "subItems": {
+          "type": "subitems",
+          "items": [
+            {
+              "extra": {
+                "type": "node",
+                "lhId": "page-5-IMG",
+                "path": "1,HTML,1,BODY,0,DIV,1,DIV,2,MAIN,1,FOOTER,0,DIV,0,DIV,0,DIV,0,A,0,IMG",
+                "selector": "div.grid > div.col-span-2 > a.block > img.block",
+                "boundingRect": {
+                  "top": 852,
+                  "bottom": 903,
+                  "left": 85,
+                  "right": 249,
+                  "width": 164,
+                  "height": 51
+                },
+                "snippet": "<img src=\"/yz-english-lockup-v2.png?v=0b159232c140\" alt=\"\" width=\"578\" height=\"179\" class=\"block h-auto w-[164px] object-contain\">",
+                "nodeLabel": "div.grid > div.col-span-2 > a.block > img.block"
+              },
+              "cause": "Media element lacking an explicit size"
+            }
+          ]
+        }
+      },
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-3-SPAN",
+          "path": "1,HTML,1,BODY,0,DIV,1,DIV,2,MAIN,0,SECTION,1,DIV,1,BUTTON,3,DIV,0,SPAN,0,SPAN,2,SPAN",
+          "selector": "div.kit-category-footer > span.kit-category-total > span.kit-category-count > span",
+          "boundingRect": {
+            "top": 692,
+            "bottom": 710,
+            "left": 603,
+            "right": 615,
+            "width": 12,
+            "height": 18
+          },
+          "snippet": "<span>",
+          "nodeLabel": "条"
+        },
+        "score": 0.000003980168111373785,
+        "subItems": {
+          "type": "subitems",
+          "items": [
+            {
+              "extra": {
+                "type": "url",
+                "value": "https://staging.learnyzenglish.com/fonts/lora-latin-400-italic.woff2"
+              },
+              "cause": "Web font loaded"
+            },
+            {
+              "extra": {
+                "type": "url",
+                "value": "https://staging.learnyzenglish.com/fonts/lora-latin-400.woff2"
+              },
+              "cause": "Web font loaded"
+            }
+          ]
+        }
+      }
+    ],
+    "warnings": []
+  }
+]

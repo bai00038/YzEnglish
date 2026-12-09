@@ -1,0 +1,95 @@
+[
+  {
+    "page": "scene",
+    "url": "https://staging.learnyzenglish.com/scenes/taking-dental-x-rays",
+    "fetchedAt": "2026-12-06T21:46:48.523Z",
+    "formFactor": "desktop",
+    "throttlingMethod": "simulate",
+    "CLS": 0.0001930512871027056,
+    "LCP_ms": 4790.2863,
+    "shifts": [
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-1-P",
+          "path": "1,HTML,1,BODY,1,DIV,1,DIV,2,MAIN,0,DIV,2,NAV,0,DIV,1,P",
+          "selector": "div.scene-page > nav.fixed > div.mx-auto > p.hidden",
+          "boundingRect": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0,
+            "width": 0,
+            "height": 0
+          },
+          "snippet": "<p class=\"hidden min-w-0 flex-1 truncate text-center text-[12px] font-semibold text-…\">",
+          "nodeLabel": "牙科 · 第 2 集"
+        },
+        "score": 0.0001930512871027056
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "page": "kit",
+    "url": "https://staging.learnyzenglish.com/kit",
+    "fetchedAt": "2026-12-06T21:46:48.523Z",
+    "formFactor": "desktop",
+    "throttlingMethod": "simulate",
+    "CLS": 0.000003980168111373785,
+    "LCP_ms": 3921.8787,
+    "shifts": [
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-1-SPAN",
+          "path": "1,HTML,1,BODY,0,DIV,1,DIV,2,MAIN,0,SECTION,1,DIV,1,BUTTON,3,DIV,0,SPAN,0,SPAN,2,SPAN",
+          "selector": "div.kit-category-footer > span.kit-category-total > span.kit-category-count > span",
+          "boundingRect": {
+            "top": 692,
+            "bottom": 710,
+            "left": 603,
+            "right": 615,
+            "width": 12,
+            "height": 18
+          },
+          "snippet": "<span>",
+          "nodeLabel": "条"
+        },
+        "score": 0.000003980168111373785
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "page": "scene-mobile",
+    "url": "https://staging.learnyzenglish.com/scenes/taking-dental-x-rays",
+    "fetchedAt": "2026-12-06T21:47:59.521Z",
+    "formFactor": "mobile",
+    "throttlingMethod": "simulate",
+    "CLS": 0.00007709465651395665,
+    "LCP_ms": 11200.377199999999,
+    "shifts": [
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-2-NAV",
+          "path": "1,HTML,1,BODY,1,DIV,1,DIV,2,MAIN,0,DIV,0,DIV,0,DIV,0,DIV,1,NAV",
+          "selector": "div.scene-shell > div.scene-section-pad > div.scene-breadcrumb-row > nav.scene-breadcrumb-path",
+          "boundingRect": {
+            "top": 190,
+            "bottom": 206,
+            "left": 288,
+            "right": 401,
+            "width": 113,
+            "height": 17
+          },
+          "snippet": "<nav aria-label=\"场景路径\" class=\"scene-breadcrumb-path flex items-center gap-1\">",
+          "nodeLabel": "场景库\n/\n牙科\n/\n拍牙片"
+        },
+        "score": 0.00007709465651395665
+      }
+    ],
+    "warnings": []
+  }
+]

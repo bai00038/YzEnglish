@@ -1,0 +1,27 @@
+{
+  "baselineCommit": "8a72ab6",
+  "baselineBundleSha256": "7061c739cb826cc4ece8703237c4f6a4c837b89a65119016c74a13138be981fe",
+  "baselineRebuildMatchesProduction": true,
+  "changedTrackedFiles": [
+    "src/app/pages/KitPage.tsx",
+    "src/app/pages/SceneDetailPage.tsx"
+  ],
+  "addedSourceFiles": [
+    "src/app/components/AsyncPageSkeleton.tsx",
+    "src/styles/async-page.css"
+  ],
+  "allOtherTrackedFilesUnchanged": true,
+  "api": "https://api.learnyzenglish.com",
+  "stagingApiAbsent": true,
+  "offerAbsent": true,
+  "TEST_MODE_ConfigUnchanged": true,
+  "oldAssets": [
+    "/assets/index-R8mDlABA.js",
+    "/assets/index-C-SghOGk.css"
+  ],
+  "newAssets": [
+    "/assets/index-BGoz3dcb.js",
+    "/assets/index-D_NrU63L.css"
+  ],
+  "indexOtherContentUnchanged": true
+}

@@ -1,0 +1,17 @@
+{
+  "verifiedAt": "2026-12-06T16:10:26.556Z",
+  "result": [
+    {
+      "domain": "learnyzenglish.com",
+      "status": 200,
+      "descriptionsVerified": 3,
+      "appBundlesUnchanged": true
+    },
+    {
+      "domain": "staging.learnyzenglish.com",
+      "status": 200,
+      "descriptionsVerified": 3,
+      "appBundlesUnchanged": true
+    }
+  ]
+}

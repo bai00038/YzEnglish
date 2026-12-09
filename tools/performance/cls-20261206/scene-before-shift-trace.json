@@ -1,0 +1,64 @@
+[
+  {
+    "cumulative_score": 0.8451583924349881,
+    "frame_max_distance": 2207.296875,
+    "had_recent_input": false,
+    "impacted_nodes": [
+      {
+        "new_rect": [
+          57,
+          110,
+          1236,
+          830
+        ],
+        "node_id": 38,
+        "old_rect": [
+          419,
+          138,
+          512,
+          378
+        ]
+      },
+      {
+        "new_rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "node_id": 46,
+        "old_rect": [
+          0,
+          516,
+          1350,
+          409
+        ]
+      }
+    ],
+    "is_main_frame": true,
+    "last_input_timestamp": 0,
+    "overall_max_distance": 2207.296875,
+    "region_rects": [
+      [
+        57,
+        110,
+        1236,
+        406
+      ],
+      [
+        0,
+        516,
+        1350,
+        409
+      ],
+      [
+        57,
+        925,
+        1236,
+        15
+      ]
+    ],
+    "score": 0.8451583924349881,
+    "weighted_score_delta": 0.8451583924349881
+  }
+]
