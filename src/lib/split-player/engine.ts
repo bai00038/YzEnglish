@@ -1,12 +1,13 @@
 export type PlaybackMode = 'episode' | 'listening' | 'dictation';
 export type Fallback = 'split' | 'main' | 'low';
+export type RangeTrace = (event: 'seeked' | 'play' | 'playing' | 'pause', media: HTMLMediaElement) => void;
 export interface Timing { start: number; end: number; id?: string }
 export interface Track {
   id: string; title: string; artist?: string; artwork?: MediaImage[];
   videoUrl: string; audioUrl?: string | null; lowUrl?: string | null; timing?: Timing[]; expiresAt?: number;
 }
 export interface PlayerEvent {
-  type: 'trackchange' | 'time' | 'play' | 'pause' | 'ended' | 'rangeend' | 'fallback' | 'error' | 'loopchange';
+  type: 'rangebuffer' | 'trackchange' | 'time' | 'play' | 'pause' | 'ended' | 'rangeend' | 'fallback' | 'error' | 'loopchange';
   track: Track | null; time: number; duration: number; paused: boolean;
   mode: PlaybackMode; fallback: Fallback; range?: Timing; error?: string;
 }
@@ -34,6 +35,9 @@ export class SplitPlayer {
   fallback: Fallback = 'split';
   loop = false;
   private range: (Timing & { repeat: boolean }) | null = null;
+  private rangeTrace?: RangeTrace;
+  private rangePhase: 'idle' | 'seeking' | 'buffering' | 'starting' | 'playing' = 'idle';
+  get rangeLoading() { return this.rangePhase !== 'idle' && this.rangePhase !== 'playing'; }
   private pendingSeek: number | null = null;
   private videoTarget: number | null = null;
   private videoDetached = false;
@@ -46,7 +50,7 @@ export class SplitPlayer {
   private correctedAt = 0;
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private boundaryTimer: ReturnType<typeof setTimeout> | null = null;
+  private boundaryFrame: number | null = null;
   private lastTimeEvent = 0;
   private started = false;
   private switching = false;
@@ -75,13 +79,15 @@ export class SplitPlayer {
     };
     listen('loadedmetadata', () => { if (this.fallback === 'split') { this.applyPending(); this.audio.playbackRate = this.rate; this.sync(true); } });
     listen('play', () => { if (this.fallback === 'split' && !this.switching) { this.emit('play'); this.updateSession(); this.sync(true); } });
-    listen('playing', () => { if (this.fallback === 'split') { this.armBoundary(); this.sync(true); this.restoreSession(); } });
-    listen('pause', () => { if (this.fallback === 'split' && !this.switching) { this.pauseVideo(); this.emit('pause'); this.updateSession(); this.clearBoundary(); } });
+    listen('playing', () => { if (this.fallback === 'split') { this.startedPlaying(); this.sync(true); this.restoreSession(); } });
+    listen('pause', () => { if (this.fallback === 'split' && !this.switching && this.audio.paused) { this.pauseVideo(); this.emit('pause'); this.updateSession(); this.clearBoundary(); } });
     listen('timeupdate', () => { if (this.fallback === 'split') this.tick(); });
     listen('ended', () => { if (this.fallback === 'split') this.ended(); });
     listen('error', () => { if (this.track && this.fallback === 'split') this.degrade('main', 'audio-load'); });
     listen('seeking', () => { if (this.fallback === 'split') { this.guardUntil = this.now() + 900; this.armBoundary(); } });
-    listen('seeked', () => { if (this.fallback === 'split') { this.sync(true); this.armBoundary(); this.emit('time'); } });
+    listen('canplay', () => this.tryRangeStart(this.audio));
+    listen('waiting', () => this.rangeWaiting(this.audio));
+    listen('seeked', () => { if (this.fallback === 'split') { this.rangeSeeked(this.audio); this.sync(true); this.armBoundary(); this.emit('time'); } });
     const visibility = () => this.visibilityChanged();
     this.env.visibility?.addEventListener('visibilitychange', visibility);
     this.disposers.push(() => this.env.visibility?.removeEventListener('visibilitychange', visibility));
@@ -176,21 +182,81 @@ export class SplitPlayer {
     this.media.currentTime = time;
   }
   async play() {
-    if (!this.track) return;
+    if (!this.track || this.rangePhase === 'seeking' || this.rangePhase === 'buffering') return;
+    const request = this.range;
+    if (request && this.rangePhase === 'idle') {
+      if (this.media.seeking || this.media.readyState < 3) {
+        this.startRange();
+        return;
+      }
+      this.rangePhase = 'starting';
+    }
     this.wantsPlay = true;
     this.applyPending();
     const clock = this.media;
     try { await clock.play(); this.sync(true); this.armBoundary(); }
-    catch (error) { if (clock === this.media) this.emit('error', { error: String(error) }); }
+    catch (error) {
+      if (clock !== this.media || request !== this.range || !this.wantsPlay) return;
+      if (request) this.clearRange();
+      this.emit('error', { error: String(error) });
+    }
   }
   playEpisode() { this.clearRange(); this.mode = 'episode'; return this.play(); }
-  playRange(range: Timing, mode: 'listening' | 'dictation', repeat = false) {
+  playRange(range: Timing, mode: 'listening' | 'dictation', repeat = false, trace?: RangeTrace) {
     if (!Number.isFinite(range.start) || !Number.isFinite(range.end) || range.start < 0 || range.end <= range.start) return;
     this.clearRange(); this.mode = mode; this.range = { ...range, repeat };
-    this.seek(range.start); void this.play();
+    this.rangeTrace = trace;
+    this.startRange();
   }
-  clearRange() { this.range = null; this.clearBoundary(); }
-  pause() { this.wantsPlay = false; this.media.pause(); if (this.fallback === 'split') this.pauseVideo(); this.clearBoundary(); this.updateSession(); }
+  private startRange() {
+    if (!this.range) return;
+    this.clearBoundary();
+    this.media.pause();
+    if (this.fallback === 'split') this.pauseVideo();
+    this.wantsPlay = true;
+    this.media.preload = 'auto';
+    this.rangePhase = 'seeking';
+    this.emit('rangebuffer');
+    this.seek(this.range.start);
+  }
+  private rangeSeeked(clock: HTMLMediaElement) {
+    if (clock !== this.media || this.rangePhase !== 'seeking' || clock.seeking || this.pendingSeek !== null) return;
+    this.rangeTrace?.('seeked', clock);
+    this.rangePhase = 'buffering';
+    this.tryRangeStart(clock);
+  }
+  private tryRangeStart(clock: HTMLMediaElement) {
+    // A cached seek can already have HAVE_FUTURE_DATA without another canplay.
+    if (clock !== this.media || this.rangePhase !== 'buffering' || clock.seeking || clock.readyState < 3) return;
+    this.rangePhase = 'starting';
+    this.rangeTrace?.('play', clock);
+    void this.play();
+  }
+  private rangeWaiting(clock: HTMLMediaElement) {
+    if (clock !== this.media || this.rangePhase !== 'playing' || clock.paused) return;
+    this.clearBoundary();
+    this.rangePhase = 'starting';
+    this.emit('rangebuffer');
+  }
+  private startedPlaying() {
+    if (!this.range || this.paused || this.media.seeking || this.rangePhase !== 'starting' || this.media.readyState < 3) return;
+    this.rangeTrace?.('playing', this.media);
+    this.rangePhase = 'playing';
+    this.armBoundary();
+    this.emit('rangebuffer');
+  }
+  private resetRangePhase() {
+    this.clearBoundary();
+    const loading = this.rangeLoading;
+    this.rangePhase = 'idle';
+    if (loading) {
+      this.pendingSeek = null;
+      this.wantsPlay = false;
+      this.emit('rangebuffer');
+    }
+  }
+  clearRange() { this.rangeTrace = undefined; this.range = null; this.resetRangePhase(); }
+  pause() { this.wantsPlay = false; this.media.pause(); if (this.fallback === 'split') this.pauseVideo(); this.resetRangePhase(); this.updateSession(); }
   stop() {
     this.generation++; this.playlistVersion++; this.prepared.clear(); this.preparing.clear(); this.pause(); this.clearRange(); this.track = null; this.sequence = [];
     this.audio.removeAttribute('src'); this.audio.load(); this.unloadVideo(); this.updateMetadata(); this.updateSession();
@@ -210,7 +276,7 @@ export class SplitPlayer {
     });
     on('pause', () => {
       if (this.videoPauseRequest) { this.videoPauseRequest = false; return; }
-      if (this.switching || this.videoDetached) return;
+      if (this.switching || this.videoDetached || !video.paused) return;
       // A browser may suspend the muted follower before visibilitychange, or
       // deliver load()'s queued pause after foreground restoration. Neither
       // is user intent to pause the persistent audio clock.
@@ -227,15 +293,16 @@ export class SplitPlayer {
       if (this.fallback === 'split') this.seek(video.currentTime);
       else { this.guardUntil = this.now() + 900; this.armBoundary(); this.emit('time'); }
     });
-    on('seeked', () => { this.videoTarget = null; if (this.fallback !== 'split') { this.applyPending(); this.armBoundary(); } });
+    on('canplay', () => this.tryRangeStart(video));
+    on('seeked', () => { this.videoTarget = null; if (this.fallback !== 'split') { this.applyPending(); this.rangeSeeked(video); this.armBoundary(); } });
     on('ratechange', () => { if (Math.abs(video.playbackRate - this.rate) > .001) this.setRate(video.playbackRate); });
     on('loadedmetadata', () => {
       video.playbackRate = this.rate;
       if (this.fallback === 'split') this.sync(true);
       else { this.applyPending(); if (this.fallbackResume) { this.fallbackResume = false; void this.play(); } }
     });
-    on('playing', () => { this.clearStall(); if (this.fallback !== 'split') this.armBoundary(); this.restoreSession(); });
-    on('waiting', () => this.scheduleStall());
+    on('playing', () => { this.clearStall(); if (this.fallback !== 'split') this.startedPlaying(); this.restoreSession(); });
+    on('waiting', () => { this.rangeWaiting(video); this.scheduleStall(); });
     on('stalled', () => this.scheduleStall());
     on('error', () => { if (this.track && !this.videoDetached) this.degrade('low', 'video-file'); });
     on('ended', () => { if (this.fallback !== 'split') this.ended(); });
@@ -282,27 +349,43 @@ export class SplitPlayer {
       void video.play().catch(() => { this.videoPlayRequest = false; });
     }
   }
-  private clearBoundary() { if (this.boundaryTimer !== null) clearTimeout(this.boundaryTimer); this.boundaryTimer = null; }
+  private clearBoundary() {
+    if (this.boundaryFrame !== null) cancelAnimationFrame(this.boundaryFrame);
+    this.boundaryFrame = null;
+  }
   private armBoundary() {
-    this.clearBoundary(); if (!this.range || this.paused) return;
-    const remaining = Math.max(0, (this.range.end - this.currentTime) / this.rate * 1000);
-    this.boundaryTimer = setTimeout(() => { this.checkBoundary(); if (this.range && !this.paused) this.armBoundary(); }, Math.max(8, remaining));
+    if (!this.range || this.rangePhase !== 'playing' || this.paused || this.boundaryFrame !== null || typeof requestAnimationFrame !== 'function') return;
+    this.boundaryFrame = requestAnimationFrame(() => {
+      this.boundaryFrame = null;
+      this.checkBoundary();
+      this.armBoundary();
+    });
   }
   private checkBoundary() {
-    if (!this.range || this.paused || this.currentTime < this.range.end) return;
-    const range = { ...this.range };
-    this.emit('rangeend', { range, time: range.end });
-    if (range.repeat && this.range) { this.seek(range.start); this.armBoundary(); }
-    else { this.clearRange(); this.pause(); this.seek(range.end); }
+    const range = this.range;
+    if (!range || this.rangePhase !== 'playing' || this.paused || this.currentTime < range.end) return;
+    // Stop before notifying progress listeners, which can do synchronous work.
+    if (range.repeat) {
+      this.startRange();
+    } else {
+      const trace = this.rangeTrace;
+      this.clearRange();
+      this.pause();
+      trace?.('pause', this.media);
+      this.seek(range.end);
+    }
+    this.emit('rangeend', { range: { ...range }, time: range.end });
   }
   private tick() {
     if (!this.track || this.switching) return;
-    this.checkBoundary(); this.sync();
+    // Background tabs can suspend animation frames.
+    if (this.hidden || typeof requestAnimationFrame !== 'function') this.checkBoundary();
+    this.sync();
     if (!this.paused && this.now() - this.lastWarm >= 60000) this.warmAdjacent();
     if (!this.paused && this.now() - this.lastTimeEvent >= 150) { this.lastTimeEvent = this.now(); this.emit('time'); this.updateSession(); }
   }
   private ended() {
-    if (this.range) { this.checkBoundary(); if (this.range) { const range = this.range; this.emit('rangeend', { range, time: range.end }); if (range.repeat) { this.seek(range.start); void this.play(); } else { this.clearRange(); this.pause(); } } return; }
+    if (this.range) { this.checkBoundary(); if (this.range) { const range = this.range; this.emit('rangeend', { range, time: range.end }); if (range.repeat) { this.startRange(); } else { this.clearRange(); this.pause(); } } return; }
     if (this.mode !== 'episode') { this.pause(); return; }
     this.emit('ended');
     if (this.loop) { this.seek(0); void this.play(); }
@@ -319,6 +402,12 @@ export class SplitPlayer {
     const time = this.currentTime, playing = !this.paused || this.wantsPlay;
     this.switching = true; this.audio.pause(); this.pauseVideo();
     this.fallback = target; this.pendingSeek = time; this.fallbackResume = playing && !this.hidden;
+    if (this.range && this.fallbackResume) {
+      this.clearBoundary();
+      this.rangePhase = 'seeking';
+      this.fallbackResume = false;
+      this.emit('rangebuffer');
+    }
     this.loadVideo(); this.switching = false; this.emit('fallback'); this.updateSession();
     if (this.video?.readyState && this.fallbackResume) { this.fallbackResume = false; void this.play(); }
   }

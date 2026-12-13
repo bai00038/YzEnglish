@@ -1,5 +1,5 @@
 import { LoopToggle } from "./LoopToggle";
-import { Pause, Play } from "lucide-react";
+import { LoaderCircle, Pause, Play } from "lucide-react";
 import { CompactPracticeActionBar } from './CompactPracticeActionBar';
 
 const PLAYBACK_RATES = [0.8, 1, 1.2] as const;
@@ -7,6 +7,7 @@ const PLAYBACK_RATES = [0.8, 1, 1.2] as const;
 export interface PracticeActionBarProps {
   position: number;
   total: number;
+  isLoading?: boolean;
   isPlaying?: boolean;
   onPrevious: () => void;
   previousDisabled?: boolean;
@@ -41,8 +42,8 @@ export function PracticeActionBar(props: PracticeActionBarProps) {
       onPointerDown={event => { if (inputFocused) event.preventDefault(); }}>
       <div className="practice-navigation">
         <button type="button" onClick={onPrevious} disabled={previousDisabled} className="practice-nav-button">← 上一句</button>
-        <button type="button" onClick={onTogglePlay} aria-label={playLabel} className="practice-play-button">
-          {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+        <button type="button" onClick={onTogglePlay} aria-busy={props.isLoading} aria-label={props.isLoading ? "正在加载，点击取消" : playLabel} className="practice-play-button">
+          {props.isLoading ? <LoaderCircle size={20} className="animate-spin" /> : isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
         </button>
         <button type="button" onClick={onNext} disabled={nextDisabled} className="practice-nav-button">{nextLabel}</button>
       </div>

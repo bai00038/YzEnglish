@@ -1,4 +1,5 @@
 import { useSplitPlayer } from "@/lib/split-player";
+import { sentencePlaybackRange } from "@/lib/split-player/sentence-range";
 import { useScenePlayback } from "@/app/components/ScenePlaybackProvider";
 import { LoopToggle } from "@/app/components/LoopToggle";
 import { PageHeading } from "@/app/components/PageHeading";
@@ -46,12 +47,13 @@ function KeyExpressionCard({
   const audio = useKitAudio();
   const selected = audio.id === `tts:${normalizeKitText(item.expressionEn)}`;
   const active = selected && !audio.error;
+  const playExpression = () => { void playKitTts(item.expressionEn, undefined, { boost: true, interruptMedia: false }); };
   return (
     <div className={`group block w-full text-left border-b border-dashed border-primary/15 py-4 first:pt-0 ${isFirstRow ? "md:pt-0" : ""} ${isLastRow ? "md:border-b-0 md:pb-0" : ""} ${isLastItem ? "border-b-0 pb-0" : ""}`}>
       <div className="flex items-start gap-3">
-        <p className="min-w-0 flex-1 font-serif text-[20px] leading-snug text-primary">{item.expressionEn}</p>
+        <button type="button" className="min-w-0 flex-1 cursor-pointer text-left font-serif text-[20px] leading-snug text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label={`听发音 ${item.expressionEn}`} aria-pressed={active} onClick={playExpression}>{item.expressionEn}</button>
         <button type="button" className="phrase-audio-control" aria-label={`听发音 ${item.expressionEn}`} aria-pressed={active}
-          onClick={() => { void playKitTts(item.expressionEn, undefined, { boost: true, interruptMedia: false }); }}>
+          onClick={playExpression}>
           <span className={`mt-1 block flex-none transition-opacity ${active ? "text-primary opacity-100" : "text-primary opacity-50 group-hover:opacity-100"}`}>
             {active && audio.loading ? <LoaderCircle size={16} className="animate-spin" /> : <Volume2 size={17} />}
           </span>
@@ -198,6 +200,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
     videoRef.current = video;
     player.attachVideo(video);
   }, [player]);
+  const [rangeLoading, setRangeLoading] = useState(false);
   const [videoPaused, setVideoPaused] = useState(true);
   const [subtitleLang, setSubtitleLang] = useState<"off" | "en" | "zh">("zh");
   const [videoCurrentTime, setVideoCurrentTime] = useState(0);
@@ -566,38 +569,13 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
     return map;
   }, [dialogueLineRawRanges]);
 
-  // Padded copy of dialogueLineRawRanges used to CONTROL single-line
-  // playback (Sentence Listening + Dictation, via playDialogueLine).
-  // Same clamping discipline as the highlight ranges above — never
-  // cross a neighbour's own authored boundary — but with a longer
-  // post-roll, because a sentence's acoustic tail (final consonant
-  // release, breath, room tone) extends past its authored end_time,
-  // and the frame watcher stops at the end it is given: give it the
-  // authored end and the tail is cut off mid-sound. Final values are
-  // tuned by ear on a real phone (2026-11-13): playback inherently
-  // runs a little long, so the tail needs only 0.05, while phone
-  // seeks eat into the head, which gets 0.25. (Larger post-rolls were
-  // tried — 0.35/0.6 bled into the next line once the watcher stop
-  // became accurate; see watchForLineEnd's interval poll.) The
-  // neighbour clamp below keeps the extra room from ever reaching
-  // the next line's own start.
+  // Only pad the start. Listening and dictation stop at the original end.
   const dialogueLinePlaybackRanges = useMemo(() => {
     const map = new Map<number, { start: number; end: number }>();
-    const PRE_ROLL = 0.25;
-    const POST_ROLL = 0.05;
     const ordered = Array.from(dialogueLineRawRanges.entries()).sort((a, b) => a[0] - b[0]);
     ordered.forEach(([lineIndex, range], i) => {
-      const prevEnd = i > 0 ? ordered[i - 1][1].end : null;
-      const nextStart = i < ordered.length - 1 ? ordered[i + 1][1].start : null;
-      let start = Math.max(0, range.start - PRE_ROLL);
-      if (prevEnd !== null) {
-        start = Math.max(start, Math.min(range.start, prevEnd + 0.01));
-      }
-      let end = range.end + POST_ROLL;
-      if (nextStart !== null) {
-        end = Math.max(range.end, Math.min(end, nextStart - 0.02));
-      }
-      map.set(lineIndex, { start, end });
+      const playback = sentencePlaybackRange(range, ordered[i - 1]?.[1].end);
+      if (playback) map.set(lineIndex, playback);
     });
     return map;
   }, [dialogueLineRawRanges]);
@@ -655,11 +633,11 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
     player.seek(seconds);
     saveLearningPosition("watch", seconds);
   }
-  function playDialogueLine(lineIndex: number, range: { start: number; end: number }, allowRepeat = true) {
+  function playDialogueLine(lineIndex: number, range: { start: number; end: number }, allowRepeat = true, trace?: Parameters<typeof player.playRange>[3]) {
     stopKitAudio();
     activeEndRef.current = range.end; activeLineIndexRef.current = lineIndex;
     setPinnedLineIndex(lineIndex);
-    player.playRange({ ...range, id: String(lineIndex) }, studyTab === "dictation" ? "dictation" : "listening", allowRepeat && repeatLineRef.current);
+    player.playRange({ ...range, id: String(lineIndex) }, studyTab === "dictation" ? "dictation" : "listening", allowRepeat && repeatLineRef.current, trace);
   }
 
   const playableDialogueLineIndexes = useMemo(
@@ -689,6 +667,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
     if (!progressSceneId) return;
     return player.on(event => {
       if (event.track?.id !== progressSceneId) return;
+      setRangeLoading(player.rangeLoading);
       setVideoCurrentTime(event.time); setVideoPaused(event.paused);
       if (event.mode === "episode" && event.type === "play") {
         activeEndRef.current = null; activeLineIndexRef.current = null; setPinnedLineIndex(null);
@@ -703,9 +682,18 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   function playStudyLine(lineIndex: number) {
     const range = dialogueLinePlaybackRanges.get(lineIndex);
     if (!range) return;
+    let trace: Parameters<typeof player.playRange>[3];
+    if (import.meta.env.MODE === "staging") {
+      const click = performance.now();
+      const label = `[sentence] ${scene.externalId} #${lineIndex + 1} click=${click.toFixed(1)}`;
+      console.info(`${label} start=${range.start.toFixed(3)} end=${range.end.toFixed(3)}`);
+      trace = (event, media) => {
+        console.info(`${label} ${event}=${performance.now().toFixed(1)} ready=${media.readyState} time=${media.currentTime.toFixed(3)} paused=${media.paused}`);
+      };
+    }
     setSentenceListeningActive(true);
     saveLearningPosition("dialogue", range.start);
-    playDialogueLine(lineIndex, range);
+    playDialogueLine(lineIndex, range, true, trace);
   }
 
   function startSentenceListening() {
@@ -732,7 +720,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   }
 
   function toggleCurrentStudyLine() {
-    if (isCurrentStudyLinePlaying) {
+    if (rangeLoading || isCurrentStudyLinePlaying) {
       player.pause();
       return;
     }
@@ -1173,6 +1161,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   }}
                   bilingualMode={bilingualMode}
                   onBilingualModeChange={setBilingualMode}
+                  isLoading={rangeLoading}
                   isPlaying={!videoPaused && pinnedLineIndex !== null}
                 />
               ) : (
@@ -1185,6 +1174,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   isLearner={currentStudyIsLearner}
                   position={currentStudyLinePosition}
                   total={playableDialogueLineIndexes.length}
+                  isLoading={rangeLoading}
                   isPlaying={isCurrentStudyLinePlaying}
                   onTogglePlay={toggleCurrentStudyLine}
                   onPrevious={() => moveStudyLine(-1)}

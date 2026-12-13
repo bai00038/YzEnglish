@@ -24,6 +24,7 @@ interface Props {
   onRepeatLineChange: (value: boolean) => void;
   bilingualMode: boolean;
   onBilingualModeChange: (value: boolean) => void;
+  isLoading?: boolean;
   isPlaying: boolean;
 }
 const key = (id: number) => `yzenglish:dictation:${id}`;
@@ -153,7 +154,7 @@ export function DictationPractice(props: Props) {
       </div>
     </div>
     <PracticeActionBar position={position} total={lines.length} onPrevious={() => goTo(position - 1)} previousDisabled={position === 0}
-      isPlaying={isPlaying} onTogglePlay={() => isPlaying ? onStopPlayback() : onPlayLine(line.index)} playLabel={isPlaying ? '暂停当前听写句' : '播放当前听写句'}
+      isLoading={props.isLoading} isPlaying={isPlaying} onTogglePlay={() => props.isLoading || isPlaying ? onStopPlayback() : onPlayLine(line.index)} playLabel={isPlaying ? '暂停当前听写句' : '播放当前听写句'}
       onNext={() => goTo(position + 1)} nextLabel={position === lines.length - 1 ? "提交练习" : "下一句 →"} playbackRate={props.playbackRate} onPlaybackRateChange={props.onPlaybackRateChange}
       repeatLine={props.repeatLine} onRepeatLineChange={props.onRepeatLineChange} bilingualMode={props.bilingualMode} onBilingualModeChange={props.onBilingualModeChange}
       onCheck={() => submit()} checkDisabled={checked || !draft.trim()} inputFocused={inputFocused} />

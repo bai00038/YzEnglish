@@ -239,20 +239,7 @@ function str(v: unknown): string {
   return typeof v === "string" ? v : "";
 }
 
-function mapPipelineDetail(
-  json: Record<string, unknown>,
-  entry: ManifestScene,
-  timing?: Array<{ card: number; start: number; end: number; en?: string }>
-): Scene {
-  const sceneMeta = (json.scene ?? {}) as Record<string, unknown>;
-  const opener = (json.opener ?? {}) as Record<string, unknown>;
-  const dialogue = (json.dialogue ?? {}) as Record<string, unknown>;
-  const lines = (Array.isArray(dialogue.lines) ? dialogue.lines : []) as PipelineLine[];
-  const keyExpressions = (Array.isArray(json.key_expressions) ? json.key_expressions : []) as Array<
-    Record<string, unknown>
-  >;
-  const canadaTip = (json.canada_tip ?? {}) as Record<string, unknown>;
-
+function matchLineTiming(lines: PipelineLine[], timing?: Array<{start: number; end: number; en?: string}>) {
   const norm = (s: string) =>
     s
       .toLowerCase()
@@ -275,6 +262,7 @@ function mapPipelineDetail(
   // unrelated cue "Thank you for your help.", producing a 6-second
   // playback window for a 1-second line (NCP-001).
   const cues = (timing ?? [])
+    .filter(entry => entry != null)
     .map(entry => ({
       start: entry.start,
       end: entry.end,
@@ -309,6 +297,24 @@ function mapPipelineDetail(
     }
   });
 
+  return lineRanges;
+}
+
+function mapPipelineDetail(
+  json: Record<string, unknown>,
+  entry: ManifestScene,
+  timing?: Array<{ card: number; start: number; end: number; en?: string }>
+): Scene {
+  const sceneMeta = (json.scene ?? {}) as Record<string, unknown>;
+  const opener = (json.opener ?? {}) as Record<string, unknown>;
+  const dialogue = (json.dialogue ?? {}) as Record<string, unknown>;
+  const lines = (Array.isArray(dialogue.lines) ? dialogue.lines : []) as PipelineLine[];
+  const keyExpressions = (Array.isArray(json.key_expressions) ? json.key_expressions : []) as Array<
+    Record<string, unknown>
+  >;
+  const canadaTip = (json.canada_tip ?? {}) as Record<string, unknown>;
+
+  const lineRanges = matchLineTiming(lines, timing);
   const dialogueLines: DialogueLine[] = lines.map((l, i) => {
     const lineEn = str(l.en);
     const t = lineRanges.get(i);
@@ -427,16 +433,13 @@ export async function fetchEpisodeDetail(entry: ManifestScene): Promise<Scene> {
     throw new Error(`scene.json fetch failed (${res.status}): ${detailUrl}`);
   }
   const json = (await res.json()) as Record<string, unknown>;
-  if (!isPipelineSchema(json)) {
-    return mapFlatDetail(json, entry);
-  }
-  // Pipeline schema: try to load per-line timings from the episode's
+  // Both schemas prefer fresh, text-matched episode timings from
   // timing.json (same OSS folder as scene.json). Absent = plain text,
   // never a crash.
   let timing: Array<{ card: number; start: number; end: number; en?: string }> | undefined;
   try {
     const timingUrl = contentJsonUrl(entry.dataUrl.replace(/\/[^/]+$/, "/timing.json"));
-    const timingRes = await fetch(timingUrl);
+    const timingRes = await fetch(timingUrl, { cache: "no-store" });
     if (timingRes.ok) {
       const timingJson = (await timingRes.json()) as Array<{
         card: number;
@@ -451,5 +454,16 @@ export async function fetchEpisodeDetail(entry: ManifestScene): Promise<Scene> {
   } catch {
     // timing.json optional — detail page renders without tap-to-play
   }
-  return mapPipelineDetail(json, entry, timing);
+  if (isPipelineSchema(json)) return mapPipelineDetail(json, entry, timing);
+  const scene = mapFlatDetail(json, entry);
+  if (scene.content && timing?.length) {
+    const lines = scene.content.dialogue;
+    const remote = matchLineTiming(lines, timing);
+    const fallback = matchLineTiming(lines, scene.subtitleCues ?? undefined);
+    scene.content.dialogue = lines.map((line, i) => {
+      const range = remote.get(i) ?? (line.start == null || line.end == null ? fallback.get(i) : undefined);
+      return range ? { ...line, ...range } : line;
+    });
+  }
+  return scene;
 }

@@ -11,6 +11,7 @@ export function SentenceListeningCard({
   isLearner,
   position,
   total,
+  isLoading,
   isPlaying,
   onTogglePlay,
   onPrevious,
@@ -32,6 +33,7 @@ export function SentenceListeningCard({
   isLearner: boolean;
   position: number;
   total: number;
+  isLoading?: boolean;
   isPlaying: boolean;
   onTogglePlay: () => void;
   onPrevious: () => void;
@@ -74,6 +76,7 @@ export function SentenceListeningCard({
       <PracticeActionBar
         position={position}
         total={total}
+        isLoading={isLoading}
         isPlaying={isPlaying}
         onPrevious={onPrevious}
         previousDisabled={!canGoPrevious}
