@@ -418,3 +418,5 @@
 .kit-entry-list-action {flex:none;white-space:nowrap;min-height:32px;color:var(--primary);font-size:13px;font-weight:600}
 .kit-entry-list-action:disabled {opacity:.4;cursor:default}
 .kit-entry-list .kit-learning-actions {margin:0;flex:none}
+
+.kit-filter-count { font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }

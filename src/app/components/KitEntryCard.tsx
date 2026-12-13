@@ -5,7 +5,7 @@ import { KitLearningActions } from './KitLearningActions';
 import { PhraseAudioButton } from './PhraseAudioButton';
 import type { KitEntry, KitOccurrence } from '@/data/kit';
 import { playKitExample, stopKitAudio, useKitAudio } from '@/data/kit-audio';
-import { canAccessKitSource } from '@/data/kit-access';
+import { canAccessKitExample, canAccessKitSource } from '@/data/kit-access';
 import { useMembershipAccess } from '@/data/membership';
 import { MembershipUnlockModal } from './MembershipUnlockModal';
 import '@/styles/kit.css';
@@ -14,7 +14,7 @@ export function KitPageLayout({ children, home = false, cardMode = false, classN
   return <section className={`kit-page ${home ? 'kit-home' : cardMode ? 'kit-card-page' : ''} ${className}`}>{children}</section>;
 }
 
-function ExampleBlock({ occurrence, onRequireAccess }: { occurrence: KitOccurrence; onRequireAccess: (occurrence: KitOccurrence) => boolean }) {
+function ExampleBlock({ occurrence, onRequireAccess, onRequireSourceAccess }: { occurrence: KitOccurrence; onRequireSourceAccess: (occurrence: KitOccurrence) => boolean; onRequireAccess: (occurrence: KitOccurrence) => boolean }) {
   const audio = useKitAudio();
   const hasAnchor = occurrence.anchor_start !== null;
   const id = `source:${occurrence.sceneId}:${occurrence.anchor_start}`;
@@ -37,7 +37,7 @@ function ExampleBlock({ occurrence, onRequireAccess }: { occurrence: KitOccurren
       <span>出自 <b>{occurrence.sceneId}</b></span>{" "}
       <b className="kit-source-title">《{occurrence.titleZh}》</b>
     </div>
-      {occurrence.slug && <Link to={`/scenes/${occurrence.slug}`} onClick={event => { if (!onRequireAccess(occurrence)) event.preventDefault(); }}>去学这集 <ChevronRight size={13} /></Link>}
+      {occurrence.slug && <Link to={`/scenes/${occurrence.slug}`} onClick={event => { if (!onRequireSourceAccess(occurrence)) event.preventDefault(); }}>去学这集 <ChevronRight size={13} /></Link>}
     </div>
     <p className="kit-tap-hint kit-original-status" role="status">
       {audio.id === id && audio.error
@@ -47,9 +47,13 @@ function ExampleBlock({ occurrence, onRequireAccess }: { occurrence: KitOccurren
   </div>;
 }
 
-export function EntryCard({ entry, side = false, onNavigate, personalActions = true, footerAction }: { entry: KitEntry; side?: boolean; onNavigate?: () => void; personalActions?: boolean; footerAction?: ReactNode }) {
+export function EntryCard({ entry, side = false, onNavigate, personalActions = true, footerAction, allowExampleAudio = false }: { entry: KitEntry; side?: boolean; onNavigate?: () => void; personalActions?: boolean; footerAction?: ReactNode; allowExampleAudio?: boolean }) {
   const { isUnlocked } = useMembershipAccess();
   const [unlockOpen, setUnlockOpen] = useState(false);
+  const requireExampleAccess = (occurrence: KitOccurrence) => {
+    if (canAccessKitExample(occurrence, isUnlocked, allowExampleAudio)) return true;
+    stopKitAudio(); setUnlockOpen(true); return false;
+  };
   const requireSourceAccess = (occurrence: KitOccurrence) => {
     if (canAccessKitSource(occurrence, isUnlocked)) return true;
     stopKitAudio(); setUnlockOpen(true); return false;
@@ -70,7 +74,7 @@ export function EntryCard({ entry, side = false, onNavigate, personalActions = t
     if (side || nextIndex === sourceIndex) return;
     stopKitAudio();
     setSourceIndex(nextIndex);
-    if (occurrences[nextIndex].anchor_start !== null && requireSourceAccess(occurrences[nextIndex])) void playKitExample(occurrences[nextIndex]);
+    if (occurrences[nextIndex].anchor_start !== null && requireExampleAccess(occurrences[nextIndex])) void playKitExample(occurrences[nextIndex]);
   };
   return <article className={side ? "kit-entry-card is-side" : "kit-entry-card"} onClick={side ? onNavigate : undefined} aria-hidden={side || undefined}>
     <div className="kit-entry-top"><div><div className="kit-entry-name"><h2>{entry.text}</h2></div>
@@ -86,7 +90,7 @@ export function EntryCard({ entry, side = false, onNavigate, personalActions = t
         touchStart.current = null;
         if (Math.abs(delta) > 45) moveSource(sourceIndex + (delta < 0 ? 1 : -1));
       }}>
-      <ExampleBlock occurrence={occurrences[sourceIndex]} onRequireAccess={requireSourceAccess} />
+      <ExampleBlock occurrence={occurrences[sourceIndex]} onRequireAccess={requireExampleAccess} onRequireSourceAccess={requireSourceAccess} />
     </div>
     {occurrences.length > 1 && <div className="kit-source-controls kit-source-pager">
       <button type="button" className="kit-source-arrow" aria-label="上一条原句" disabled={sourceIndex === 0} onClick={() => moveSource(sourceIndex - 1)}><ChevronLeft size={18} /></button>
@@ -103,15 +107,15 @@ export function EntryCard({ entry, side = false, onNavigate, personalActions = t
 }
 
 // The library and personal notebook share the card, carousel and navigation.
-export function EntryCardReview({ current, previous, next, index, total, onMove, slideDir = 0, sourceLabel, extraAction, personalActions = true, cardAction, nextLocked = false }: {
+export function EntryCardReview({ current, previous, next, index, total, onMove, slideDir = 0, sourceLabel, extraAction, personalActions = true, cardAction, nextLocked = false, previousLocked = false, allowExampleAudio = false }: {
   current: KitEntry; previous?: KitEntry; next?: KitEntry; index: number; total: number; onMove: (direction: number) => void;
-  slideDir?: number; sourceLabel?: string; extraAction?: ReactNode; personalActions?: boolean; cardAction?: ReactNode; nextLocked?: boolean;
+  slideDir?: number; sourceLabel?: string; extraAction?: ReactNode; personalActions?: boolean; cardAction?: ReactNode; nextLocked?: boolean; previousLocked?: boolean; allowExampleAudio?: boolean;
 }) {
   return <>
     <div className="kit-progress"><span>第 {index + 1} 个 · 共 {total} 个{sourceLabel ? ` · ${sourceLabel}` : ''}</span></div>
     <div key={current.id} className={`kit-stage kit-carousel ${slideDir > 0 ? 'kit-anim-next' : slideDir < 0 ? 'kit-anim-prev' : ''}`}>
-      {previous ? <EntryCard entry={previous} side onNavigate={() => onMove(-1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}
-      <EntryCard entry={current} personalActions={personalActions} footerAction={cardAction} />
+      {previous ? previousLocked ? <button type="button" className="kit-entry-card is-side kit-locked-peek" onClick={() => onMove(-1)} aria-label="输入会员码解锁上一个条目"><LockKeyhole size={28} /><span>输入会员码，继续练习</span></button> : <EntryCard entry={previous} side onNavigate={() => onMove(-1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}
+      <EntryCard entry={current} allowExampleAudio={allowExampleAudio} personalActions={personalActions} footerAction={cardAction} />
       {next ? nextLocked ? <button type="button" className="kit-entry-card is-side kit-locked-peek" onClick={() => onMove(1)} aria-label="输入会员码解锁下一个条目"><LockKeyhole size={28} /><span>输入会员码，继续练习</span></button>
         : <EntryCard entry={next} side onNavigate={() => onMove(1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}
     </div>

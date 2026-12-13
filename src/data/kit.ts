@@ -24,6 +24,13 @@ export interface KitEntry {
   key: string;
   kind: "expression" | "chunk" | "word";
   chunkType?: string;
+  function?: string;
+  isFrame?: boolean;
+  frameFamily?: string | null;
+  frameFamilyRank?: number | null;
+  group?: string | null;
+  groupRank?: number | null;
+  speakerSide?: "self" | "other";
   text: string;
   meaningZh: string;
   explanation?: string;
@@ -35,6 +42,7 @@ export interface KitEntry {
 }
 
 export interface KitCatalogue {
+  expressionFunctions?: { id: string; labelZh: string }[];
   expressions: KitEntry[];
   chunks: KitEntry[];
   words: KitEntry[];

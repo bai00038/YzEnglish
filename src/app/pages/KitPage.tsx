@@ -1,3 +1,6 @@
+import { KitFilterRow } from "@/app/components/KitFilterRow";
+import { filterKitExpressions, kitExpressionFilters } from "@/data/kit-v2";
+import { kitCatalogueCount } from "@/data/catalogue-counts";
 import { ViewModeSwitch } from "@/app/components/ViewModeSwitch";
 import { AsyncPageSkeleton } from "@/app/components/AsyncPageSkeleton";
 import { KitEntryList } from "@/app/components/KitEntryList";
@@ -5,14 +8,14 @@ import { PageHeading } from "@/app/components/PageHeading";
 import { PageSectionHeader } from "@/app/components/PageSectionHeader";
 import { EntryCardReview, KitPageLayout } from "@/app/components/KitEntryCard";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { ArrowRight, ArrowRightLeft, BookOpen, LockKeyhole, Search, X } from "lucide-react";
 import { useMembershipAccess } from "@/data/membership";
 import { loadKitCatalogue, loadKitClipsIndex, loadKitAudioIndex, matchesKitSearch, type KitCatalogue, type KitEntry } from "@/data/kit";
 import { stopKitAudio } from "@/data/kit-audio";
 import { canAccessKitEntry, kitEntriesForKind, KIT_FREE_ENTRIES_PER_KIND } from "@/data/kit-access";
 import { MembershipUnlockModal } from "@/app/components/MembershipUnlockModal";
-import { CollectionIcon, CollectionIconDefs, collectionShortcutClass } from "@/app/components/CollectionIcon";
+import { CollectionIcon, CollectionIconDefs } from "@/app/components/CollectionIcon";
 import "@/styles/kit.css";
 
 function KitSearch({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
@@ -29,15 +32,14 @@ export function KitPage() {
   const [attempt, setAttempt] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [pendingEntry, setPendingEntry] = useState<{ entry: KitEntry; scope: string | null } | null>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
+  const [pendingEntry, setPendingEntry] = useState<{ entry: KitEntry; scope: string | null; expressionFilter: string } | null>(null);
   const rememberedCollection = useRef<string | null>(null);
-  const [chipEdges, setChipEdges] = useState({ left: false, right: false });
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const kind = params.get("kind") === "word" ? "word" : params.get("kind") === "chunk" ? "chunk" : "expression";
   const collectionId = kind === "expression" ? null : params.get("collection");
+  const expressionFilters = useMemo(() => catalogue ? kitExpressionFilters(catalogue) : [], [catalogue]);
+  const expressionFilter = kind === "expression" && expressionFilters.some(item => item.id === params.get("filter")) ? params.get("filter")! : "all";
   const listMode = params.get("view") === "list";
   const isHome = !params.has("kind") && !collectionId && !params.has("entry");
 
@@ -65,6 +67,7 @@ export function KitPage() {
     if (!isUnlocked) return;
     if (pendingEntry) {
       const next = new URLSearchParams({ kind: pendingEntry.entry.kind, entry: pendingEntry.entry.id });
+      if (pendingEntry.entry.kind === 'expression' && pendingEntry.expressionFilter !== 'all') next.set('filter', pendingEntry.expressionFilter);
       if (pendingEntry.scope && pendingEntry.entry.kind !== 'expression') next.set('collection', pendingEntry.scope);
       setParams(next);
       setPendingEntry(null);
@@ -72,42 +75,23 @@ export function KitPage() {
     setModalOpen(false);
   }, [isUnlocked, pendingEntry, setParams]);
 
-  useEffect(() => {
-    chipsRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [collectionId, kind, catalogue]);
-
-  useEffect(() => {
-    const row = chipsRef.current;
-    if (!row) return;
-    const updateEdges = () => {
-      // Ignore the row's 2px inset when the last chip is already fully visible.
-      const left = row.scrollLeft > 3;
-      const right = row.scrollWidth - row.clientWidth - row.scrollLeft > 3;
-      setChipEdges(previous => previous.left === left && previous.right === right ? previous : { left, right });
-    };
-    updateEdges();
-    row.addEventListener("scroll", updateEdges, { passive: true });
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(row);
-    for (const chip of row.children) observer.observe(chip);
-    return () => { row.removeEventListener("scroll", updateEdges); observer.disconnect(); };
-  }, [catalogue, kind, isHome, isUnlocked, listMode]);
-
   const scopedEntries = useMemo(() => {
     const source = catalogue ? kitEntriesForKind(catalogue, kind) : [];
-    return (source ?? []).filter(entry => !collectionId || entry.occurrences.some(item => item.collectionId === collectionId));
-  }, [catalogue, kind, collectionId]);
+    const filtered = kind === "expression" ? filterKitExpressions(source, expressionFilter) : source;
+    return filtered.filter(entry => !collectionId || entry.occurrences.some(item => item.collectionId === collectionId));
+  }, [catalogue, kind, collectionId, expressionFilter]);
   const entries = scopedEntries;
   const selectedIndex = Math.max(0, entries.findIndex(entry => entry.id === params.get("entry")));
   const current = entries[selectedIndex];
   const currentLocked = Boolean(catalogue && current && !canAccessKitEntry(catalogue, current, isUnlocked));
   useEffect(() => {
-    if (!isHome && !listMode && currentLocked) { stopKitAudio(); setModalOpen(true); }
-  }, [isHome, listMode, currentLocked, current?.id]);
+    if (!isHome && !listMode && params.has("entry") && currentLocked) { stopKitAudio(); setModalOpen(true); }
+  }, [isHome, listMode, currentLocked, current?.id, params]);
   const collection = catalogue?.collections.find(item => item.id === collectionId);
-  const kindLabel = kind === "word" ? "词汇" : kind === "chunk" ? "词伙" : "表达";
+  const kindLabel = kind === "word" ? "单词" : kind === "chunk" ? "固定搭配" : "表达";
   const kindEnglish = kind === "word" ? "Vocabulary" : kind === "chunk" ? "Chunks" : "Expressions";
-  const title = collection ? `${collection.name}·${kindLabel}` : `全部${kindLabel}`;
+  const expressionLabel = expressionFilters.find(item => item.id === expressionFilter)?.label;
+  const title = kind === "expression" && expressionFilter !== "all" ? `${expressionLabel}·表达` : collection ? `${collection.name}·${kindLabel}` : `全部${kindLabel}`;
 
   function openCategory(nextKind: KitEntry["kind"]) {
     setPendingEntry(null);
@@ -122,15 +106,24 @@ export function KitPage() {
     setSlideDir(0);
   }
 
+  function changeExpressionFilter(filter: string) {
+    setPendingEntry(null);
+    const next = new URLSearchParams({ kind: 'expression' });
+    if (filter !== 'all') next.set('filter', filter);
+    if (listMode) next.set('view', 'list');
+    setParams(next); setSlideDir(0);
+  }
+
   const [slideDir, setSlideDir] = useState(0);
   const wheelLock = useRef(0);
   const wheelAcc = useRef(0);
   function openEntry(entry: KitEntry, scope = collectionId) {
     if (!catalogue || !canAccessKitEntry(catalogue, entry, isUnlocked)) {
-      stopKitAudio(); setPendingEntry({ entry, scope }); setModalOpen(true); return;
+      stopKitAudio(); setPendingEntry({ entry, scope, expressionFilter }); setModalOpen(true); return;
     }
     setPendingEntry(null);
     const next = new URLSearchParams({ kind: entry.kind, entry: entry.id });
+    if (entry.kind === "expression" && expressionFilter !== "all") next.set("filter", expressionFilter);
     if (scope && entry.kind !== "expression") next.set("collection", scope);
     setParams(next);
   }
@@ -170,13 +163,6 @@ export function KitPage() {
     return () => window.removeEventListener("wheel", onWheel);
   }, [entries, selectedIndex, isHome, listMode, isUnlocked, catalogue, modalOpen, currentLocked]);
 
-  if (currentLocked && !isHome && !listMode) return <section className="kit-page kit-locked">
-    <LockKeyhole size={34} /><PageHeading subtitle="Survival Kit">锦囊库</PageHeading>
-    <p>每类前 {KIT_FREE_ENTRIES_PER_KIND} 条可免费体验，输入会员码解锁全部条目。</p>
-    <Link to={`/kit?kind=${kind}`}>返回免费体验</Link>
-    <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，解锁全部条目</button>
-    <MembershipUnlockModal open={modalOpen} onOpenChange={setModalOpen} />
-  </section>;
   if (loadError) return <section className="kit-page"><p role="alert">锦囊库加载失败，请重试。</p>
     <button className="kit-primary is-pill" onClick={() => setAttempt(value => value + 1)}>重新加载</button></section>;
   if (!catalogue) return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page async-page-shell"><AsyncPageSkeleton label="正在加载锦囊库…" /></KitPageLayout>;
@@ -189,35 +175,28 @@ export function KitPage() {
   return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page async-page-shell">
     <PageSectionHeader title={isHome ? '锦囊库' : title} subtitle={isHome ? 'Survival Kit' : undefined}
       back={isHome ? undefined : { to: '/kit', label: '返回锦囊库' }}
-      description={!isHome ? `${collection?.titleEn || ''}${collection ? ' · ' : ''}${kindEnglish}` : undefined}
+      description={isHome ? `共 ${kitCatalogueCount(catalogue)} 条 · 表达 ${catalogue.expressions.length} / 固定搭配 ${catalogue.chunks.length} / 单词 ${catalogue.words.length}` : `${kind === 'expression' ? '表达＝句式' : kind === 'chunk' ? '固定搭配＝词伙' : '单词'} · ${collection?.titleEn || kindEnglish} · 共 ${entries.length} 条`}
       headingAside={!isHome && <div className="kit-kind-links" aria-label="切换内容类型">
-        {([{ kind: 'expression', label: '表达' }, { kind: 'chunk', label: '词伙' }, { kind: 'word', label: '词汇' }] as const)
+        {([{ kind: 'expression', label: '表达' }, { kind: 'chunk', label: '固定搭配' }, { kind: 'word', label: '单词' }] as const)
           .filter(item => item.kind !== kind).map(item => <button key={item.kind} type="button" className="kit-kind-link"
             onClick={() => changeFilter(item.kind, kind === 'expression' ? rememberedCollection.current : collectionId)}>
             <ArrowRightLeft size={15} aria-hidden="true" />{item.label}
           </button>)}
       </div>}
       action={!isHome && entries.length > 0 && <ViewModeSwitch listMode={listMode} onChange={changeView} />}
-      controls={!isHome && kind !== 'expression' && <>
-        <CollectionIconDefs />
-        <div className="kit-filter-wrap">
-        <div className="kit-filter-chips" ref={chipsRef} aria-label="按合集筛选">
-          <button type="button" className={collectionShortcutClass} aria-pressed={!collectionId} onClick={() => changeFilter(kind, null)}>全部</button>
-          {catalogue.collections.map(item => <button type="button" key={item.id} className={collectionShortcutClass} aria-pressed={collectionId === item.id}
-            onClick={() => changeFilter(kind, item.id)}><CollectionIcon id={item.id} size={15} />{item.name}</button>)}
-        </div>
-        {chipEdges.left && <div aria-hidden="true" className="kit-filter-fade is-left" />}
-        {chipEdges.right && <div aria-hidden="true" className="kit-filter-fade is-right" />}
-        </div>
-      </>}
+      controls={!isHome && (kind === 'expression'
+        ? <KitFilterRow label="按表达功能筛选" selected={expressionFilter} options={expressionFilters} onChange={changeExpressionFilter} />
+        : <><CollectionIconDefs /><KitFilterRow label="按合集筛选" selected={collectionId ?? 'all'}
+            options={[{ id: 'all', label: '全部' }, ...catalogue.collections.map(item => ({ id: item.id, label: item.name, icon: <CollectionIcon id={item.id} size={15} /> }))]}
+            onChange={id => changeFilter(kind, id === 'all' ? null : id)} /></>)}
     />
     {isHome ? <>
       <div className="kit-category-grid">
         <CategoryCard label="表达" english="Expressions" kind="expression" entries={catalogue.expressions}
-          description="开口就能用的句型。" isUnlocked={isUnlocked} onClick={() => openCategory("expression")} />
-        <CategoryCard label="词伙" english="Chunks" kind="chunk" entries={catalogue.chunks}
-          description="经常一起说的固定搭配。" isUnlocked={isUnlocked} onClick={() => openCategory("chunk")} />
-        <CategoryCard label="词汇" english="Vocabulary" kind="word" entries={catalogue.words}
+          description="表达＝句式，开口就能用。" isUnlocked={isUnlocked} onClick={() => openCategory("expression")} />
+        <CategoryCard label="固定搭配" english="Chunks" kind="chunk" entries={kitEntriesForKind(catalogue, "chunk")}
+          description="固定搭配＝词伙，经常一起说的词。" isUnlocked={isUnlocked} onClick={() => openCategory("chunk")} />
+        <CategoryCard label="单词" english="Vocabulary" kind="word" entries={catalogue.words}
           description="场景里真正会用到的词。" isUnlocked={isUnlocked} onClick={() => openCategory("word")}
           collectionTotal={catalogue.collections.length} />
       </div>
@@ -230,9 +209,13 @@ export function KitPage() {
       <KitSearch value={query} onChange={setQuery} label={collection ? "搜这个合集的条目，中英文都可以" : "搜索全部条目，中英文都可以"} />
       <KitEntryList entries={entries.filter(entry => matchesKitSearch(entry, query))} onSelect={entry => openEntry(entry)}
         isLocked={entry => !canAccessKitEntry(catalogue, entry, isUnlocked)} />
-    </> : <>
+    </> : currentLocked ? <div className="kit-locked">
+      <LockKeyhole size={34} /><p>每类前 {KIT_FREE_ENTRIES_PER_KIND} 条可免费体验，输入会员码解锁这个条目。</p>
+      <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，解锁全部条目</button>
+    </div> : <>
       <EntryCardReview current={current} previous={entries[selectedIndex - 1]} next={entries[selectedIndex + 1]}
-        index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir}
+        allowExampleAudio={!currentLocked} index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir}
+        previousLocked={Boolean(entries[selectedIndex - 1] && !canAccessKitEntry(catalogue, entries[selectedIndex - 1], isUnlocked))}
         nextLocked={Boolean(entries[selectedIndex + 1] && !canAccessKitEntry(catalogue, entries[selectedIndex + 1], isUnlocked))} />
       </>}
     </>}
