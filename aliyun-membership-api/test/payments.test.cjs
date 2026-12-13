@@ -153,10 +153,12 @@ test('live checkout, signed webhook and receipt work only in the production envi
   assert.equal((await f.req('/v1/payments/status?session_id=cs_test_checkoutFixture123')).statusCode, 404);
 });
 
-test('both year and two-year Checkout sessions expose promotion code entry', async () => {
+test('both year and two-year Checkout sessions expose promotion code entry and payment help', async () => {
   for (const planId of ['year', 'two_year']) {
     const f=setup();assert.equal((await f.checkout(planId)).statusCode,200);
     assert.equal(f.requests[0].input.allow_promotion_codes,true);
+    assert.equal(f.requests[0].input.custom_text.after_submit.message,
+      '付款遇到问题？[联系我们](https://learnyzenglish.com/contact)，我们帮你处理。');
     assert.equal(f.requests[0].input.line_items[0].price,f.config.plans.find(p=>p.id===planId).priceId);
   }
 });

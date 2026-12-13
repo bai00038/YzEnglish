@@ -73,6 +73,9 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
         const receiptHash = hash(input.receiptToken);
         const session = await stripe.checkout.sessions.create({
           locale: 'zh', allow_promotion_codes: true,
+          custom_text: {
+            after_submit: { message: '付款遇到问题？[联系我们](https://learnyzenglish.com/contact)，我们帮你处理。' },
+          },
           wallet_options: { link: { display: 'never' } },
           mode: 'payment', line_items: [{ price: plan.priceId, quantity: 1 }], client_reference_id: input.requestId,
           metadata: { integration: policy.integration, plan: plan.id, receipt_hash: receiptHash },
