@@ -31,6 +31,7 @@
   .payment-page { padding: 24px 20px 36px; }
   .payment-subtitle-english { display: block; }
   .payment-grid { grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+  .payment-grid > .payment-card { order: -1; }
   .payment-benefits-column { display: contents; }
   .payment-grid > .payment-benefits-column > .payment-trust { order: 1; margin-top: 0; }
   .payment-card { padding: 20px; }
