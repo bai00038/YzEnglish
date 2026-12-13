@@ -15,6 +15,7 @@ export interface KitOccurrence {
   anchor_line?: string;
   anchor_start: number | null;
   displayExample: string;
+  sense?: number;
   contextLine?: string;
   contextStart?: number;
 }
@@ -33,6 +34,7 @@ export interface KitEntry {
   speakerSide?: "self" | "other";
   text: string;
   meaningZh: string;
+  senses?: (string | { meaningZh: string; pos?: string; note?: string; phonetic?: string })[];
   explanation?: string;
   phonetic?: string;
   pos?: string;

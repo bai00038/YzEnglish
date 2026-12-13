@@ -18,8 +18,27 @@ function forms(word: string) {
 }
 const lineKey = (text: string) => tokenize(text).map(token => token.text).join(' ');
 
-export function findKitWordMatches(text: string, sceneId: string, anchorStart: number | undefined, entries: KitEntry[], kinds: readonly KitEntry['kind'][] = ['word']): KitWordMatch[] {
+export function findKitTextRanges(text: string, label: string) {
   const tokens = tokenize(text);
+  const ranges: { start: number; end: number }[] = [];
+  const variants = label.split(/\s*\/\s*/).flatMap(label => {
+    const words = tokenize(label.replace(/\([^)]*\)/g, '')).map(token => token.text);
+    if (!words.length) return [];
+    return words.length > 1 && /^(a|an|the)$/.test(words[0]) ? [words, words.slice(1)] : [words];
+  });
+  for (const variant of variants) {
+    const accepted = variant.map(forms);
+    for (let start = 0; start + variant.length <= tokens.length; start++) {
+      const slice = tokens.slice(start, start + variant.length);
+      if (!slice.every((token, index) => accepted[index].has(token.text))) continue;
+      if (slice.some((token, index) => index > 0 && !/^[\s-]+$/.test(text.slice(slice[index - 1].end, token.start)))) continue;
+      ranges.push({ start: slice[0].start, end: slice.at(-1)!.end });
+    }
+  }
+  return ranges;
+}
+
+export function findKitWordMatches(text: string, sceneId: string, anchorStart: number | undefined, entries: KitEntry[], kinds: readonly KitEntry['kind'][] = ['word']): KitWordMatch[] {
   const candidates: KitWordMatch[] = [];
   for (const entry of entries) {
     if (!kinds.includes(entry.kind)) continue;
@@ -29,22 +48,7 @@ export function findKitWordMatches(text: string, sceneId: string, anchorStart: n
         : lineKey(source.anchor_line ?? source.displayExample) === lineKey(text)
     ));
     if (!occurrence) continue;
-    // Slashes and parenthetical notes are authored alternatives/labels,
-    // e.g. "fever / cold" or "crowded (teeth)", not literal dialogue.
-    const variants = entry.text.split(/\s*\/\s*/).flatMap(label => {
-      const words = tokenize(label.replace(/\([^)]*\)/g, '')).map(token => token.text);
-      if (!words.length) return [];
-      return words.length > 1 && /^(a|an|the)$/.test(words[0]) ? [words, words.slice(1)] : [words];
-    });
-    for (const variant of variants) {
-      const accepted = variant.map(forms);
-      for (let start = 0; start + variant.length <= tokens.length; start++) {
-        const slice = tokens.slice(start, start + variant.length);
-        if (!slice.every((token, index) => accepted[index].has(token.text))) continue;
-        if (slice.some((token, index) => index > 0 && !/^[\s-]+$/.test(text.slice(slice[index - 1].end, token.start)))) continue;
-        candidates.push({ start: slice[0].start, end: slice.at(-1)!.end, entry, occurrence });
-      }
-    }
+    for (const range of findKitTextRanges(text, entry.text)) candidates.push({ ...range, entry, occurrence });
   }
   // Prefer complete phrases over overlapping individual words.
   const selected: KitWordMatch[] = [];

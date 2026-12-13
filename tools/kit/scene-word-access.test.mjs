@@ -13,23 +13,23 @@ function nodes(node){return !node||typeof node!=='object'?[]:[node,...React.Chil
 function scenario(sceneId,isFreeExperience) {
   const entry={id:'word-card',kind:'word',key:'card',text:'card',meaningZh:'卡',occurrences:[{sceneId,anchor_start:0,anchor_line:'card',displayExample:'card'}]};
   const slots=[];let cursor=0;let memo;
-  const hooks={...React,useEffect(){},useLayoutEffect(){},useMemo:fn=>memo??=fn(),useRef:()=>({current:null}),useState:initial=>{const i=cursor++;if(!(i in slots))slots[i]=Array.isArray(initial)?[entry]:typeof initial==='function'?initial():initial;return[slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value;}];}};
+  const hooks={...React,useEffect(){},useLayoutEffect(){},useMemo:fn=>fn(),useRef:()=>({current:null}),useState:initial=>{const i=cursor++;if(!(i in slots))slots[i]=i===1?{words:[entry],expressions:[],chunks:[],collections:[]}:typeof initial==='function'?initial():initial;return[slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value;}];}};
   const m={exports:{}};
   new Function('require','module','exports','window',code)(id=>id==='react'?hooks:require(id),m,m.exports,{matchMedia:()=>({matches:true})});
   const render=()=>{cursor=0;return m.exports.SceneKitText({text:'card',sceneId,anchorStart:0,isFreeExperience});};
-  const trigger=nodes(render()).find(n=>n.type==='button'&&n.props.className==='scene-kit-word');
+  const trigger=nodes(render()).find(n=>n.type==='button'&&n.props.className?.startsWith('scene-kit-word'));
   let stopped=false;trigger.props.onClick({stopPropagation(){stopped=true;},currentTarget:{}});
   const all=nodes(render());return {all,stopped};
 }
 test('all three free lessons open a word card for anonymous visitors without opening membership',()=>{
   for(const id of ['FD-01-001','ST-01-001','SH-01-005']){
     const {all,stopped}=scenario(id,true);assert.ok(stopped);
-    assert.equal(all.find(n=>n.type==='button'&&n.props.className==='scene-kit-word').props['aria-expanded'],true);
+    assert.equal(all.find(n=>n.type==='button'&&n.props.className?.startsWith('scene-kit-word')).props['aria-expanded'],true);
     assert.equal(all.find(n=>n.type?.name==='MembershipUnlockModal').props.open,false);
   }
 });
 test('member-only scenes retain their anonymous membership gate',()=>{
   const {all}=scenario('HC-06-001',false);
-  assert.notEqual(all.find(n=>n.type==='button'&&n.props.className==='scene-kit-word').props['aria-expanded'],true);
+  assert.notEqual(all.find(n=>n.type==='button'&&n.props.className?.startsWith('scene-kit-word')).props['aria-expanded'],true);
   assert.equal(all.find(n=>n.type?.name==='MembershipUnlockModal').props.open,true);
 });

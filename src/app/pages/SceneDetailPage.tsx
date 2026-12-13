@@ -47,20 +47,19 @@ function KeyExpressionCard({
   const selected = audio.id === `tts:${normalizeKitText(item.expressionEn)}`;
   const active = selected && !audio.error;
   return (
-    <button type="button" onClick={() => { void playKitTts(item.expressionEn, undefined, { boost: true }); }}
-      aria-label={`听发音 ${item.expressionEn}`} aria-pressed={active}
-      className={`group block w-full cursor-pointer text-left border-b border-dashed border-primary/15 py-4 first:pt-0 ${isFirstRow ? "md:pt-0" : ""} ${isLastRow ? "md:border-b-0 md:pb-0" : ""} ${isLastItem ? "border-b-0 pb-0" : ""}`}>
+    <div className={`group block w-full text-left border-b border-dashed border-primary/15 py-4 first:pt-0 ${isFirstRow ? "md:pt-0" : ""} ${isLastRow ? "md:border-b-0 md:pb-0" : ""} ${isLastItem ? "border-b-0 pb-0" : ""}`}>
       <div className="flex items-start gap-3">
         <p className="min-w-0 flex-1 font-serif text-[20px] leading-snug text-primary">{item.expressionEn}</p>
-        <span className="phrase-audio-control">
+        <button type="button" className="phrase-audio-control" aria-label={`听发音 ${item.expressionEn}`} aria-pressed={active}
+          onClick={() => { void playKitTts(item.expressionEn, undefined, { boost: true, interruptMedia: false }); }}>
           <span className={`mt-1 block flex-none transition-opacity ${active ? "text-primary opacity-100" : "text-primary opacity-50 group-hover:opacity-100"}`}>
             {active && audio.loading ? <LoaderCircle size={16} className="animate-spin" /> : <Volume2 size={17} />}
           </span>
           {selected && audio.error && <span role="status" className="phrase-audio-error">{audio.error}</span>}
-        </span>
+        </button>
       </div>
       <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{item.expressionZh}</p>
-    </button>
+    </div>
   );
 }
 

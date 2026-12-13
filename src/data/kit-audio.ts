@@ -43,11 +43,11 @@ export function stopKitAudio() {
   update();
 }
 
-function startRequest(id: string) {
+function startRequest(id: string, interruptMedia = true) {
   const toggleOff = snapshot.id === id && !snapshot.error;
   stopKitAudio();
   if (toggleOff) return null;
-  document.querySelectorAll<HTMLMediaElement>("video, audio").forEach(media => media.pause());
+  if (interruptMedia) document.querySelectorAll<HTMLMediaElement>("video, audio").forEach(media => media.pause());
   update(id, true);
   return request;
 }
@@ -114,9 +114,9 @@ async function playAudio(id: string, token: number, url: string, start = 0, end?
   audio.src = url;
 }
 
-export async function playKitTts(text: string, audioUrl?: string | null, options?: { boost?: boolean }) {
+export async function playKitTts(text: string, audioUrl?: string | null, options?: { boost?: boolean; interruptMedia?: boolean }) {
   const id = `tts:${normalizeKitText(text)}`;
-  const token = startRequest(id);
+  const token = startRequest(id, options?.interruptMedia);
   if (token === null) return;
   const context = options?.boost ? prepareTtsBoost() : Promise.resolve(undefined);
   try {
@@ -129,10 +129,10 @@ export async function playKitTts(text: string, audioUrl?: string | null, options
   }
 }
 
-export async function playKitExample(occurrence: KitOccurrence) {
+export async function playKitExample(occurrence: KitOccurrence, options?: { interruptMedia?: boolean }) {
   if (occurrence.anchor_start === null) return;
   const id = `source:${occurrence.sceneId}:${occurrence.anchor_start}`;
-  const token = startRequest(id);
+  const token = startRequest(id, options?.interruptMedia);
   if (token === null) return;
   try {
     const clips = await loadKitClipsIndex();
