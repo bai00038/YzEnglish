@@ -1,7 +1,7 @@
 import { PurchaseComingSoon } from '@/app/components/PurchaseComingSoon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Check, LoaderCircle } from 'lucide-react';
+import { Check, LoaderCircle, X } from 'lucide-react';
 import { PageHeading } from '@/app/components/PageHeading';
 import { Btn } from '@/app/components/Btn';
 import { defaultPaymentPlans, formatPaymentPrice, loadPaymentPlans, startCheckout, hasPendingCheckout, type PaymentPlan } from '@/data/payments/client';
@@ -14,6 +14,31 @@ import { useAsyncData } from '@/data/useAsyncData';
 import { catalogueCountLabel, publishedSceneCount, kitCatalogueCount } from '@/data/catalogue-counts';
 import '@/styles/learning.css';
 import '@/styles/payments.css';
+
+const WECHAT_NOTICE_KEY = 'yz.membership.wechatNoticeDismissed';
+
+function WeChatPaymentNotice() {
+  const [visible, setVisible] = useState(() => {
+    if (typeof navigator === 'undefined' || !/MicroMessenger/i.test(navigator.userAgent)) return false;
+    try { return sessionStorage.getItem(WECHAT_NOTICE_KEY) !== '1'; }
+    catch { return true; }
+  });
+
+  if (!visible) return null;
+
+  function dismiss() {
+    setVisible(false);
+    try { sessionStorage.setItem(WECHAT_NOTICE_KEY, '1'); }
+    catch { /* Storage may be blocked in an embedded browser. */ }
+  }
+
+  return <aside className="payment-notice payment-wechat" aria-label="微信付款提示">
+    <p><strong>建议在浏览器打开本页付款：</strong>点右上角 ···，选择『在浏览器打开』</p>
+    <button type="button" aria-label="关闭微信付款提示" onClick={dismiss}>
+      <X size={18} aria-hidden="true" />
+    </button>
+  </aside>;
+}
 
 export function PaymentPlanPicker({ plans, selected, onChange, disabled }: {
   plans: PaymentPlan[]; selected: string; onChange: (id: string) => void; disabled: boolean;
@@ -86,6 +111,7 @@ export function PurchasePage() {
     </section>
   </div></div>;
   return <div className="payment-page"><div className="payment-container">
+    <WeChatPaymentNotice />
     {(returnedFromCheckout || ['cancelled', 'failed'].includes(params.get('checkout') || '')) && <p role="status" className="payment-notice">付款未完成，没有扣款，可以重新尝试</p>}
     <PageHeading subtitle="Membership">开通会员</PageHeading>
     <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>
