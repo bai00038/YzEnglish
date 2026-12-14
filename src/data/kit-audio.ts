@@ -70,10 +70,16 @@ function startRequest(id: string, interruptMedia = true) {
   return request;
 }
 
-async function playAudio(id: string, token: number, url: string, start = 0, end?: number, context?: AudioContext) {
+export interface ExampleControls { rate: number; loop: boolean }
+export function syncExampleControls(controls: ExampleControls) {
+  if (player && snapshot.id.startsWith("source:")) player.playbackRate = controls.rate;
+}
+
+async function playAudio(id: string, token: number, url: string, start = 0, end?: number, context?: AudioContext, controls?: ExampleControls) {
   if (request !== token) return;
   const audio = new Audio();
   player = audio;
+  if (controls) audio.playbackRate = controls.rate;
   audio.preload = "auto";
   audio.onwaiting = () => { if (request === token) update(id, true); };
   audio.onplaying = () => { if (request === token) update(id); };
@@ -82,7 +88,20 @@ async function playAudio(id: string, token: number, url: string, start = 0, end?
     try { disconnectBoost = connectTtsBoost(context, audio); }
     catch { await playAudio(id, token, url, start, end); return; }
   }
-  audio.onended = () => { if (request === token) stopKitAudio(); };
+  const finish = () => {
+    if (request !== token) return;
+    if (!controls?.loop) { stopKitAudio(); return; }
+    if (frame !== null) cancelAnimationFrame(frame);
+    audio.currentTime = start;
+    void audio.play().catch(() => { if (request === token) stopKitAudio(); });
+    if (end !== undefined) frame = requestAnimationFrame(checkEnd);
+  };
+  const checkEnd = () => {
+    if (request !== token || end === undefined) return;
+    if (audio.currentTime >= end) finish();
+    else frame = requestAnimationFrame(checkEnd);
+  };
+  audio.onended = finish;
   audio.onerror = () => {
     if (request !== token) return;
     if (context) {
@@ -96,7 +115,7 @@ async function playAudio(id: string, token: number, url: string, start = 0, end?
     update(id, false, "音频暂时无法播放，请重试");
   };
   const checkBoundary = () => {
-    if (request === token && end !== undefined && audio.currentTime >= end) stopKitAudio();
+    if (request === token && end !== undefined && audio.currentTime >= end) finish();
   };
   audio.ontimeupdate = checkBoundary;
   audio.onloadedmetadata = () => {
@@ -107,14 +126,6 @@ async function playAudio(id: string, token: number, url: string, start = 0, end?
         await audio.play();
         if (request !== token) return;
         update(id);
-        const checkEnd = () => {
-          if (request !== token) return;
-          if (end !== undefined && audio.currentTime >= end) {
-            stopKitAudio();
-            return;
-          }
-          frame = requestAnimationFrame(checkEnd);
-        };
         if (end !== undefined) checkEnd();
       } catch {
         if (request !== token) return;
@@ -147,7 +158,7 @@ export async function playKitTts(text: string, audioUrl?: string | null, options
   }
 }
 
-export async function playKitExample(occurrence: KitOccurrence, options?: { interruptMedia?: boolean }) {
+export async function playKitExample(occurrence: KitOccurrence, options?: { interruptMedia?: boolean; controls?: ExampleControls }) {
   if (occurrence.anchor_start === null) return;
   const id = `source:${occurrence.sceneId}:${occurrence.anchor_start}`;
   const token = startRequest(id, options?.interruptMedia);
@@ -155,7 +166,7 @@ export async function playKitExample(occurrence: KitOccurrence, options?: { inte
   try {
     const clips = await loadKitClipsIndex();
     const clipUrl = clips[`${occurrence.sceneId}@${occurrence.anchor_start.toFixed(2)}`]?.audioUrl;
-    if (clipUrl) { await playAudio(id, token, clipUrl); return; }
+    if (clipUrl) { await playAudio(id, token, clipUrl, 0, undefined, undefined, options?.controls); return; }
   } catch { /* no clip index or clip missing: fall through to the video seek path */ }
   try {
     const entries = await fetchManifestScenes();
@@ -175,7 +186,7 @@ export async function playKitExample(occurrence: KitOccurrence, options?: { inte
     if (SECURE_MEMBERSHIP_ENABLED) {
       url = await requestProtectedAssetUrl(occurrence.sceneId, url);
     }
-    await playAudio(id, token, url, start, range.end);
+    await playAudio(id, token, url, start, range.end, undefined, options?.controls);
   } catch (error) {
     if (request === token) update(id, false, error instanceof Error ? error.message : "原声加载失败");
   }

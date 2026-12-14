@@ -53,6 +53,21 @@ function ScrollToTop() {
     const isProgressResume = location.pathname.startsWith("/scenes/")
       && new URLSearchParams(location.search).get("resume") === "1";
 
+    if (location.hash === "#section-dialogue" && location.state?.fromKit) {
+      // The lesson is mounted asynchronously after the scene data arrives.
+      const observer = new MutationObserver(scrollToLesson);
+      function scrollToLesson() {
+        const section = document.getElementById("section-dialogue");
+        if (section) {
+          observer.disconnect();
+          section.scrollIntoView({ block: "start" });
+        }
+      }
+      observer.observe(document.body, { childList: true, subtree: true });
+      scrollToLesson();
+      const timeout = window.setTimeout(() => observer.disconnect(), 20000);
+      return () => { observer.disconnect(); window.clearTimeout(timeout); };
+    }
     if (location.hash) {
       requestAnimationFrame(() => {
         document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });

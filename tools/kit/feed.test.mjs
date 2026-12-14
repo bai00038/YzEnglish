@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { emptyFilters, filterFeed, levelGroup, orderedEntries, searchSpan } from '../../src/data/kit-feed.ts';
+import { canAccessKitEntry } from '../../src/data/kit-access.ts';
+
+const levels = new Map([
+  ['HC', '入门'],
+  ['SH', '进阶'],
+]);
+const medical = { sceneId: 'HC', collectionId: 'health', displayExample: 'May I see your health card?' };
+const shop = { sceneId: 'SH', collectionId: 'shop', displayExample: 'Here is my loyalty card.' };
+const request = {
+  id: 'ask',
+  kind: 'expression',
+  text: 'May I see...?',
+  meaningZh: '能看一下吗',
+  occurrences: [medical, shop],
+  function: 'request',
+  speakerSide: 'other',
+};
+const card = { id: 'card', kind: 'chunk', text: 'health card', meaningZh: '医疗卡', occurrences: [medical] };
+const help = {
+  ...request,
+  id: 'help',
+  meaningZh: '让我',
+  text: 'Let me...',
+  function: 'help',
+  speakerSide: 'self',
+  occurrences: [shop],
+};
+const catalogue = {
+  expressions: [request, help],
+  chunks: [card],
+  words: [],
+  expressionFunctions: [{ id: 'help' }, { id: 'request' }],
+};
+const feed = orderedEntries(catalogue);
+const get = (filters) => filterFeed(feed, levels, { ...emptyFilters, ...filters });
+
+test('drawer order is stable and unclassified entries remain available', () => {
+  assert.deepEqual(
+    get({}).map((r) => r.entry.id),
+    ['help', 'ask', 'card'],
+  );
+  assert.deepEqual(
+    get({ side: 'other' }).map((r) => r.entry.id),
+    ['ask'],
+  );
+  assert.deepEqual(['Beginner', 'Beginner+', 'Intermediate', 'Intermediate+'].map(levelGroup), [
+    '入门',
+    '入门',
+    '进阶',
+    '进阶',
+  ]);
+});
+test('queries rank titles first, handle English errors, punctuation, translations and examples', () => {
+  for (const q of ['HEALTH-Card', 'healthcard', 'helath card', 'healt card', 'healthh card', 'heolth card']) {
+    assert.deepEqual(
+      get({ q }).map((r) => r.entry.id),
+      ['card', 'ask'],
+    );
+  }
+  assert.equal(get({ q: '医疗' })[0].entry, card);
+  assert.deepEqual(get({ q: 'may i see your' })[0].sources, [medical]);
+  assert.deepEqual(searchSpan('A Health-Card!', 'health card'), [2, 13]);
+});
+test('all constraints must hold on the same occurrence; count entries only once', () => {
+  const filters = { scene: 'health', need: 'request', side: 'other', level: '入门' };
+  assert.deepEqual(
+    get(filters).map((r) => r.sources),
+    [[medical]],
+  );
+  assert.equal(get({ ...filters, level: '进阶' }).length, 0);
+  assert.equal(get({ ...filters, q: 'loyalty' }).length, 0);
+  assert.equal(get({ scene: 'HC', side: 'self' }).length, 0);
+  assert.equal(get({ q: '能看一下' }).length, 1);
+});
+test('a search hit outside the original trial stays locked and the member can play it', () => {
+  const c = {
+    ...catalogue,
+    expressions: [...Array.from({ length: 10 }, (_, i) => ({ ...help, id: String(i) })), request],
+  };
+  const hit = filterFeed(orderedEntries(c), levels, { ...emptyFilters, q: '能看一下' })[0].entry;
+  assert.equal(canAccessKitEntry(c, hit, false), false);
+  assert.equal(canAccessKitEntry(c, hit, true), true);
+  assert.equal(canAccessKitEntry(c, c.expressions[9], false), true);
+});
