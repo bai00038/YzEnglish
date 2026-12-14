@@ -64,7 +64,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   const rows = useMemo(() => filterFeed(entries, levels, filters), [entries, levels, filters]);
   const index = Math.max(
     0,
-    rows.findIndex((r) => r.entry.id === selection.id),
+    rows.findIndex((r) => (r.exampleKey ?? r.entry.id) === selection.id),
   );
   const row = rows[index];
   const expandedIndex = rows.findIndex((r) => r.entry.id === expanded);
@@ -97,7 +97,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   function jump(i: number, example = 0, fromList = false) {
     if (!rows[i]) return;
     if (mobile || (i !== index && !fromList && expanded !== rows[i].entry.id)) setExpanded(null);
-    select((prev) => ({ id: rows[i].entry.id, example, play: prev.play + 1 }));
+    select((prev) => ({ id: rows[i].exampleKey ?? rows[i].entry.id, example, play: prev.play + 1 }));
     if (!allowed(rows[i].entry)) unlock();
   }
   const move = (step: number) => jump(index + step);
@@ -190,7 +190,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
           })}
         </div>
         <div className="feed-count">
-          <span role="status">{rows.length} 条</span>
+          <span role="status">
+            {rows.length} {row?.exampleKey ? '条例句' : '条'}
+          </span>
           <button onClick={() => update(emptyFilters)}>
             <RotateCcw size={13} />
             清空
@@ -378,7 +380,7 @@ function Sequence({
   return (
     <aside className="feed-queue">
       <div className="feed-queue-title">
-        播放列表{' '}
+        {rows[0]?.exampleKey ? '例句列表' : '播放列表'}
         <span>
           {index + 1} / {rows.length}
         </span>
@@ -402,7 +404,7 @@ function Sequence({
           const cover = covers.get(first.sceneId);
           const open = expandedIndex === i && allowed(entry);
           return (
-            <div className="feed-item" key={entry.id}>
+            <div className="feed-item" key={row.exampleKey ?? entry.id}>
               <div className="feed-row" data-active={index === i}>
                 <button className="feed-entry" aria-current={index === i} onClick={() => jump(i)}>
                   <span className="feed-thumb">
@@ -414,12 +416,20 @@ function Sequence({
                     <b>
                       <Highlight text={first.displayExample || first.anchor_line || entry.text} q={q} />
                     </b>
-                    <small>
-                      <Highlight text={kitEntryForSense(entry, first).meaningZh} q={q} />
-                    </small>
-                    <span>
-                      <Highlight text={entry.text} q={q} />
-                    </span>
+                    {row.exampleKey ? (
+                      <small>
+                        {first.sceneId} · {first.titleZh}
+                      </small>
+                    ) : (
+                      <>
+                        <small>
+                          <Highlight text={kitEntryForSense(entry, first).meaningZh} q={q} />
+                        </small>
+                        <span>
+                          <Highlight text={entry.text} q={q} />
+                        </span>
+                      </>
+                    )}
                   </span>
                 </button>
                 {sources.length > 1 && (

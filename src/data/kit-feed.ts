@@ -4,7 +4,7 @@ import { kitEntryForSense } from './scene-kit-matches.ts';
 
 export const emptyFilters = { q: '', scene: '', need: '', level: '', side: '' };
 export type Filters = typeof emptyFilters;
-export type FeedRow = { entry: KitEntry; sources: KitOccurrence[] };
+export type FeedRow = { entry: KitEntry; sources: KitOccurrence[]; exampleKey?: string };
 export function levelGroup(level: string) {
   if (/^beginner/i.test(level)) return '入门';
   if (/^intermediate/i.test(level)) return '进阶';
@@ -70,6 +70,24 @@ export function filterFeed(entries: KitEntry[], levels: Map<string, string>, fil
   const { scene, need, level, side, q } = filters;
   const query = clean(q);
   const chinese = /\p{Script=Han}/u.test(query);
+  function eligibleSource(o: KitOccurrence) {
+    return (
+      (!scene || scene === o.collectionId || scene === o.sceneId) &&
+      (!level || levels.get(o.sceneId) === level)
+    );
+  }
+  // Resolve the headword before filtering. A filter that removes this entry
+  // must not cause unrelated sentence matches to replace its examples.
+  const direct = query && !chinese ? entries.filter((entry) => clean(entry.text) === query) : [];
+  if (direct.length) {
+    return direct.flatMap((entry) => {
+      if ((need && entry.function !== need) || (side && entry.speakerSide !== side)) return [];
+      return entry.occurrences.flatMap((source, i) => {
+        if (!eligibleSource(source)) return [];
+        return [{ entry, sources: [source], exampleKey: entry.id + ':' + i }];
+      });
+    });
+  }
   // Keep English matches at word boundaries, while accepting omitted spaces and punctuation.
   const startsWord = (text: string) => {
     const tokens =
@@ -85,11 +103,7 @@ export function filterFeed(entries: KitEntry[], levels: Map<string, string>, fil
       fuzzy ? !clean(text).includes(query) && Boolean(searchSpan(text, q, true)) : startsWord(text);
     for (const entry of entries) {
       if ((need && entry.function !== need) || (side && entry.speakerSide !== side)) continue;
-      const eligible = entry.occurrences.filter(
-        (o) =>
-          (!scene || scene === o.collectionId || scene === o.sceneId) &&
-          (!level || levels.get(o.sceneId) === level),
-      );
+      const eligible = entry.occurrences.filter(eligibleSource);
       if (!eligible.length) continue;
       if (!query) {
         rows.push({ entry, sources: eligible, rank: 0 });
@@ -111,7 +125,9 @@ export function filterFeed(entries: KitEntry[], levels: Map<string, string>, fil
       }
       if (rank < 3 || hits.length) rows.push({ entry, sources: [...hits, ...rest], rank });
     }
-    return rows.sort((a, b) => a.rank - b.rank);
+    return rows.sort(
+      (a, b) => a.rank - b.rank || (a.rank === 1 ? a.entry.text.length - b.entry.text.length : 0),
+    );
   }
   const exact = collect(false);
   return exact.length || !/^[a-z]{4,}$/.test(query) ? exact : collect(true);

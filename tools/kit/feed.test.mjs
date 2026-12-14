@@ -54,7 +54,7 @@ test('drawer order is stable and unclassified entries remain available', () => {
   ]);
 });
 test('queries rank titles first, handle English errors, punctuation, translations and examples', () => {
-  for (const q of ['HEALTH-Card', 'healthcard', 'helath card', 'healt card', 'healthh card', 'heolth card']) {
+  for (const q of ['helath card', 'healt card', 'healthh card', 'heolth card']) {
     assert.deepEqual(
       get({ q }).map((r) => r.entry.id),
       ['card', 'ask'],
@@ -97,7 +97,7 @@ test('English results exclude context, gloss and incidental word hits; rank titl
   const reversed = { ...request, occurrences: [shop, medical] };
   const rows = filterFeed([weak, cover, reversed, prefix, card], levels, {
     ...emptyFilters,
-    q: 'health card',
+    q: 'health car',
   });
   assert.deepEqual(
     rows.map((r) => r.entry.id),
@@ -109,4 +109,26 @@ test('English results exclude context, gloss and incidental word hits; rank titl
     ['cover'],
   );
   assert.equal(filterFeed([cover], levels, { ...emptyFilters, q: 'over' }).length, 0);
+});
+
+test('an exact English entry yields its examples alone, keeping unique keys and the parent access rule', () => {
+  const other = {
+    ...medical,
+    sceneId: 'SH',
+    collectionId: 'shop',
+    displayExample: 'Bring your health cards.',
+  };
+  const entry = { ...card, occurrences: [medical, other] };
+  const entries = [request, entry, { ...card, id: 'long', text: 'health card number' }];
+  for (const q of ['health card', 'HEALTH-Card', 'healthcard']) {
+    const rows = filterFeed(entries, levels, { ...emptyFilters, q });
+    assert.deepEqual(
+      rows.map((r) => r.sources),
+      [[medical], [other]],
+    );
+    assert.ok(rows.every((r) => r.entry === entry && r.exampleKey));
+    assert.equal(new Set(rows.map((r) => r.exampleKey)).size, 2);
+  }
+  assert.equal(filterFeed(entries, levels, { ...emptyFilters, q: 'health card', level: '进阶' }).length, 1);
+  assert.equal(filterFeed(entries, levels, { ...emptyFilters, q: 'health card', need: 'request' }).length, 0);
 });
