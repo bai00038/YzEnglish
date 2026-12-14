@@ -61,7 +61,7 @@ test('queries rank titles first, handle English errors, punctuation, translation
     );
   }
   assert.equal(get({ q: '医疗' })[0].entry, card);
-  assert.deepEqual(get({ q: 'may i see your' })[0].sources, [medical]);
+  assert.deepEqual(get({ q: 'may i see your' })[0].sources, [medical, shop]);
   assert.deepEqual(searchSpan('A Health-Card!', 'health card'), [2, 13]);
 });
 test('all constraints must hold on the same occurrence; count entries only once', () => {
@@ -84,4 +84,29 @@ test('a search hit outside the original trial stays locked and the member can pl
   assert.equal(canAccessKitEntry(c, hit, false), false);
   assert.equal(canAccessKitEntry(c, hit, true), true);
   assert.equal(canAccessKitEntry(c, c.expressions[9], false), true);
+});
+
+test('English results exclude context, gloss and incidental word hits; rank title prefixes before sentences', () => {
+  const cover = { ...card, kind: 'word', text: 'cover', id: 'cover', meaningZh: '承担' };
+  const weak = {
+    ...help,
+    meaningZh: 'health card',
+    occurrences: [{ ...shop, contextLine: medical.displayExample }],
+  };
+  const prefix = { ...card, id: 'prefix', text: 'Health cards for children' };
+  const reversed = { ...request, occurrences: [shop, medical] };
+  const rows = filterFeed([weak, cover, reversed, prefix, card], levels, {
+    ...emptyFilters,
+    q: 'health card',
+  });
+  assert.deepEqual(
+    rows.map((r) => r.entry.id),
+    ['card', 'prefix', 'ask'],
+  );
+  assert.deepEqual(rows[2].sources, [medical, shop]);
+  assert.deepEqual(
+    filterFeed([cover], levels, { ...emptyFilters, q: 'cover' }).map((r) => r.entry.id),
+    ['cover'],
+  );
+  assert.equal(filterFeed([cover], levels, { ...emptyFilters, q: 'over' }).length, 0);
 });

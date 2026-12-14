@@ -69,25 +69,47 @@ export function orderedEntries(catalogue: KitCatalogue) {
 export function filterFeed(entries: KitEntry[], levels: Map<string, string>, filters: Filters): FeedRow[] {
   const { scene, need, level, side, q } = filters;
   const query = clean(q);
+  const chinese = /\p{Script=Han}/u.test(query);
+  // Keep English matches at word boundaries, while accepting omitted spaces and punctuation.
+  const startsWord = (text: string) => {
+    const tokens =
+      text
+        .normalize('NFKC')
+        .toLowerCase()
+        .match(/[\p{L}\p{N}]+/gu) ?? [];
+    return tokens.some((_, i) => tokens.slice(i).join('').startsWith(query));
+  };
   function collect(fuzzy: boolean) {
     const rows: (FeedRow & { rank: number })[] = [];
+    const matches = (text: string) =>
+      fuzzy ? !clean(text).includes(query) && Boolean(searchSpan(text, q, true)) : startsWord(text);
     for (const entry of entries) {
       if ((need && entry.function !== need) || (side && entry.speakerSide !== side)) continue;
+      const eligible = entry.occurrences.filter(
+        (o) =>
+          (!scene || scene === o.collectionId || scene === o.sceneId) &&
+          (!level || levels.get(o.sceneId) === level),
+      );
+      if (!eligible.length) continue;
+      if (!query) {
+        rows.push({ entry, sources: eligible, rank: 0 });
+        continue;
+      }
+      if (chinese) {
+        const sources = eligible.filter((o) => clean(kitEntryForSense(entry, o).meaningZh).includes(query));
+        if (sources.length) rows.push({ entry, sources, rank: 0 });
+        continue;
+      }
       const title = clean(entry.text);
-      const match = (s: string) => (fuzzy ? Boolean(searchSpan(s, q, true)) : clean(s).includes(query));
-      const titleRank = !query || title === query ? 0 : match(entry.text) ? 1 : 3;
-      let rank = titleRank;
-      const sources = entry.occurrences.filter((o) => {
-        if (scene && scene !== o.collectionId && scene !== o.sceneId) return false;
-        if (level && levels.get(o.sceneId) !== level) return false;
-        if (titleRank < 3) return true;
-        if (match(kitEntryForSense(entry, o).meaningZh)) {
-          rank = 2;
-          return true;
-        }
-        return [o.displayExample, o.anchor_line, o.contextLine].some((s) => s && match(s));
-      });
-      if (sources.length) rows.push({ entry, sources, rank });
+      const rank = title === query ? 0 : title.startsWith(query) ? 1 : matches(entry.text) ? 2 : 3;
+      // A word is not a hit just because its example mentions the searched phrase.
+      if (rank === 3 && entry.kind === 'word') continue;
+      const hits: KitOccurrence[] = [],
+        rest: KitOccurrence[] = [];
+      for (const source of eligible) {
+        (matches(source.displayExample || source.anchor_line || '') ? hits : rest).push(source);
+      }
+      if (rank < 3 || hits.length) rows.push({ entry, sources: [...hits, ...rest], rank });
     }
     return rows.sort((a, b) => a.rank - b.rank);
   }

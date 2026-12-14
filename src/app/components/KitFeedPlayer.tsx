@@ -53,6 +53,8 @@ type Props = {
   next: boolean;
   move: (step: number) => void;
   changeExample: (index: number) => void;
+  expanded: boolean;
+  toggleExamples: () => void;
   rate: number;
   loop: boolean;
   changeRate: (value: number) => void;
@@ -73,6 +75,8 @@ export function KitFeedPlayer({
   next,
   move,
   changeExample,
+  expanded,
+  toggleExamples,
   rate,
   loop,
   changeRate,
@@ -144,9 +148,7 @@ export function KitFeedPlayer({
   useEffect(() => {
     if (clip !== undefined) void buffer.preload(clip?.src ?? '', row.sources[example + 1], nextCard);
   }, [clip, buffer, row, example, nextCard]);
-  const exampleText = source.displayExample || source.anchor_line || entry.text;
-  const line =
-    clip && !searchSpan(clip.text, q) && searchSpan(exampleText, q) ? exampleText : clip?.text || exampleText;
+  const line = source.displayExample || source.anchor_line || entry.text;
   const episode = source.slug || sceneSlug;
   const slug = '/scenes/' + episode;
   const guard = (event: React.MouseEvent) => {
@@ -192,14 +194,6 @@ export function KitFeedPlayer({
       </button>
       <div className="feed-copy">
         <div className="feed-transcript">
-          {source.contextLine && searchSpan(source.contextLine, q) && (
-            <p>
-              <Highlight text={source.contextLine} q={q} />
-            </p>
-          )}
-          <p className="feed-line">
-            <Highlight text={line} q={q} />
-          </p>
           <div className="feed-term">
             <strong>
               <Highlight text={entry.text} q={q} />
@@ -217,6 +211,10 @@ export function KitFeedPlayer({
           )}
           {row.sources.length > 1 && (
             <div>
+              <button className="feed-more" aria-expanded={expanded} onClick={toggleExamples}>
+                更多例句
+                <ChevronDown size={14} />
+              </button>
               <button aria-label="上一条例句" disabled={!example} onClick={() => changeExample(example - 1)}>
                 <ChevronLeft />
               </button>

@@ -16,6 +16,9 @@ import {
   type Filters,
   type FeedRow,
 } from '@/data/kit-feed';
+import { Dialog, DialogContent, DialogTitle } from '@/app/components/ui/dialog';
+import { useIsMobile } from '@/app/components/ui/use-mobile';
+import { kitEntryForSense } from '@/data/scene-kit-matches';
 import { MembershipUnlockModal } from '@/app/components/MembershipUnlockModal';
 import { KitFeedPlayer, Highlight } from '@/app/components/KitFeedPlayer';
 import { AsyncPageSkeleton } from '@/app/components/AsyncPageSkeleton';
@@ -44,7 +47,10 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     q: params.get('q') ?? '',
     scene: params.get('collection') ?? '',
   });
-  const [selection, select] = useState({ id: params.get('entry') ?? '', example: 0, play: false });
+  const [selection, select] = useState({ id: params.get('entry') ?? '', example: 0, play: 0 });
+  const mobile = useIsMobile();
+  const [expanded, setExpanded] = useState<string | null>(null);
+
   const [modal, setModal] = useState(false);
   const [rate, setRate] = useState(1);
   const [loop, setLoop] = useState(false);
@@ -61,6 +67,8 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     rows.findIndex((r) => r.entry.id === selection.id),
   );
   const row = rows[index];
+  const expandedIndex = rows.findIndex((r) => r.entry.id === expanded);
+  const expandedRow = rows[expandedIndex];
   const example = row?.sources[selection.example] ? selection.example : 0;
   const allowed = (entry: KitEntry) => canAccessKitEntry(catalogue, entry, isUnlocked);
   const locked = row && !allowed(row.entry);
@@ -75,11 +83,21 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   }, [buffer, locked, rows]);
   function update(patch: Partial<Filters>) {
     setFilters({ ...filters, ...patch });
-    select({ id: '', example: 0, play: false });
+    setExpanded(null);
+    select({ id: '', example: 0, play: 0 });
   }
-  function jump(i: number, example = 0) {
+  function toggleExamples(i: number) {
+    const entry = rows[i].entry;
+    if (!allowed(entry)) {
+      unlock();
+      return;
+    }
+    setExpanded(expanded === entry.id ? null : entry.id);
+  }
+  function jump(i: number, example = 0, fromList = false) {
     if (!rows[i]) return;
-    select({ id: rows[i].entry.id, example, play: true });
+    if (mobile || (i !== index && !fromList && expanded !== rows[i].entry.id)) setExpanded(null);
+    select((prev) => ({ id: rows[i].entry.id, example, play: prev.play + 1 }));
     if (!allowed(rows[i].entry)) unlock();
   }
   const move = (step: number) => jump(index + step);
@@ -216,7 +234,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                   ':' +
                   example +
                   ':' +
-                  row.sources[example].anchor_start
+                  row.sources[example].anchor_start +
+                  ':' +
+                  selection.play
                 }
                 sceneSlug={scenes.find((s) => s.externalId === row.sources[example].sceneId)?.slug}
                 row={row}
@@ -226,11 +246,13 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                 nextCard={next && allowed(next.entry) ? next.sources[0] : undefined}
                 unlocked={isUnlocked}
                 unlock={unlock}
-                autoPlay={selection.play && !modal}
+                autoPlay={selection.play > 0 && !modal}
                 previous={index > 0}
                 next={!!next}
                 move={move}
                 changeExample={(n) => jump(index, n)}
+                expanded={expandedIndex === index}
+                toggleExamples={() => toggleExamples(index)}
                 rate={rate}
                 loop={loop}
                 changeRate={setRate}
@@ -238,15 +260,82 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
               />
             )}
           </div>
-          <Sequence rows={rows} index={index} jump={jump} covers={covers} allowed={allowed} q={filters.q} />
+          <Sequence
+            expandedIndex={expandedIndex}
+            toggleExamples={toggleExamples}
+            example={example}
+            rows={rows}
+            index={index}
+            jump={jump}
+            covers={covers}
+            allowed={allowed}
+            q={filters.q}
+          />
         </div>
+      )}
+      {mobile && expandedRow && allowed(expandedRow.entry) && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setExpanded(null);
+          }}
+        >
+          <DialogContent
+            aria-describedby={undefined}
+            className="feed-sheet top-auto bottom-0 left-0 translate-x-0 translate-y-0 max-w-none sm:max-w-none rounded-t-3xl rounded-b-none border-none p-0 gap-0"
+          >
+            <DialogTitle className="px-5 py-4 pr-14">更多例句 · {expandedRow.entry.text}</DialogTitle>
+            <ExampleList
+              row={expandedRow}
+              q={filters.q}
+              selected={expandedIndex === index ? example : -1}
+              choose={(n) => jump(expandedIndex, n, true)}
+            />
+          </DialogContent>
+        </Dialog>
       )}
       <MembershipUnlockModal open={modal} onOpenChange={setModal} />
     </section>
   );
 }
 
+function ExampleList({
+  row,
+  q,
+  selected,
+  choose,
+}: {
+  row: FeedRow;
+  q: string;
+  selected: number;
+  choose: (n: number) => void;
+}) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = list.current;
+    if (el && el.scrollHeight > el.clientHeight)
+      el.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [selected]);
+  return (
+    <div ref={list} className="feed-examples">
+      {row.sources.map((source, n) => (
+        <button key={n} aria-current={n === selected} onClick={() => choose(n)}>
+          <span>
+            <Highlight text={source.displayExample || source.anchor_line || row.entry.text} q={q} />
+          </span>
+          <small>
+            {source.sceneId} · {source.titleZh}
+          </small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Sequence({
+  expandedIndex,
+  toggleExamples,
+  example,
   rows,
   index,
   jump,
@@ -256,7 +345,10 @@ function Sequence({
 }: {
   rows: FeedRow[];
   index: number;
-  jump: (i: number) => void;
+  jump: (i: number, example?: number, fromList?: boolean) => void;
+  example: number;
+  expandedIndex: number;
+  toggleExamples: (i: number) => void;
   covers: Map<string, string | undefined>;
   allowed: (entry: KitEntry) => boolean;
   q: string;
@@ -267,15 +359,22 @@ function Sequence({
   useEffect(() => {
     setLimit(36);
   }, [rows]);
+  const lastExpanded = useRef(-1);
   useEffect(() => {
     const el = list.current;
-    const current = el?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!el || !current) return;
+    const opening = expandedIndex !== -1 && expandedIndex !== lastExpanded.current;
+    lastExpanded.current = expandedIndex;
+    const item = el?.children[opening ? expandedIndex : index];
+    if (!el || !item) return;
+    const current =
+      (!opening && item.querySelector('.feed-examples [aria-current="true"]')) ||
+      item.querySelector('.feed-row');
+    if (!current) return;
     const a = el.getBoundingClientRect(),
       b = current.getBoundingClientRect();
-    if (b.top < a.top || b.bottom > a.bottom) el.scrollTop += b.top - a.top;
+    if (opening || b.top < a.top || b.bottom > a.bottom) el.scrollTop += b.top - a.top;
     if (b.left < a.left || b.right > a.right) el.scrollLeft += b.left - a.left;
-  }, [index, rows]);
+  }, [index, rows, example, expandedIndex]);
   return (
     <aside className="feed-queue">
       <div className="feed-queue-title">
@@ -297,24 +396,48 @@ function Sequence({
             setLimit(end + 36);
         }}
       >
-        {rows.slice(0, end).map(({ entry, sources }, i) => {
-          const cover = covers.get(sources[0].sceneId);
+        {rows.slice(0, end).map((row, i) => {
+          const { entry, sources } = row;
+          const first = sources[0];
+          const cover = covers.get(first.sceneId);
+          const open = expandedIndex === i && allowed(entry);
           return (
-            <button key={entry.id} aria-current={index === i} onClick={() => jump(i)}>
-              <span className="feed-thumb">
-                {cover && <img loading="lazy" src={cover} alt="" />}
-                <small>{i + 1}</small>
-              </span>
-              <span className="feed-label">
-                <b>
-                  <Highlight text={entry.text} q={q} />
-                </b>
-                <small>
-                  <Highlight text={entry.meaningZh} q={q} />
-                </small>
-              </span>
-              {!allowed(entry) && <LockKeyhole size={14} aria-label="会员专享" />}
-            </button>
+            <div className="feed-item" key={entry.id}>
+              <div className="feed-row" data-active={index === i}>
+                <button className="feed-entry" aria-current={index === i} onClick={() => jump(i)}>
+                  <span className="feed-thumb">
+                    {cover && <img loading="lazy" src={cover} alt="" />}
+                    <small>{i + 1}</small>
+                    {!allowed(entry) && <LockKeyhole size={15} aria-label="会员专享" />}
+                  </span>
+                  <span className="feed-label">
+                    <b>
+                      <Highlight text={first.displayExample || first.anchor_line || entry.text} q={q} />
+                    </b>
+                    <small>
+                      <Highlight text={kitEntryForSense(entry, first).meaningZh} q={q} />
+                    </small>
+                    <span>
+                      <Highlight text={entry.text} q={q} />
+                    </span>
+                  </span>
+                </button>
+                {sources.length > 1 && (
+                  <button className="feed-more" aria-expanded={open} onClick={() => toggleExamples(i)}>
+                    {open ? '收起例句' : '更多例句'}
+                    <ChevronDown size={13} />
+                  </button>
+                )}
+              </div>
+              {open && (
+                <ExampleList
+                  row={row}
+                  q={q}
+                  selected={index === i ? example : -1}
+                  choose={(n) => jump(i, n, true)}
+                />
+              )}
+            </div>
           );
         })}
       </div>
