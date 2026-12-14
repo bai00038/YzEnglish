@@ -2,7 +2,7 @@ import { isKitFeed } from '@/app/components/nav-utils';
 import { KitStudy } from '@/app/components/KitStudy';
 import { suggestEntries } from '@/data/kit-search';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { ChevronDown, LockKeyhole, RotateCcw, Search, X } from 'lucide-react';
 import { loadKitCatalogue, type KitCatalogue } from '@/data/kit';
 import { canPlayFeedRow } from '@/data/kit-trial';
@@ -30,6 +30,9 @@ const noScenes: ManifestScene[] = [];
 export function KitPage() {
   const [params] = useSearchParams();
   const immersive = isKitFeed(params);
+  const { key } = useLocation();
+  // Keep the selected example across a trip to the feed without navigating on each audio change.
+  const [study, setStudy] = useState({ key, index: 0 });
   const catalogue = useAsyncData(loadKitCatalogue, []);
   const scenes = useAsyncData(fetchManifestScenes, []);
   if (catalogue.error)
@@ -39,7 +42,10 @@ export function KitPage() {
       </div>
     );
   if (!catalogue.data) return <AsyncPageSkeleton label="加载锦囊库" video />;
-  if (!immersive) return <KitStudy catalogue={catalogue.data} />;
+  if (!immersive) return <KitStudy catalogue={catalogue.data} studyExample={{
+    index: study.key === key ? study.index : 0,
+    select: index => setStudy({ key, index }),
+  }} />;
   return <Feed catalogue={catalogue.data} scenes={scenes.data ?? noScenes} />;
 }
 

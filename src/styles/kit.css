@@ -98,6 +98,9 @@
 .kit-source-info > span { white-space: nowrap; }
 .kit-source-title { display: inline; }
 .kit-example-meta b { color: var(--kit-muted); font-weight: 600; }
+.kit-source-links { display: flex; flex: none; gap: 10px; margin-left: auto; }
+.kit-study.kit-card-page .kit-example-meta { flex-wrap: wrap; gap: 6px 10px; }
+.kit-study .kit-source-info { min-width: min(100%, 110px); }
 .kit-example-meta a { display: inline-flex; flex-shrink: 0; align-items: center; white-space: nowrap; margin-left: auto; font-weight: 700; color: var(--kit-green); }
 .kit-tap-hint { margin-top: 8px; font-size: 11px; color: #827b6b; }
 .kit-source-controls { margin-top: auto; padding-top: 22px; }

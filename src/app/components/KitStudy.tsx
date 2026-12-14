@@ -5,7 +5,7 @@ import { ViewModeSwitch } from "@/app/components/ViewModeSwitch";
 import { filterFeed, emptyFilters } from "@/data/kit-feed";
 import { KitEntryList } from "@/app/components/KitEntryList";
 import { PageSectionHeader } from "@/app/components/PageSectionHeader";
-import { EntryCardReview, KitPageLayout } from "@/app/components/KitEntryCard";
+import { EntryCardReview, KitPageLayout, type StudyExample } from "@/app/components/KitEntryCard";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { ArrowRight, ArrowRightLeft, BookOpen, LockKeyhole, Search, X } from "lucide-react";
@@ -24,7 +24,7 @@ function KitSearch({ value, onChange, label }: { value: string; onChange: (value
     <button type="submit" className="kit-search-submit">搜索</button></form>;
 }
 
-export function KitStudy({ catalogue }: { catalogue: KitCatalogue }) {
+export function KitStudy({ catalogue, studyExample }: { catalogue: KitCatalogue; studyExample: StudyExample }) {
   const { isUnlocked } = useMembershipAccess();
   const [modalOpen, setModalOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -211,6 +211,7 @@ export function KitStudy({ catalogue }: { catalogue: KitCatalogue }) {
       <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，解锁全部条目</button>
     </div> : <>
       <EntryCardReview onRequestUnlock={() => { stopKitAudio(); setModalOpen(true); }} current={current} previous={entries[selectedIndex - 1]} next={entries[selectedIndex + 1]}
+        studyExample={studyExample}
         audioOnly allowExampleAudio={!currentLocked} index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir}
         previousLocked={Boolean(entries[selectedIndex - 1] && !canAccessKitEntry(catalogue, entries[selectedIndex - 1], isUnlocked))}
         nextLocked={Boolean(entries[selectedIndex + 1] && !canAccessKitEntry(catalogue, entries[selectedIndex + 1], isUnlocked))} />
