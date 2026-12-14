@@ -23,7 +23,7 @@ import {
   syncExampleControls,
   useKitAudio,
 } from '@/data/kit-audio';
-import type { VideoBuffer } from '@/data/kit-video';
+import { ClipAccessDenied, type VideoBuffer } from '@/data/kit-video';
 
 const rates = [0.8, 1, 1.2];
 
@@ -84,6 +84,7 @@ export function KitFeedPlayer({
   const source = row.source;
   const entry = kitEntryForSense(row.entry, source);
   const [clip, setClip] = useState<{ src: string; text: string } | null>();
+  const [denied, setDenied] = useState(false);
   const [playing, setPlaying] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const controls = useRef({ rate, loop, onEnded: advance });
@@ -110,7 +111,9 @@ export function KitFeedPlayer({
     let disposed = false;
     let url: string | undefined;
     if (autoPlay) intent.current = kitPlaybackIntent();
-    void buffer.load(source).then((result) => {
+    setDenied(false);
+    setClip(undefined);
+    void buffer.load(source, nextExample, nextCard).then((result) => {
       if (disposed) return;
       if (!result) {
         fallback();
@@ -118,6 +121,13 @@ export function KitFeedPlayer({
       }
       if (result.blob) url = URL.createObjectURL(result.blob);
       setClip({ src: url ?? result.url, text: result.text });
+    }).catch(error => {
+      if (disposed) return;
+      if (error instanceof ClipAccessDenied) {
+        intent.current = undefined;
+        setDenied(true);
+        unlock();
+      } else fallback();
     });
     return () => {
       disposed = true;
@@ -126,6 +136,7 @@ export function KitFeedPlayer({
     };
   }, [source, buffer]);
   function play() {
+    if (denied) return unlock();
     if (clip === undefined) {
       intent.current = kitPlaybackIntent();
       return;
@@ -162,13 +173,15 @@ export function KitFeedPlayer({
   };
   return (
     <article className="feed-card">
-      <button className="feed-screen" aria-label={active ? '暂停' : '播放原声'} onClick={() => play()}>
-        {clip === undefined ? (
+      <button className="feed-screen" onContextMenu={event => event.preventDefault()} aria-label={denied ? '输入会员码解锁' : active ? '暂停' : '播放原声'} onClick={() => play()}>
+        {denied ? <span>输入会员码解锁</span> : clip === undefined ? (
           <LoaderCircle className="animate-spin" aria-label="加载片段" />
         ) : clip ? (
           <video
             ref={video}
             src={clip.src}
+            controlsList="nodownload"
+            disablePictureInPicture
             playsInline
             preload="auto"
             loop={loop}

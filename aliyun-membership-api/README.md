@@ -2,6 +2,17 @@
 
 This service is designed for Alibaba Cloud Function Compute. It keeps membership-code validation and OSS signing out of the browser.
 
+## 沉浸刷片段签名与打包
+
+在站点根目录安装开发依赖。将 API 源码和依赖复制到单独的打包目录后，**压缩前必须执行**以下命令。它将前端共用的筛选、排序和试用规则编译进函数包，直接压缩源码会缺少这些模块。源码测试使用支持 TypeScript 的 Node 22.18+ 或 24。
+
+```sh
+node aliyun-membership-api/scripts/build-clip-signing.cjs "$PACKAGE_DIR/src"
+(cd "$PACKAGE_DIR" && node -e "require('./src/app.cjs')")
+```
+
+沉浸刷向 `POST /v1/content/sign` 提交 `exampleKeys`（最多三个条目 ID 与原始例句下标组成的键，如 `expression-let-me:1`）和 `filters`（q、scene、need、level、side）。函数从 OSS 读取目录、必要的难度清单和片段索引，按筛选后例句位置校验前十条与三集例外。超限匿名请求整批返回 401。成功时 `assets` 按键返回片段信息与 600 秒签名，缺片为 null。签名 URL 不应写入日志。OSS 权限由站点所有者单独切换。
+
 ## Endpoints
 
 - `GET /health`

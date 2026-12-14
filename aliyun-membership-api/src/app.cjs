@@ -1,3 +1,4 @@
+const { createClipSigning } = require('./clip-signing.cjs');
 const { validateChange, publicLearning } = require("./learning.cjs");
 const { cookie, json, parseCookies, readJsonBody } = require("./http.cjs");
 const { keyedHash, normalizeCode, randomId, signSession, verifySession } = require("./security.cjs");
@@ -43,6 +44,7 @@ function membershipSummary(record) {
 }
 
 function createApp({ repository, objectSigner, ebookSigner, config, now = () => Date.now(), rateLimiter = new RuntimeRateLimiter() }) {
+  const signClips = createClipSigning({ objectSigner, authenticate, renewedSessionCookie, now });
   const allowedOrigins = new Set(config.allowedOrigins ?? []);
   const SESSION_COOKIE = `${config.cookiePrefix || 'yz_member'}_session`;
   const DEVICE_COOKIE = `${config.cookiePrefix || 'yz_member'}_device`;
@@ -221,6 +223,15 @@ function createApp({ repository, objectSigner, ebookSigner, config, now = () => 
       }, cors);
       response.headers["Set-Cookie"] = [renewedSessionCookie(auth)];
       return response;
+    }
+
+    if (method === "POST" && ["/v1/content/sign", "/v1/content/sign-batch"].includes(path)) {
+      let body;
+      try { body = readJsonBody(request); } catch { return json(400, { error: "invalid_request" }, cors); }
+      if (body?.exampleKeys !== undefined || body?.objectKey?.startsWith?.("content/video-clips/") ||
+          (Array.isArray(body?.objectKeys) && body.objectKeys.some(k => typeof k === "string" && k.startsWith("content/video-clips/")))) {
+        return signClips(request, body, cors);
+      }
     }
 
     if (path === "/v1/content/sign-batch" && method === "POST") {

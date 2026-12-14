@@ -4,8 +4,8 @@ import { suggestEntries } from '@/data/kit-search';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ChevronDown, LockKeyhole, RotateCcw, Search, X } from 'lucide-react';
-import { loadKitCatalogue, type KitCatalogue, type KitEntry } from '@/data/kit';
-import { canAccessKitEntry } from '@/data/kit-access';
+import { loadKitCatalogue, type KitCatalogue } from '@/data/kit';
+import { canPlayFeedRow } from '@/data/kit-trial';
 import { useMembershipAccess } from '@/data/membership';
 import { useAsyncData } from '@/data/useAsyncData';
 import { fetchManifestScenes, manifestEntryToScene, type ManifestScene } from '@/data/oss-content';
@@ -57,7 +57,6 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   const [modal, setModal] = useState(false);
   const [rate, setRate] = useState(1);
   const [loop, setLoop] = useState(false);
-  const [buffer] = useState(createVideoBuffer);
   const entries = useMemo(() => orderedEntries(catalogue), [catalogue]);
   const levels = useMemo(() => new Map(scenes.map((s) => [s.externalId, levelGroup(s.level)])), [scenes]);
   const covers = useMemo(
@@ -65,6 +64,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     [scenes],
   );
   const rows = useMemo(() => filterFeed(entries, levels, filters), [entries, levels, filters]);
+  const buffer = useMemo(() => createVideoBuffer({
+    rows, filters, api: (import.meta.env.VITE_MEMBERSHIP_API_URL ?? '').replace(/\/+$/, ''),
+  }), [rows, filters, isUnlocked]);
   const suggestions = useMemo(() => {
     if (rows.length || !filters.q.trim()) return [];
     const eligible = filterFeed(entries, levels, { ...filters, q: '' });
@@ -75,12 +77,12 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     rows.findIndex((r) => r.exampleKey === selection.id || r.entry.id === selection.id),
   );
   const row = rows[index];
-  const allowed = (entry: KitEntry) => canAccessKitEntry(catalogue, entry, isUnlocked);
-  const locked = row && !allowed(row.entry);
+  const allowed = (i: number) => canPlayFeedRow(i, rows[i].source.sceneId, isUnlocked);
+  const locked = row && !allowed(index);
   const next = rows[index + 1];
   // Only natural playback wraps. A single result repeats via the loop control.
   const autoIndex = next ? index + 1 : 0;
-  const canAdvance = rows.length > 1 && !modal && allowed(rows[autoIndex].entry);
+  const canAdvance = rows.length > 1 && !modal;
   const nextExample = next?.entry === row?.entry ? next : undefined;
   const nextCardIndex = rows.findIndex((r, i) => i > index && r.entry.id !== row.entry.id);
   const nextCard = rows[nextCardIndex];
@@ -93,6 +95,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   useEffect(() => {
     if (locked || !rows.length) buffer.clear();
   }, [buffer, locked, rows]);
+  useEffect(() => {
+    if (locked) setModal(true);
+  }, [locked, row?.exampleKey]);
   function update(patch: Partial<Filters>) {
     if (patch.q !== undefined) setDraft(patch.q);
     setFilters({ ...filters, ...patch });
@@ -101,7 +106,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   function jump(i: number) {
     if (!rows[i]) return;
     select((prev) => ({ id: rows[i].exampleKey, play: prev.play + 1 }));
-    if (!allowed(rows[i].entry)) unlock();
+    if (!allowed(i)) unlock();
   }
   const move = (step: number) => jump(index + step);
   const touch = useRef<[number, number] | null>(null);
@@ -223,7 +228,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                   <strong>
                     <Highlight q={filters.q} text={row.entry.text} />
                   </strong>
-                  <span>每类前 10 条可免费体验</span>
+                  <span>当前结果前 10 条例句可免费体验</span>
                   <b>输入会员码解锁</b>
                 </button>
                 <FeedControls previous={index > 0} next={!!next} move={move} skipEntry={skipEntry} />
@@ -235,8 +240,8 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                 row={row}
                 q={filters.q}
                 buffer={buffer}
-                nextExample={nextExample?.source}
-                nextCard={nextCard && allowed(nextCard.entry) ? nextCard.source : undefined}
+                nextExample={nextExample && allowed(index + 1) ? nextExample.source : undefined}
+                nextCard={nextCard && allowed(nextCardIndex) ? nextCard.source : undefined}
                 unlocked={isUnlocked}
                 unlock={unlock}
                 autoPlay={selection.play > 0 && !modal}
@@ -272,7 +277,7 @@ function Sequence({
   index: number;
   jump: (i: number) => void;
   covers: Map<string, string | undefined>;
-  allowed: (entry: KitEntry) => boolean;
+  allowed: (index: number) => boolean;
   q: string;
 }) {
   const list = useRef<HTMLDivElement>(null);
@@ -322,7 +327,7 @@ function Sequence({
                   <span className="feed-thumb">
                     {cover && <img loading="lazy" src={cover} alt="" />}
                     <small>{i + 1}</small>
-                    {!allowed(entry) && <LockKeyhole size={15} aria-label="会员专享" />}
+                    {!allowed(i) && <LockKeyhole size={15} aria-label="会员专享" />}
                   </span>
                   <span className="feed-label">
                     <b>

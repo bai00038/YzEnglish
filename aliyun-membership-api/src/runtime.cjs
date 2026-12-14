@@ -17,6 +17,10 @@ function createRuntime(env = process.env) {
     ? new OssMembershipRepository(membershipClient, config.membershipDataPrefix)
     : new MemoryMembershipRepository();
   const objectSigner = {
+    async readJson(key) {
+      const response = await contentClient.get(key, { timeout: 5000 });
+      return JSON.parse(response.content.toString('utf8'));
+    },
     async sign(objectKey, ttl) {
       if (!contentClient) throw new Error("OSS signing is unavailable in memory mode");
       return contentClient.signatureUrlV4("GET", ttl, {}, objectKey);
