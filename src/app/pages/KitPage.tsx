@@ -233,7 +233,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                 changeExample={(n) => jump(index, n)}
                 rate={rate}
                 loop={loop}
-                changeRate={() => setRate(rate === 1 ? 0.75 : rate === 0.75 ? 0.5 : 1)}
+                changeRate={setRate}
                 toggleLoop={() => setLoop(!loop)}
               />
             )}

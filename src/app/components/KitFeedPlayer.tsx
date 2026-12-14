@@ -6,10 +6,9 @@ import {
   ChevronRight,
   Headphones,
   LoaderCircle,
-  Pause,
   Play,
   Repeat,
-  RotateCcw,
+  ChevronDown,
   Volume2,
 } from 'lucide-react';
 import type { FeedRow } from '@/data/kit-feed';
@@ -26,8 +25,6 @@ import {
   useKitAudio,
 } from '@/data/kit-audio';
 import type { VideoBuffer } from '@/data/kit-video';
-import { KitLearningActions } from './KitLearningActions';
-import { PhraseAudioButton } from './PhraseAudioButton';
 
 export function Highlight({ text, q }: { text: string; q: string }) {
   const span = searchSpan(text, q, true);
@@ -58,7 +55,7 @@ type Props = {
   changeExample: (index: number) => void;
   rate: number;
   loop: boolean;
-  changeRate: () => void;
+  changeRate: (value: number) => void;
   toggleLoop: () => void;
 };
 
@@ -122,24 +119,22 @@ export function KitFeedPlayer({
       if (url) URL.revokeObjectURL(url);
     };
   }, [source, buffer]);
-  function play(restart = false) {
+  function play() {
     if (clip === undefined) {
       intent.current = kitPlaybackIntent();
       return;
     }
     if (!clip) {
-      if (restart) stopKitAudio();
       playAudio();
       return;
     }
     const el = video.current;
     if (!el) return;
-    if (!restart && !el.paused) {
+    if (!el.paused) {
       intent.current = undefined;
       el.pause();
       return;
     }
-    if (restart) el.currentTime = 0;
     playKitVideo(el, fallback);
     intent.current = kitPlaybackIntent();
   }
@@ -196,24 +191,24 @@ export function KitFeedPlayer({
         {audioActive && <small>{audio.error || (audio.loading ? '加载原声…' : '正在播放 · 点击暂停')}</small>}
       </button>
       <div className="feed-copy">
-        {source.contextLine && searchSpan(source.contextLine, q) && (
-          <p>
-            <Highlight text={source.contextLine} q={q} />
+        <div className="feed-transcript">
+          {source.contextLine && searchSpan(source.contextLine, q) && (
+            <p>
+              <Highlight text={source.contextLine} q={q} />
+            </p>
+          )}
+          <p className="feed-line">
+            <Highlight text={line} q={q} />
           </p>
-        )}
-        <p className="feed-line">
-          <Highlight text={line} q={q} />
-        </p>
-        <div className="feed-term">
-          <strong>
-            <Highlight text={entry.text} q={q} />
-          </strong>
-          <PhraseAudioButton text={entry.text} audioUrl={entry.audioUrl} />
-          <KitLearningActions iconOnly entryId={entry.id} sceneId={source.sceneId} onRequestUnlock={unlock} />
+          <div className="feed-term">
+            <strong>
+              <Highlight text={entry.text} q={q} />
+            </strong>
+            <span className="feed-meaning">
+              <Highlight text={entry.meaningZh} q={q} />
+            </span>
+          </div>
         </div>
-        <p className="feed-meaning">
-          <Highlight text={entry.meaningZh} q={q} />
-        </p>
         <div className="feed-origin">
           {episode && (
             <Link to={slug} onClick={guard}>
@@ -225,7 +220,7 @@ export function KitFeedPlayer({
               <button aria-label="上一条例句" disabled={!example} onClick={() => changeExample(example - 1)}>
                 <ChevronLeft />
               </button>
-              {example + 1} / {row.sources.length}
+              例句 {example + 1}/{row.sources.length}
               <button
                 aria-label="下一条例句"
                 disabled={example + 1 === row.sources.length}
@@ -253,13 +248,20 @@ export function KitFeedPlayer({
               <ChevronLeft />
               上一个
             </button>
-            <button onClick={() => play(true)}>
-              <RotateCcw />
-              重播
-            </button>
-            <button onClick={changeRate} aria-label={'倍速 ' + rate + 'x'}>
-              {rate}x
-            </button>
+            <label className="feed-rate">
+              <select
+                aria-label="倍速"
+                value={rate}
+                onChange={(event) => changeRate(Number(event.target.value))}
+              >
+                {[0.5, 0.75, 1, 1.25, 1.5].map((speed) => (
+                  <option key={speed} value={speed}>
+                    {speed}x
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} />
+            </label>
             <button aria-pressed={loop} onClick={toggleLoop}>
               <Repeat />
               循环
