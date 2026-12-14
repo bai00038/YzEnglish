@@ -421,9 +421,29 @@
 
 .kit-filter-count { font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
 
-.kit-entry-buttons { display: inline-flex; flex: none; align-items: center; gap: 6px; }
+.kit-entry-buttons { display: inline-flex; flex: none; align-items: center; margin: -4px -4px -4px 0; }
 .kit-save-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--kit-line); color: var(--kit-green); border-radius: 50%; }
 .kit-save-icon[aria-pressed="true"] { opacity: 1; background: #eaf4d3; border-color: transparent; }
+/* Keep each 36px circle inside its own non-overlapping 44px touch target. */
+.kit-entry-buttons button:is(.phrase-audio-button, .kit-save-icon) {
+  position: relative;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border-width: 0;
+  background-clip: content-box;
+}
+.kit-entry-buttons button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid;
+  border-color: inherit;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.kit-entry-buttons svg > * { vector-effect: non-scaling-stroke; stroke-width: 1.6px; }
 .kit-example.has-video { display: block; padding: 0; overflow: hidden; }
 .kit-example.has-video .kit-example-meta { margin: 0; padding: 8px 12px 10px; gap: 8px; }
 .kit-video { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 300px; background: #18241e; color: white; }
