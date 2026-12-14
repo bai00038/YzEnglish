@@ -175,7 +175,7 @@ export function KitFeedPlayer({
         ) : (
           <span className="feed-quote">
             <Volume2 />
-            {line}
+            <Highlight text={line} q={q} expression={entry.text} />
           </span>
         )}
         {clip && !playing && (
@@ -183,7 +183,11 @@ export function KitFeedPlayer({
             <Play size={25} fill="currentColor" />
           </span>
         )}
-        {clip && <span className="feed-caption">{clip.text}</span>}
+        {clip && (
+          <span className="feed-caption">
+            <Highlight text={clip.text} q={q} expression={entry.text} />
+          </span>
+        )}
         {audioActive && <small>{audio.error || (audio.loading ? '加载原声…' : '正在播放 · 点击暂停')}</small>}
       </button>
       <div className="feed-copy">

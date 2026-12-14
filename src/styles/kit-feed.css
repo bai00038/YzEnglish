@@ -38,6 +38,7 @@
 .feed-screen video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .feed-play {display:grid;place-items:center;position:absolute;width:60px;height:60px;border-radius:50%;background:#101a167a;border:1px solid #ffffffb0;backdrop-filter:blur(5px)}
 .feed-caption {position:absolute;bottom:5%;inset-inline:4%;font-weight:600;font-size:clamp(16px,1.55vw,24px);line-height:1.32;text-shadow:0 1px 3px black,0 1px 9px black,0 0 2px black;text-wrap:balance}
+.feed-screen mark {background:transparent;color:#c8f169;text-shadow:inherit}
 .feed-quote,.feed-lock {display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 7%;background:#163f31}
 .feed-quote {font:500 clamp(16px,2vw,28px)/1.4 Georgia,serif;background:none}
 .feed-screen small {position:absolute;bottom:5%;font-size:12px}
