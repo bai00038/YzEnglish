@@ -1,11 +1,21 @@
+import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import { useMembershipAccess } from '@/data/membership';
 import { addMistake, useMemberLearning } from '@/data/member-learning';
 
-export function KitLearningActions({ entryId, sceneId = null }: { entryId: string; sceneId?: string | null }) {
+export function KitLearningActions({ entryId, sceneId = null, iconOnly = false, onRequestUnlock }: { onRequestUnlock?: () => void; iconOnly?: boolean; entryId: string; sceneId?: string | null }) {
   const { isUnlocked } = useMembershipAccess();
   const { notebook: mistakes, ready, unsupported } = useMemberLearning();
-  if (!isUnlocked) return null;
-  const saved = mistakes.some(item => item.entryId === entryId);
+  if (!isUnlocked && !(iconOnly && onRequestUnlock)) return null;
+  const saved = isUnlocked && mistakes.some(item => item.entryId === entryId);
+  if (iconOnly) {
+    const label = isUnlocked && unsupported ? '错题本即将开通' : saved ? '已加入错题本' : '加入错题本';
+    const Icon = saved ? BookmarkCheck : BookmarkPlus;
+    return <button type="button" className="kit-save-icon" aria-label={label} title={label}
+      disabled={isUnlocked && (unsupported || !ready || saved)} aria-pressed={saved}
+      onClick={isUnlocked ? () => addMistake(entryId, 'manual', sceneId) : onRequestUnlock}>
+      <Icon size={20} aria-hidden="true" />
+    </button>;
+  }
   if (unsupported) return <div className="kit-learning-actions" onClick={event => event.stopPropagation()}>
     <button type="button" disabled title="生词本即将开通">单词本即将开通</button>
   </div>;

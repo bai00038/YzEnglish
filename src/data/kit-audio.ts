@@ -4,6 +4,7 @@ import { fetchEpisodeDetail, fetchManifestScenes } from "./oss-content";
 import { requestProtectedAssetUrl, SECURE_MEMBERSHIP_ENABLED } from "./membership";
 import { connectTtsBoost } from './tts-volume';
 
+let activeVideo: HTMLVideoElement | null = null;
 let player: HTMLAudioElement | null = null;
 let boostContext: AudioContext | null = null;
 let disconnectBoost: (() => void) | null = null;
@@ -30,6 +31,8 @@ function update(id = "", loading = false, error = "") {
 
 export function stopKitAudio() {
   request += 1;
+  activeVideo?.pause();
+  activeVideo = null;
   if (frame !== null) cancelAnimationFrame(frame);
   frame = null;
   disconnectBoost?.();
@@ -41,6 +44,21 @@ export function stopKitAudio() {
   }
   player = null;
   update();
+}
+
+// A later tap (including TTS) supersedes any pending source change.
+export function kitPlaybackIntent() {
+  const token = request;
+  return () => token === request;
+}
+
+export function playKitVideo(video: HTMLVideoElement, onFailure: () => void) {
+  stopKitAudio();
+  activeVideo = video;
+  const current = kitPlaybackIntent();
+  void video.play().catch(error => {
+    if (current() && video.isConnected && error.name !== 'NotAllowedError' && error.name !== 'AbortError') onFailure();
+  });
 }
 
 function startRequest(id: string, interruptMedia = true) {

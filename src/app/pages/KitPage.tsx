@@ -7,7 +7,7 @@ import { KitEntryList } from "@/app/components/KitEntryList";
 import { PageHeading } from "@/app/components/PageHeading";
 import { PageSectionHeader } from "@/app/components/PageSectionHeader";
 import { EntryCardReview, KitPageLayout } from "@/app/components/KitEntryCard";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { ArrowRight, ArrowRightLeft, BookOpen, LockKeyhole, Search, X } from "lucide-react";
 import { useMembershipAccess } from "@/data/membership";
@@ -57,7 +57,7 @@ export function KitPage() {
     return () => { cancelled = true; };
   }, [attempt]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     stopKitAudio();
     setQuery("");
     return stopKitAudio;
@@ -114,6 +114,8 @@ export function KitPage() {
     setParams(next); setSlideDir(0);
   }
 
+  const playOnMove = useRef<string | null>(null);
+  useEffect(() => { playOnMove.current = null; }, [location.key]);
   const [slideDir, setSlideDir] = useState(0);
   const wheelLock = useRef(0);
   const wheelAcc = useRef(0);
@@ -129,7 +131,11 @@ export function KitPage() {
   }
   function moveEntry(delta: number) {
     const next = entries[selectedIndex + delta];
-    if (next) { setSlideDir(delta); openEntry(next); }
+    if (next) {
+      playOnMove.current = catalogue && canAccessKitEntry(catalogue, next, isUnlocked) ? next.id : null;
+      setSlideDir(delta);
+      openEntry(next);
+    }
   }
   useEffect(() => {
     if (isHome || listMode || modalOpen || currentLocked) return;
@@ -163,16 +169,18 @@ export function KitPage() {
     return () => window.removeEventListener("wheel", onWheel);
   }, [entries, selectedIndex, isHome, listMode, isUnlocked, catalogue, modalOpen, currentLocked]);
 
+  const studying = !isHome && !listMode;
+  const layoutClass = studying ? "section-page async-page-shell kit-study" : "section-page async-page-shell";
   if (loadError) return <section className="kit-page"><p role="alert">锦囊库加载失败，请重试。</p>
     <button className="kit-primary is-pill" onClick={() => setAttempt(value => value + 1)}>重新加载</button></section>;
-  if (!catalogue) return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page async-page-shell"><AsyncPageSkeleton label="正在加载锦囊库…" /></KitPageLayout>;
+  if (!catalogue) return <KitPageLayout home={isHome} cardMode={studying} className={layoutClass}><AsyncPageSkeleton label="正在加载锦囊库…" /></KitPageLayout>;
 
   const changeView = (nextListMode: boolean) => {
     const next = new URLSearchParams(params);
     if (nextListMode) next.set("view", "list"); else next.delete("view");
     setParams(next);
   };
-  return <KitPageLayout home={isHome} cardMode={!isHome && !listMode} className="section-page async-page-shell">
+  return <KitPageLayout home={isHome} cardMode={studying} className={layoutClass}>
     <PageSectionHeader title={isHome ? '锦囊库' : title} subtitle={isHome ? 'Survival Kit' : undefined}
       back={isHome ? undefined : { to: '/kit', label: '返回锦囊库' }}
       description={isHome ? `共 ${kitCatalogueCount(catalogue)} 条 · 表达 ${catalogue.expressions.length} / 固定搭配 ${catalogue.chunks.length} / 单词 ${catalogue.words.length}` : `${kind === 'expression' ? '表达＝句式' : kind === 'chunk' ? '固定搭配＝词伙' : '单词'} · ${collection?.titleEn || kindEnglish} · 共 ${entries.length} 条`}
@@ -213,8 +221,8 @@ export function KitPage() {
       <LockKeyhole size={34} /><p>每类前 {KIT_FREE_ENTRIES_PER_KIND} 条可免费体验，输入会员码解锁这个条目。</p>
       <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，解锁全部条目</button>
     </div> : <>
-      <EntryCardReview current={current} previous={entries[selectedIndex - 1]} next={entries[selectedIndex + 1]}
-        allowExampleAudio={!currentLocked} index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir}
+      <EntryCardReview onRequestUnlock={() => { stopKitAudio(); setModalOpen(true); }} current={current} previous={entries[selectedIndex - 1]} next={entries[selectedIndex + 1]}
+        autoPlayVideo={playOnMove.current === current.id} allowExampleAudio={!currentLocked} index={selectedIndex} total={entries.length} onMove={moveEntry} slideDir={slideDir}
         previousLocked={Boolean(entries[selectedIndex - 1] && !canAccessKitEntry(catalogue, entries[selectedIndex - 1], isUnlocked))}
         nextLocked={Boolean(entries[selectedIndex + 1] && !canAccessKitEntry(catalogue, entries[selectedIndex + 1], isUnlocked))} />
       </>}
