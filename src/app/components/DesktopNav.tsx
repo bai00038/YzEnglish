@@ -1,3 +1,5 @@
+import { ChevronDown } from "lucide-react";
+import { KitNavMenu } from "./KitNavMenu";
 import { useMessages } from "@/data/messages";
 import { Link, useLocation } from "react-router";
 import { isNavActive } from "@/app/components/nav-utils";
@@ -17,12 +19,19 @@ export function DesktopNav() {
         </Link>
 
         <div className="ml-auto hidden items-center gap-1 text-[15px] font-medium text-[#666] lg:flex xl:gap-2 xl:text-[16px]">
-          {([['/', '首页'], ['/explore', '场景库'], ['/kit', '锦囊库'], ['/my-learning', '我的学习']] as [string, string][]).map(([path, label]) => (
-            <Link key={path} to={path}
-              className={`relative rounded-full px-4 py-2.5 transition-colors xl:px-5 xl:py-3 ${isNavActive(pathname, path, search) ? 'bg-secondary font-semibold text-[#0F3527]' : 'hover:bg-secondary hover:text-foreground'}`}>
+          {([['/', '首页'], ['/explore', '场景库'], ['/kit', '锦囊库'], ['/my-learning', '我的学习']] as [string, string][]).map(([path, label]) => {
+            const style = `relative rounded-full px-4 py-2.5 transition-colors xl:px-5 xl:py-3 ${isNavActive(pathname, path, search) ? 'bg-secondary font-semibold text-[#0F3527]' : 'hover:bg-secondary hover:text-foreground'}`;
+            if (path === "/kit") return (
+              <KitNavMenu key={path}>
+                <button type="button" className={`${style} flex items-center gap-1 cursor-pointer [&[aria-expanded=true]>svg]:rotate-180`}>
+                  {label}<ChevronDown size={15} className="transition-transform" aria-hidden />
+                </button>
+              </KitNavMenu>
+            );
+            return <Link key={path} to={path} className={style}>
               {label}{path === "/my-learning" && hasUnread && <span className="learning-dot" aria-label="有未读消息" />}
-            </Link>
-          ))}
+            </Link>;
+          })}
         </div>
         {!isUnlocked && <Link to="/membership" className="ml-auto shrink-0 whitespace-nowrap rounded-full border border-accent bg-accent px-3 py-2 text-[12px] font-semibold text-primary transition-[filter] hover:brightness-95 sm:px-4 sm:text-sm lg:ml-1 lg:py-2.5 lg:text-[15px] xl:px-5 xl:py-3 xl:text-[16px]">开通会员</Link>}
       </div>

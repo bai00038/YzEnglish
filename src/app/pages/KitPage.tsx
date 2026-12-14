@@ -1,3 +1,4 @@
+import { isKitFeed } from '@/app/components/nav-utils';
 import { KitStudy } from '@/app/components/KitStudy';
 import { suggestEntries } from '@/data/kit-search';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -27,25 +28,8 @@ import '@/styles/kit-feed.css';
 
 const noScenes: ManifestScene[] = [];
 export function KitPage() {
-  const [params, setParams] = useSearchParams();
-  const immersive = params.get('mode') === 'feed' || params.has('q');
-  function switchMode(feed: boolean) {
-    if (feed === immersive) return;
-    stopKitAudio();
-    const next = new URLSearchParams(params);
-    if (feed) next.set('mode', 'feed');
-    else {
-      next.delete('mode');
-      next.delete('q');
-    }
-    setParams(next);
-  }
-  const modes = (
-    <div className="kit-modes" role="group" aria-label="学习模式">
-      <button aria-pressed={!immersive} onClick={() => switchMode(false)}>系统学</button>
-      <button aria-pressed={immersive} onClick={() => switchMode(true)}>沉浸刷</button>
-    </div>
-  );
+  const [params] = useSearchParams();
+  const immersive = isKitFeed(params);
   const catalogue = useAsyncData(loadKitCatalogue, []);
   const scenes = useAsyncData(fetchManifestScenes, []);
   if (catalogue.error)
@@ -55,11 +39,11 @@ export function KitPage() {
       </div>
     );
   if (!catalogue.data) return <AsyncPageSkeleton label="加载锦囊库" video />;
-  if (!immersive) return <KitStudy catalogue={catalogue.data}>{modes}</KitStudy>;
-  return <Feed catalogue={catalogue.data} scenes={scenes.data ?? noScenes}>{modes}</Feed>;
+  if (!immersive) return <KitStudy catalogue={catalogue.data} />;
+  return <Feed catalogue={catalogue.data} scenes={scenes.data ?? noScenes} />;
 }
 
-function Feed({ catalogue, scenes, children }: { catalogue: KitCatalogue; scenes: ManifestScene[]; children: React.ReactNode }) {
+function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: ManifestScene[] }) {
   const [params] = useSearchParams();
   const { isUnlocked } = useMembershipAccess();
   const [filters, setFilters] = useState<Filters>({
@@ -138,7 +122,6 @@ function Feed({ catalogue, scenes, children }: { catalogue: KitCatalogue; scenes
   );
   return (
     <section className="kit-feed">
-      {children}
       <div className="feed-filters">
         <label className="feed-search">
           <Search size={19} />

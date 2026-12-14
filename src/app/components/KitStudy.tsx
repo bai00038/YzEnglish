@@ -24,7 +24,7 @@ function KitSearch({ value, onChange, label }: { value: string; onChange: (value
     <button type="submit" className="kit-search-submit">搜索</button></form>;
 }
 
-export function KitStudy({ catalogue, children }: { catalogue: KitCatalogue; children: React.ReactNode }) {
+export function KitStudy({ catalogue }: { catalogue: KitCatalogue }) {
   const { isUnlocked } = useMembershipAccess();
   const [modalOpen, setModalOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -170,7 +170,6 @@ export function KitStudy({ catalogue, children }: { catalogue: KitCatalogue; chi
     setParams(next);
   };
   return <KitPageLayout home={isHome} cardMode={studying} className={layoutClass}>
-    {children}
     <PageSectionHeader title={isHome ? '锦囊库' : title} subtitle={isHome ? 'Survival Kit' : undefined}
       back={isHome ? undefined : { to: '/kit', label: '返回锦囊库' }}
       description={isHome ? `共 ${kitCatalogueCount(catalogue)} 条 · 表达 ${catalogue.expressions.length} / 固定搭配 ${catalogue.chunks.length} / 单词 ${catalogue.words.length}` : `${kind === 'expression' ? '表达＝句式' : kind === 'chunk' ? '固定搭配＝词伙' : '单词'} · ${collection?.titleEn || kindEnglish} · 共 ${entries.length} 条`}
