@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { LoopToggle } from './LoopToggle';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -7,7 +8,6 @@ import {
   Headphones,
   LoaderCircle,
   Play,
-  Repeat,
   ChevronDown,
   Volume2,
 } from 'lucide-react';
@@ -25,6 +25,8 @@ import {
   useKitAudio,
 } from '@/data/kit-audio';
 import type { VideoBuffer } from '@/data/kit-video';
+
+const rates = [0.5, 0.75, 1, 1.25, 1.5];
 
 export function Highlight({ text, q, expression }: { text: string; q: string; expression?: string }) {
   const span = expression ? exampleHighlight(text, q, expression) : searchSpan(text, q, true);
@@ -225,24 +227,29 @@ export function KitFeedPlayer({
               <ChevronLeft />
               上一个
             </button>
+            <div className="feed-speeds" role="group" aria-label="倍速">
+              <span>速度</span>
+              {rates.map((speed) => (
+                <button key={speed} aria-pressed={rate === speed} onClick={() => changeRate(speed)}>
+                  {speed}×
+                </button>
+              ))}
+            </div>
             <label className="feed-rate">
               <select
                 aria-label="倍速"
                 value={rate}
                 onChange={(event) => changeRate(Number(event.target.value))}
               >
-                {[0.5, 0.75, 1, 1.25, 1.5].map((speed) => (
+                {rates.map((speed) => (
                   <option key={speed} value={speed}>
-                    {speed}x
+                    {speed}×
                   </option>
                 ))}
               </select>
               <ChevronDown size={14} />
             </label>
-            <button aria-pressed={loop} onClick={toggleLoop}>
-              <Repeat />
-              循环
-            </button>
+            <LoopToggle single enabled={loop} onChange={toggleLoop} />
             <button disabled={!next} onClick={() => move(1)}>
               下一个
               <ChevronRight />
