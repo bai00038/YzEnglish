@@ -46,7 +46,7 @@
 .feed-copy {padding:16px 22px;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:0;flex:0 0 auto;max-height:calc(100% - var(--feed-screen-min))}
 .feed-transcript {min-height:0;overflow:auto}
 .feed-actions,.feed-origin {flex:none}
-.feed-term {gap:6px 12px;margin-top:0;flex-wrap:wrap;align-items:baseline}
+.feed-term {flex-direction:column;align-items:stretch;gap:5px}
 .feed-term strong {font:600 clamp(18px,1.5vw,24px)/1.25 Georgia,serif}
 .feed-meaning {color:#53675e;margin:0;font-size:15px}
 .feed-origin {justify-content:space-between;color:var(--kit-muted);font-size:13px;gap:10px;margin:8px 0 12px;min-height:32px}
@@ -132,7 +132,7 @@
   .feed-sides button {padding:0 9px}
   .feed-count {gap:9px;font-size:12px}
   .feed-layout {display:flex;flex-direction:column;align-items:stretch;gap:10px}
-  .feed-term {gap:2px 8px}
+  .feed-term {gap:2px}
   .feed-origin button {width:26px}
   .feed-origin div {gap:2px}
   .feed-origin a {min-width:0}
