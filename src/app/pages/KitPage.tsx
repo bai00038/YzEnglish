@@ -78,6 +78,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   const allowed = (entry: KitEntry) => canAccessKitEntry(catalogue, entry, isUnlocked);
   const locked = row && !allowed(row.entry);
   const next = rows[index + 1];
+  // Only natural playback wraps. A single result repeats via the loop control.
+  const autoIndex = next ? index + 1 : 0;
+  const canAdvance = rows.length > 1 && !modal && allowed(rows[autoIndex].entry);
   const nextExample = next?.entry === row?.entry ? next : undefined;
   const nextCardIndex = rows.findIndex((r, i) => i > index && r.entry.id !== row.entry.id);
   const nextCard = rows[nextCardIndex];
@@ -240,7 +243,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                 previous={index > 0}
                 next={!!next}
                 skipEntry={skipEntry}
-                advance={next && allowed(next.entry) && !modal ? () => move(1) : undefined}
+                advance={canAdvance ? () => jump(autoIndex) : undefined}
                 move={move}
                 rate={rate}
                 loop={loop}
