@@ -63,16 +63,17 @@
   font-size:13px;font-weight:600;padding:0 10px;white-space:nowrap;
 }
 .feed-primary {background:var(--kit-green);color:white;gap:7px;padding:0 18px;border-radius:12px;font-size:14px}
-.feed-controls .loop-toggle {padding-inline:12px}
+.feed-controls .loop-toggle {padding-inline:12px;margin-inline-end:auto}
 .feed-controls button::before,.feed-rate::before {
   content:"";position:absolute;inset:6px 0;z-index:-1;border-radius:inherit;
   border:1px solid var(--border);background:white;pointer-events:none;
 }
-.feed-controls button[aria-pressed=true]::before,.feed-rate::before {
+.feed-controls button[aria-pressed=true]::before {
   background:var(--accent);border-color:var(--accent)
 }
-.feed-rate {display:flex;align-items:center;padding:0}
-.feed-rate select {appearance:none;padding:0 23px 0 10px;min-height:inherit;font-weight:600;border-radius:inherit;text-align:center}
+.feed-rate {display:flex;align-items:center;padding:0;margin-inline-start:auto}
+.feed-rate:has(select:focus-visible)::before {border-color:var(--kit-green)}
+.feed-rate select {appearance:none;outline:none;background:transparent;padding:0 23px 0 10px;min-height:inherit;font-weight:600;border-radius:inherit;text-align:center}
 .feed-rate svg {position:absolute;right:7px;pointer-events:none}
 @container (max-width:476px) {
   .feed-actions {flex-direction:column;align-items:stretch;gap:0}
