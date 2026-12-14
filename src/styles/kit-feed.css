@@ -18,11 +18,13 @@
 .feed-search {flex:1;min-width:160px;gap:10px;padding:0 14px;color:#66766d}
 .feed-search input {flex:1;min-width:0;outline:none;color:#123325}
 .feed-search input::-webkit-search-cancel-button {display:none}
-.feed-search:focus-within,.feed-select[data-active=true] {border-color:var(--kit-green);box-shadow:0 0 0 2px #174c3814}
+.feed-search:focus-within {border-color:var(--kit-green);box-shadow:0 0 0 2px #174c3814}
 .feed-dropdowns {flex:none;gap:8px}
 .feed-select {position:relative;width:136px;overflow:hidden}
 .feed-select:has(>span) select {opacity:0}
-.feed-select:focus-within {border-color:var(--kit-green)}
+.feed-select:focus-within,.feed-select[data-active=true] {border-color:var(--kit-green)}
+.feed-select select {outline:none;border:0;box-shadow:none}
+.feed-select:has(select:focus-visible) svg {stroke-width:3}
 .feed-select span {position:absolute;inset:0;display:flex;align-items:center;pointer-events:none}
 .feed-select select,.feed-select span {appearance:none;width:100%;height:100%;padding:0 26px 0 12px;text-overflow:ellipsis;font-weight:500;border-radius:inherit}
 .feed-select svg {position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none}
