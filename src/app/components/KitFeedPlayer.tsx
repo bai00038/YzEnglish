@@ -8,7 +8,6 @@ import {
   Headphones,
   LoaderCircle,
   Play,
-  ChevronsRight,
   Volume2,
 } from 'lucide-react';
 import type { FeedRow } from '@/data/kit-feed';
@@ -230,11 +229,7 @@ export function KitFeedPlayer({
               跳到整集精听
             </Link>
           )}
-          <div className="feed-controls">
-            <button disabled={!previous} onClick={() => move(-1)}>
-              <ChevronLeft />
-              上一个
-            </button>
+          <FeedControls previous={previous} next={next} move={move} skipEntry={skipEntry}>
             <div className="feed-speeds" role="group" aria-label="速度">
               {rates.map((speed) => (
                 <button key={speed} aria-pressed={rate === speed} onClick={() => changeRate(speed)}>
@@ -243,17 +238,28 @@ export function KitFeedPlayer({
               ))}
             </div>
             <LoopToggle single enabled={loop} onChange={toggleLoop} />
-            <button disabled={!next} onClick={() => move(1)}>
-              下一个
-              <ChevronRight />
-            </button>
-            <button disabled={!skipEntry} onClick={skipEntry}>
-              下一个表达
-              <ChevronsRight />
-            </button>
-          </div>
+          </FeedControls>
         </div>
       </div>
     </article>
+  );
+}
+
+export function FeedControls({
+  previous, next, move, skipEntry, children,
+}: Pick<Props, 'previous' | 'next' | 'move' | 'skipEntry'> & { children?: React.ReactNode }) {
+  return (
+    <div className="feed-controls">
+      <button className="feed-step" aria-label="上一个" title="上一个" disabled={!previous} onClick={() => move(-1)}>
+        <ChevronLeft />
+      </button>
+      {children}
+      <button className="feed-step" aria-label="下一个" title="下一个" disabled={!next} onClick={() => move(1)}>
+        <ChevronRight />
+      </button>
+      <button className="feed-skip" disabled={!skipEntry} onClick={skipEntry}>
+        下一个表达 <ChevronRight />
+      </button>
+    </div>
   );
 }

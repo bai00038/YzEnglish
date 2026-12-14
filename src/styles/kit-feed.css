@@ -83,10 +83,21 @@
 }
 @container (max-width:335px) {
   .feed-actions {column-gap:4px}
-  .feed-actions .feed-primary svg,.feed-actions button:not(.loop-toggle) svg {display:none}
+  .feed-actions .feed-primary svg,.feed-actions .feed-skip svg {display:none}
   .feed-speeds button {min-width:32px}
 }
 .feed-card > .feed-controls {padding:12px;flex:none}
+.feed-controls .feed-step {flex:none;width:44px;padding:0;justify-self:center}
+.feed-controls .feed-step::before {
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:36px;height:36px;border-radius:50%;border-color:#1a4a3526
+}
+.feed-controls .feed-step svg {stroke-width:2.5}
+.feed-controls .feed-skip {color:white;border-radius:10px;padding-inline:12px}
+.feed-controls .feed-skip::before {inset:4px 0;background:var(--kit-green);border:none}
+@container (max-width:635px) {
+  .feed-controls .feed-skip {padding-inline:6px}
+}
 .feed-queue {display:flex;flex-direction:column;min-height:0;contain:size}
 .feed-queue-title {justify-content:space-between;padding:18px 18px 14px;font-weight:700;font-size:17px}
 .feed-queue-title span {font-size:13px;color:var(--kit-muted);font-weight:500}
@@ -112,7 +123,8 @@
 @media(hover:hover) {
   .feed-sequence button:not([aria-current=true]):hover {background:#f2f4ec}
   .feed-primary:hover {background:#0c3827}
-  .feed-controls button:enabled:not([aria-pressed=true]):hover::before {background:#f2f6ec;border-color:#abc69f}
+  .feed-controls .feed-skip:enabled:hover::before {background:#0c3827}
+  .feed-controls button:enabled:not(.feed-skip,[aria-pressed=true]):hover::before {background:#f2f6ec;border-color:#abc69f}
 }
 @media(max-width:1100px) {
   .feed-filters {display:grid;grid-template-columns:1fr auto;gap:10px}
@@ -184,6 +196,7 @@
 
 @media(max-width:767px) and (max-height:620px) {
   .feed-card {--feed-screen-min:94px}
+  .feed-controls .feed-step::before {width:30px;height:30px}
   .kit-feed {padding-block:4px}
   .feed-search {height:34px}
   .feed-select {height:32px}

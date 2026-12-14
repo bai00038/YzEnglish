@@ -3,7 +3,7 @@ import { KitStudy } from '@/app/components/KitStudy';
 import { suggestEntries } from '@/data/kit-search';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ChevronDown, ChevronLeft, ChevronRight, LockKeyhole, RotateCcw, Search, X } from 'lucide-react';
+import { ChevronDown, LockKeyhole, RotateCcw, Search, X } from 'lucide-react';
 import { loadKitCatalogue, type KitCatalogue, type KitEntry } from '@/data/kit';
 import { canAccessKitEntry } from '@/data/kit-access';
 import { useMembershipAccess } from '@/data/membership';
@@ -21,7 +21,7 @@ import {
 } from '@/data/kit-feed';
 import { kitEntryForSense } from '@/data/scene-kit-matches';
 import { MembershipUnlockModal } from '@/app/components/MembershipUnlockModal';
-import { KitFeedPlayer, Highlight } from '@/app/components/KitFeedPlayer';
+import { FeedControls, KitFeedPlayer, Highlight } from '@/app/components/KitFeedPlayer';
 import { AsyncPageSkeleton } from '@/app/components/AsyncPageSkeleton';
 import '@/styles/kit.css';
 import '@/styles/kit-feed.css';
@@ -206,17 +206,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                   <span>每类前 10 条可免费体验</span>
                   <b>输入会员码解锁</b>
                 </button>
-                <div className="feed-controls">
-                  <button disabled={!index} onClick={() => move(-1)}>
-                    <ChevronLeft />
-                    上一个
-                  </button>
-                  <button disabled={!next} onClick={() => move(1)}>
-                    下一个
-                    <ChevronRight />
-                  </button>
-                  <button disabled={!skipEntry} onClick={skipEntry}>下一个表达</button>
-                </div>
+                <FeedControls previous={index > 0} next={!!next} move={move} skipEntry={skipEntry} />
               </article>
             ) : (
               <KitFeedPlayer
