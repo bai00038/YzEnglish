@@ -29,7 +29,7 @@ import type { VideoBuffer } from '@/data/kit-video';
 const rates = [0.5, 0.75, 1, 1.25, 1.5];
 
 export function Highlight({ text, q, expression }: { text: string; q: string; expression?: string }) {
-  const span = expression ? exampleHighlight(text, q, expression) : searchSpan(text, q, true);
+  const span = expression ? exampleHighlight(text, q, expression) : searchSpan(text, q);
   return span ? (
     <>
       {text.slice(0, span[0])}

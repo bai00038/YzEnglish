@@ -97,7 +97,10 @@
 .feed-label b {font-size:13px;line-height:1.42;font-weight:600}
 .feed-label small {font-size:12px;line-height:1.45;color:#58665f;margin-top:4px}
 .feed-label>span {font-size:11px;color:#637568;margin-top:3px}
-.feed-empty {text-align:center;padding:70px 16px}
+.feed-empty {text-align:center;padding:clamp(16px,8vh,70px) 16px;overflow:auto}
+.feed-empty strong {display:block;font-size:18px;margin-bottom:16px}
+.feed-suggestions {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;color:var(--kit-muted)}
+.feed-empty .feed-suggestions button {border-radius:24px;padding:8px 14px;background:#f0f7e3;color:var(--kit-green);text-decoration:none;margin:0;overflow-wrap:anywhere}
 .feed-empty button {margin-left:12px;text-decoration:underline}
 @media(hover:hover) {
   .feed-sequence button:not([aria-current=true]):hover,.feed-sides button[aria-pressed=false]:hover {background:#f2f4ec}

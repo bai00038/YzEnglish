@@ -1,3 +1,4 @@
+import { suggestEntries } from '../../src/data/kit-search.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -60,11 +61,11 @@ test('drawer order is stable and unclassified entries remain available', () => {
     '进阶',
   ]);
 });
-test('queries rank titles first, handle English errors, punctuation, translations and examples', () => {
+test('queries rank titles first, exclude English typos, punctuation, translations and examples', () => {
   for (const q of ['helath card', 'healt card', 'healthh card', 'heolth card']) {
     assert.deepEqual(
       get({ q }).map((r) => r.entry.id),
-      ['card', 'ask'],
+      [],
     );
   }
   assert.equal(get({ q: '医疗' })[0].entry, card);
@@ -110,7 +111,7 @@ test('English results exclude context, gloss and incidental word hits; rank titl
   const reversed = { ...request, occurrences: [shop, medical] };
   const rows = filterFeed([weak, cover, reversed, prefix, card], levels, {
     ...emptyFilters,
-    q: 'health car',
+    q: 'health',
   });
   assert.deepEqual(
     rows.map((r) => r.entry.id),
@@ -133,7 +134,7 @@ test('an exact English entry yields its examples alone, keeping unique keys and 
   };
   const entry = { ...card, occurrences: [medical, other] };
   const entries = [request, entry, { ...card, id: 'long', text: 'health card number' }];
-  for (const q of ['health card', 'HEALTH-Card', 'healthcard']) {
+  for (const q of ['health card', 'HEALTH-Card', 'health cards']) {
     const rows = filterFeed(entries, levels, { ...emptyFilters, q });
     assert.deepEqual(
       rows.map((r) => r.source),
@@ -161,4 +162,50 @@ test('highlight the search keyword first, otherwise the expression in the actual
     ['Please don’t wait.', '请', 'Please don’t...', 'Please don’t'],
   ])
     assert.equal(text.slice(...exampleHighlight(text, query, expression)), expected);
+});
+
+test('complete tokens, regular and irregular forms match in either direction', () => {
+  for (const [base, variant] of [
+    ['bike', 'bikes'],
+    ['bike', 'biking'],
+    ['scarf', 'scarves'],
+    ['try', 'tried'],
+    ['stop', 'stopped'],
+    ['go', 'went'],
+    ['take', 'taken'],
+    ['health card', 'health cards'],
+  ]) {
+    assert.deepEqual(searchSpan('My ' + variant + '!', base), [3, 3 + variant.length]);
+    assert.deepEqual(searchSpan(base, variant), [0, base.length]);
+  }
+  for (const [text, q] of [
+    ['bite', 'bike'],
+    ['biker', 'bike'],
+    ['motorbike', 'bike'],
+    ['scare', 'scarf'],
+    ['scar', 'scarf'],
+    ['health card', 'health car'],
+    ['health card', 'healthcard'],
+    ['健康卡', '康卡'],
+    ['医疗卡', '医'],
+    ['健康、卡', '健康卡'],
+  ])
+    assert.equal(searchSpan(text, q), undefined);
+  assert.deepEqual(searchSpan('有医疗卡吗', '医疗卡'), [1, 4]);
+});
+
+test('near spellings are recommendations only and never enter the playlist', () => {
+  const entries = ['scare', 'bite down', 'motorbike', 'biker', 'health card'].map((text) => ({
+    ...card,
+    text,
+  }));
+  for (const [q, expected] of [
+    ['scarf', 'scare'],
+    ['bike', 'bite down'],
+    ['helath card', 'health card'],
+  ]) {
+    assert.deepEqual(filterFeed(entries, levels, { ...emptyFilters, q }), []);
+    assert.ok(suggestEntries(entries, q).includes(expected));
+  }
+  assert.deepEqual(suggestEntries(entries, 'zzzzzzzz'), []);
 });

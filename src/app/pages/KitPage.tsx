@@ -1,3 +1,4 @@
+import { suggestEntries } from '@/data/kit-search';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ChevronDown, ChevronLeft, ChevronRight, LockKeyhole, RotateCcw, Search, X } from 'lucide-react';
@@ -57,6 +58,11 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     [scenes],
   );
   const rows = useMemo(() => filterFeed(entries, levels, filters), [entries, levels, filters]);
+  const suggestions = useMemo(() => {
+    if (rows.length || !filters.q.trim()) return [];
+    const eligible = filterFeed(entries, levels, { ...filters, q: '' });
+    return suggestEntries([...new Set(eligible.map(r => r.entry))], filters.q);
+  }, [rows, filters, entries, levels]);
   const index = Math.max(
     0,
     rows.findIndex((r) => r.exampleKey === selection.id || r.entry.id === selection.id),
@@ -176,7 +182,14 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
       </div>
       {!row ? (
         <div className="feed-empty">
-          没有匹配的条目<button onClick={() => update(emptyFilters)}>清空筛选</button>
+          <strong>没有匹配的条目</strong>
+          {suggestions.length > 0 && (
+            <div className="feed-suggestions">
+              相近条目
+              {suggestions.map(q => <button key={q} onClick={() => update({ q })}>{q}</button>)}
+            </div>
+          )}
+          <button onClick={() => update(emptyFilters)}>清空筛选</button>
         </div>
       ) : (
         <div className="feed-layout">
