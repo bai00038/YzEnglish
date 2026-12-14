@@ -15,7 +15,9 @@
 .feed-filters,.feed-dropdowns,.feed-count,.feed-search,.feed-count button,.feed-term,.feed-actions,.feed-primary,.feed-controls,.feed-controls button,.feed-origin,.feed-origin a,.feed-queue-title,.feed-entry {display:flex;align-items:center}
 .feed-filters {gap:14px;margin-bottom:16px;flex:none}
 .feed-search,.feed-select {background:white;border:1px solid #12332524;border-radius:12px;height:44px}
-.feed-search {flex:1;min-width:160px;gap:10px;padding:0 14px;color:#66766d}
+.feed-search {flex:1;min-width:160px;gap:0;padding:0 3px 0 14px;color:#66766d}
+.feed-search button {display:grid;place-items:center;width:34px;height:100%;flex:none}
+.feed-search button[type=submit] {color:var(--kit-green)}
 .feed-search input {flex:1;min-width:0;outline:none;color:#123325}
 .feed-search input::-webkit-search-cancel-button {display:none}
 .feed-search:focus-within {border-color:var(--kit-green);box-shadow:0 0 0 2px #174c3814}

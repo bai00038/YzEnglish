@@ -51,6 +51,8 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     q: params.get('q') ?? '',
     scene: params.get('collection') ?? '',
   });
+  const [draft, setDraft] = useState(filters.q);
+  const composing = useRef(false);
   const [selection, select] = useState({ id: params.get('entry') ?? '', play: 0 });
   const [modal, setModal] = useState(false);
   const [rate, setRate] = useState(1);
@@ -89,6 +91,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     if (locked || !rows.length) buffer.clear();
   }, [buffer, locked, rows]);
   function update(patch: Partial<Filters>) {
+    if (patch.q !== undefined) setDraft(patch.q);
     setFilters({ ...filters, ...patch });
     select({ id: '', play: 0 });
   }
@@ -126,21 +129,35 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   return (
     <section className="kit-feed">
       <div className="feed-filters">
-        <label className="feed-search">
-          <Search size={19} />
+        <form
+          className="feed-search"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!composing.current) update({ q: draft.trim() });
+          }}
+        >
           <input
             type="search"
+            enterKeyHint="search"
             aria-label="搜索锦囊库"
             placeholder="搜索英文、中文释义或例句"
-            value={filters.q}
-            onChange={(e) => update({ q: e.target.value })}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={() => { composing.current = false; }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229))
+                event.preventDefault();
+            }}
           />
-          {filters.q && (
-            <button aria-label="清除搜索" onClick={() => update({ q: '' })}>
+          {draft && (
+            <button type="button" aria-label="清除搜索" onClick={() => update({ q: '' })}>
               <X size={17} />
             </button>
           )}
-        </label>
+          <button type="submit" aria-label="搜索" title="搜索"><Search size={19} /></button>
+        </form>
         <div className="feed-dropdowns">
           {dropdown(
             'scene',
