@@ -164,17 +164,17 @@
   .feed-play {width:42px;height:42px}
   .feed-play svg {width:18px}
   .feed-caption {font-size:14px}
-  .feed-copy {padding:12px 14px 8px}
+  .feed-copy {padding:12px 14px 16px}
   .feed-term {margin-top:5px}
   .feed-meaning {font-size:14px;margin:0}
   .feed-origin {font-size:12px;gap:4px;margin:6px 0}
   .feed-actions {
     display:flex;flex-wrap:wrap;justify-content:space-between;
-    gap:8px 6px;padding-top:6px
+    gap:12px 10px;padding-top:10px
   }
   .feed-actions .feed-controls {display:contents}
   .feed-actions .feed-primary,.feed-actions .feed-skip {
-    order:1;flex:1 0 calc(50% - 3px);border-radius:10px
+    order:1;flex:1 0 calc(50% - 5px);border-radius:10px
   }
   .feed-actions .feed-skip::before {inset:0}
   .feed-actions .feed-speeds,.feed-actions .loop-toggle,
@@ -200,12 +200,13 @@
 @media(max-width:767px) and (max-height:760px) { .feed-queue {display:none}
   .kit-feed {padding:8px 10px}
   .feed-filters {gap:5px;margin-bottom:8px}
-  .feed-copy {padding:8px 10px 4px}
+  .feed-copy {padding:8px 12px 16px}
   .feed-origin {margin:2px 0}
-  .feed-actions {padding-top:4px;row-gap:8px}
+  .feed-actions {padding-top:8px}
   .feed-primary,.feed-controls button {min-height:38px}
   .feed-controls button::before {inset-block:3px} }
 @media(max-width:360px) {
+  .feed-actions {column-gap:7px}
   .feed-dropdowns {gap:4px}
   .feed-select select,.feed-select span {font-size:12px;padding:0 15px 0 5px}
   .feed-select svg {right:3px;width:11px}
@@ -213,7 +214,7 @@
 
 @media(max-width:767px) and (max-height:620px) {
   .feed-card {--feed-screen-min:94px}
-  .feed-actions {row-gap:6px}
+  .feed-actions {row-gap:9px;padding-top:6px}
   .feed-controls .feed-step::before {width:30px;height:30px}
   .kit-feed {padding-block:4px}
   .feed-search {height:34px}
@@ -226,7 +227,7 @@
   .feed-meaning {font-size:13px}
   .feed-primary,.feed-controls button {min-height:34px}
   .feed-controls button::before {inset-block:1px}
-  .feed-copy {padding-block:4px 2px}
+  .feed-copy {padding-block:4px 12px}
 }
 
 @media(min-width:768px) and (max-height:850px) {
