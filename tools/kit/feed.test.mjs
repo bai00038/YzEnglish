@@ -209,3 +209,18 @@ test('near spellings are recommendations only and never enter the playlist', () 
   }
   assert.deepEqual(suggestEntries(entries, 'zzzzzzzz'), []);
 });
+
+test('pickup and pick up share exact results and highlight separable verb examples', () => {
+  const entries = ['pick up', 'pickup', 'pickup or delivery', 'pick up a prescription'].map(text => ({
+    ...card, id: text, text,
+  }));
+  for (const q of ['pickup', 'pick up', 'pick-up', 'pickups', 'picking up']) {
+    const rows = filterFeed(entries, levels, { ...emptyFilters, q });
+    assert.deepEqual(rows.map(r => r.entry.text), ['pick up', 'pickup']);
+    for (const phrase of ['pick it up', 'pick him up', 'picking up', 'pickup', 'pick-up']) {
+      const sentence = 'Try ' + phrase + '.';
+      assert.equal(sentence.slice(...searchSpan(sentence, q)), phrase);
+    }
+    assert.equal(searchSpan('pick upper or pickupsomething', q), undefined);
+  }
+});

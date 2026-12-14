@@ -90,11 +90,17 @@ const segmenter =
   typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
 type Span = [number, number];
 
+// Treat this compound noun and its separable verb as one lookup, without
+// removing word boundaries for other searches.
+const pickup = /^(?:pickups?|pick(?:s|ed|ing)? up)$/;
+const pickupPhrase = /(?<![\p{L}\p{N}])(?:pickups?|pick(?:s|ed|ing)?(?:\s+(?:it|me|him|her|us|you|them))?[\s-]+up)(?![\p{L}\p{N}])/u;
+
 export function compileSearch(query: string) {
   const q = normalize(query).trim();
   const chinese = zh.test(q);
   const terms = tokens(q).map((m) => m[0]);
   const accepted = terms.map(forms);
+  const matchPickup = pickup.test(terms.join(' '));
   function span(text: string, whole = false): Span | undefined {
     if (!terms.length) return;
     if (chinese) {
@@ -105,6 +111,12 @@ export function compileSearch(query: string) {
         : new Set([0, s.length]);
       for (let i = s.indexOf(q); i >= 0; i = s.indexOf(q, i + 1))
         if (boundaries.has(i) && boundaries.has(i + q.length)) return [i, i + q.length];
+      return;
+    }
+    if (matchPickup) {
+      if (whole && !pickup.test(tokens(text).map(m => m[0]).join(' '))) return;
+      const hit = pickupPhrase.exec(normalize(text));
+      if (hit) return [hit.index, hit.index + hit[0].length];
       return;
     }
     const words = tokens(text);
