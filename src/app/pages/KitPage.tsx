@@ -124,13 +124,12 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
       touch.current = null;
     },
   };
-  const dropdown = (key: 'scene' | 'need' | 'level' | 'side', title: string, options: React.ReactNode) => (
+  const dropdown = (key: 'scene' | 'need' | 'level', title: string, options: React.ReactNode) => (
     <label className="feed-select" data-active={!!filters[key]}>
       <select aria-label={title} value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
-        <option value="">{key === 'side' ? '全部' : title}</option>
+        <option value="">{title}</option>
         {options}
       </select>
-      {key === 'side' && !filters.side && <span aria-hidden="true">角色</span>}
       <ChevronDown size={15} />
     </label>
   );
@@ -189,14 +188,6 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
             'level',
             '难度',
             ['入门', '进阶'].map((level) => <option key={level}>{level}</option>),
-          )}
-          {dropdown(
-            'side',
-            '角色',
-            <>
-              <option value="self">我该说的</option>
-              <option value="other">对方常说</option>
-            </>,
           )}
         </div>
         <div className="feed-count">
