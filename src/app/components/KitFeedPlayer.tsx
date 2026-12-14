@@ -227,14 +227,6 @@ export function KitFeedPlayer({
               <ChevronLeft />
               上一个
             </button>
-            <div className="feed-speeds" role="group" aria-label="倍速">
-              <span>速度</span>
-              {rates.map((speed) => (
-                <button key={speed} aria-pressed={rate === speed} onClick={() => changeRate(speed)}>
-                  {speed}×
-                </button>
-              ))}
-            </div>
             <label className="feed-rate">
               <select
                 aria-label="倍速"
