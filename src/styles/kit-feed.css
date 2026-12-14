@@ -158,23 +158,25 @@
   .feed-search input::placeholder {font-size:14px}
   .feed-dropdowns {grid-template-columns:1fr 1.1fr .8fr 1.1fr;gap:5px}
   .feed-select {height:36px}
-  .feed-select select,.feed-select span {padding:0 18px 0 7px}
+  .feed-select select,.feed-select span {font-size:13px;padding:0 18px 0 7px}
   .feed-select svg {right:4px;width:13px}
   .feed-count {gap:9px;font-size:12px}
-  .feed-layout {display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .feed-layout {flex:1;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .feed-stage {flex:1}
+  .feed-card > .feed-controls {margin-top:auto}
   .feed-term {gap:2px}
   .feed-origin a {min-width:0}
   .feed-card {border-radius:15px}
   .feed-play {width:42px;height:42px}
   .feed-play svg {width:18px}
   .feed-caption {font-size:14px}
-  .feed-copy {padding:12px 14px 16px}
+  .feed-copy {flex-grow:1;padding:12px 14px 16px}
   .feed-term {margin-top:5px}
   .feed-meaning {font-size:14px;margin:0}
   .feed-origin {font-size:12px;gap:4px;margin:6px 0}
   .feed-actions {
     display:flex;flex-wrap:wrap;justify-content:space-between;
-    gap:12px 10px;padding-top:10px
+    gap:12px 10px;padding-top:10px;margin-top:auto
   }
   .feed-actions .feed-controls {display:contents}
   .feed-actions .feed-primary,.feed-actions .feed-skip {
