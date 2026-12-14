@@ -77,7 +77,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   const locked = row && !allowed(row.entry);
   const next = rows[index + 1];
   const nextExample = next?.entry === row?.entry ? next : undefined;
-  const nextCard = nextExample ? rows.find((r, i) => i > index && r.entry !== row.entry) : next;
+  const nextCardIndex = rows.findIndex((r, i) => i > index && r.entry.id !== row.entry.id);
+  const nextCard = rows[nextCardIndex];
+  const skipEntry = nextCard ? () => jump(nextCardIndex) : undefined;
   const unlock = () => {
     stopKitAudio();
     setModal(true);
@@ -218,6 +220,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                     下一个
                     <ChevronRight />
                   </button>
+                  <button disabled={!skipEntry} onClick={skipEntry}>下一个表达</button>
                 </div>
               </article>
             ) : (
@@ -234,6 +237,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                 autoPlay={selection.play > 0 && !modal}
                 previous={index > 0}
                 next={!!next}
+                skipEntry={skipEntry}
                 advance={next && allowed(next.entry) && !modal ? () => move(1) : undefined}
                 move={move}
                 rate={rate}

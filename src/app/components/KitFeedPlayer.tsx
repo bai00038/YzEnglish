@@ -8,7 +8,7 @@ import {
   Headphones,
   LoaderCircle,
   Play,
-  ChevronDown,
+  ChevronsRight,
   Volume2,
 } from 'lucide-react';
 import type { FeedRow } from '@/data/kit-feed';
@@ -26,7 +26,7 @@ import {
 } from '@/data/kit-audio';
 import type { VideoBuffer } from '@/data/kit-video';
 
-const rates = [0.5, 0.75, 1, 1.25, 1.5];
+const rates = [0.8, 1, 1.2];
 
 export function Highlight({ text, q, expression }: { text: string; q: string; expression?: string }) {
   const span = expression ? exampleHighlight(text, q, expression) : searchSpan(text, q);
@@ -53,6 +53,7 @@ type Props = {
   autoPlay: boolean;
   previous: boolean;
   next: boolean;
+  skipEntry?: () => void;
   advance?: () => void;
   move: (step: number) => void;
   rate: number;
@@ -73,6 +74,7 @@ export function KitFeedPlayer({
   autoPlay,
   previous,
   next,
+  skipEntry,
   advance,
   move,
   rate,
@@ -233,24 +235,21 @@ export function KitFeedPlayer({
               <ChevronLeft />
               上一个
             </button>
-            <label className="feed-rate">
-              <select
-                aria-label="倍速"
-                value={rate}
-                onChange={(event) => changeRate(Number(event.target.value))}
-              >
-                {rates.map((speed) => (
-                  <option key={speed} value={speed}>
-                    {speed}×
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} />
-            </label>
+            <div className="feed-speeds" role="group" aria-label="速度">
+              {rates.map((speed) => (
+                <button key={speed} aria-pressed={rate === speed} onClick={() => changeRate(speed)}>
+                  {speed}×
+                </button>
+              ))}
+            </div>
             <LoopToggle single enabled={loop} onChange={toggleLoop} />
             <button disabled={!next} onClick={() => move(1)}>
               下一个
               <ChevronRight />
+            </button>
+            <button disabled={!skipEntry} onClick={skipEntry}>
+              下一个表达
+              <ChevronsRight />
             </button>
           </div>
         </div>
