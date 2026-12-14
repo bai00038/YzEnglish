@@ -141,7 +141,7 @@ export function EntryCard({ entry, buffer, nextCard, autoPlayVideo, side = false
   const occurrences = entry.occurrences;
   const autoPlay = useRef<(() => boolean) | undefined>(undefined);
   // Only the library supplies this entitlement after checking the full category order.
-  const canShowVideo = (source: KitOccurrence) => !side && allowExampleAudio &&
+  const canShowVideo = (source: KitOccurrence) => !!buffer && !side && allowExampleAudio &&
     entry.kind !== 'word' && source.anchor_start != null;
   const source = occurrences[sourceIndex];
   const videoEnabled = canShowVideo(source);
@@ -201,8 +201,8 @@ export function EntryCard({ entry, buffer, nextCard, autoPlayVideo, side = false
 }
 
 // The library and personal notebook share the card, carousel and navigation.
-export function EntryCardReview({ current, autoPlayVideo, previous, next, index, total, onMove, slideDir = 0, sourceLabel, extraAction, personalActions = true, onRequestUnlock, cardAction, nextLocked = false, previousLocked = false, allowExampleAudio = false }: {
-  autoPlayVideo?: boolean; current: KitEntry; previous?: KitEntry; next?: KitEntry; index: number; total: number; onMove: (direction: number) => void;
+export function EntryCardReview({ current, audioOnly = false, autoPlayVideo, previous, next, index, total, onMove, slideDir = 0, sourceLabel, extraAction, personalActions = true, onRequestUnlock, cardAction, nextLocked = false, previousLocked = false, allowExampleAudio = false }: {
+  audioOnly?: boolean; autoPlayVideo?: boolean; current: KitEntry; previous?: KitEntry; next?: KitEntry; index: number; total: number; onMove: (direction: number) => void;
   slideDir?: number; sourceLabel?: string; extraAction?: ReactNode; personalActions?: boolean; onRequestUnlock?: () => void; cardAction?: ReactNode; nextLocked?: boolean; previousLocked?: boolean; allowExampleAudio?: boolean;
 }) {
   const [buffer] = useState(createVideoBuffer);
@@ -212,7 +212,7 @@ export function EntryCardReview({ current, autoPlayVideo, previous, next, index,
     <div className="kit-progress"><span>第 {index + 1} 个 · 共 {total} 个{sourceLabel ? ` · ${sourceLabel}` : ''}</span></div>
     <div key={current.id} className={`kit-stage kit-carousel ${slideDir > 0 ? 'kit-anim-next' : slideDir < 0 ? 'kit-anim-prev' : ''}`}>
       {previous ? previousLocked ? <button type="button" className="kit-entry-card is-side kit-locked-peek" onClick={() => onMove(-1)} aria-label="输入会员码解锁上一个条目"><LockKeyhole size={28} /><span>输入会员码，继续练习</span></button> : <EntryCard entry={previous} side onNavigate={() => onMove(-1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}
-      <EntryCard entry={current} buffer={buffer} nextCard={nextCard} autoPlayVideo={autoPlayVideo}
+      <EntryCard entry={current} buffer={audioOnly ? undefined : buffer} nextCard={nextCard} autoPlayVideo={autoPlayVideo}
         allowExampleAudio={allowExampleAudio} personalActions={personalActions} onRequestUnlock={onRequestUnlock} footerAction={cardAction} />
       {next ? nextLocked ? <button type="button" className="kit-entry-card is-side kit-locked-peek" onClick={() => onMove(1)} aria-label="输入会员码解锁下一个条目"><LockKeyhole size={28} /><span>输入会员码，继续练习</span></button>
         : <EntryCard entry={next} side onNavigate={() => onMove(1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}

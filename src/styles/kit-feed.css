@@ -189,3 +189,34 @@
   .feed-controls button::before,.feed-rate::before {inset-block:1px}
   .feed-copy {padding-block:4px 2px}
 }
+
+.kit-modes {
+  align-self:center;display:flex;flex:none;width:fit-content;margin:0 auto 12px;
+  padding:3px;border-radius:24px;background:white;border:1px solid #12332524
+}
+.kit-modes button {
+  cursor:pointer;border-radius:20px;padding:0 22px;height:34px;
+  font-size:14px;font-weight:600;color:var(--kit-green)
+}
+.kit-modes button[aria-pressed=true] {background:var(--kit-green);color:white}
+@media(max-height:800px) {
+  .kit-modes {margin-bottom:6px}
+  .kit-modes button {height:30px}
+}
+@media(max-width:767px) {
+  .kit-study > .kit-modes {margin-top:10px}
+}
+@media(max-height:620px) and (max-width:767px) {
+  .feed-card {--feed-screen-min:56px}
+}
+@media(min-width:768px) and (max-height:850px) {
+  .kit-page.section-page.kit-study {padding-top:12px}
+  .kit-study > .kit-modes {z-index:1;margin-bottom:-36px}
+  .kit-study .page-section-back {height:38px;margin-bottom:4px}
+  .kit-study .page-section-controls {margin-top:8px}
+  .kit-study .kit-entry-card {padding:18px 22px 12px}
+  .kit-study .kit-example {margin-top:12px;padding:12px 14px}
+  .kit-study .kit-context-line {margin-bottom:4px}
+  .kit-study .kit-example-meta {margin-top:6px}
+  .kit-study .kit-source-pager {padding-top:6px}
+}

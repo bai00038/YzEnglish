@@ -70,7 +70,7 @@ function startRequest(id: string, interruptMedia = true) {
   return request;
 }
 
-export interface ExampleControls { rate: number; loop: boolean }
+export interface ExampleControls { rate: number; loop: boolean; onEnded?: () => void }
 export function syncExampleControls(controls: ExampleControls) {
   if (player && snapshot.id.startsWith("source:")) player.playbackRate = controls.rate;
 }
@@ -90,7 +90,7 @@ async function playAudio(id: string, token: number, url: string, start = 0, end?
   }
   const finish = () => {
     if (request !== token) return;
-    if (!controls?.loop) { stopKitAudio(); return; }
+    if (!controls?.loop) { stopKitAudio(); controls?.onEnded?.(); return; }
     if (frame !== null) cancelAnimationFrame(frame);
     audio.currentTime = start;
     void audio.play().catch(() => { if (request === token) stopKitAudio(); });

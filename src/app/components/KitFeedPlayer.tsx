@@ -53,6 +53,7 @@ type Props = {
   autoPlay: boolean;
   previous: boolean;
   next: boolean;
+  advance?: () => void;
   move: (step: number) => void;
   rate: number;
   loop: boolean;
@@ -72,6 +73,7 @@ export function KitFeedPlayer({
   autoPlay,
   previous,
   next,
+  advance,
   move,
   rate,
   loop,
@@ -83,7 +85,10 @@ export function KitFeedPlayer({
   const [clip, setClip] = useState<{ src: string; text: string } | null>();
   const [playing, setPlaying] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const controls = useRef({ rate, loop });
+  const controls = useRef({ rate, loop, onEnded: advance });
+  useEffect(() => {
+    controls.current.onEnded = advance;
+  }, [advance]);
   const audio = useKitAudio();
   const audioActive = audio.id === 'source:' + source.sceneId + ':' + source.anchor_start;
   const active = playing || (audioActive && !audio.error);
@@ -170,6 +175,7 @@ export function KitFeedPlayer({
             onPause={() => setPlaying(false)}
             onError={fallback}
             onEnded={() => {
+              if (!loop && intent.current?.()) advance?.();
               intent.current = undefined;
               setPlaying(false);
             }}
