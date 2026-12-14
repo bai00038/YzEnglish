@@ -211,14 +211,12 @@ export function KitFeedPlayer({
           )}
           {row.sources.length > 1 && (
             <div>
-              <button className="feed-more" aria-expanded={expanded} onClick={toggleExamples}>
-                更多例句
-                <ChevronDown size={14} />
-              </button>
               <button aria-label="上一条例句" disabled={!example} onClick={() => changeExample(example - 1)}>
                 <ChevronLeft />
               </button>
-              例句 {example + 1}/{row.sources.length}
+              <button className="feed-example-count" aria-expanded={expanded} onClick={toggleExamples}>
+                例句 {example + 1}/{row.sources.length}
+              </button>
               <button
                 aria-label="下一条例句"
                 disabled={example + 1 === row.sources.length}
