@@ -12,7 +12,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { FeedRow } from '@/data/kit-feed';
-import { searchSpan } from '@/data/kit-feed';
+import { searchSpan, exampleHighlight } from '@/data/kit-feed';
 import type { KitOccurrence } from '@/data/kit';
 import { kitEntryForSense } from '@/data/scene-kit-matches';
 import { canAccessKitSource } from '@/data/kit-access';
@@ -26,8 +26,8 @@ import {
 } from '@/data/kit-audio';
 import type { VideoBuffer } from '@/data/kit-video';
 
-export function Highlight({ text, q }: { text: string; q: string }) {
-  const span = searchSpan(text, q, true);
+export function Highlight({ text, q, expression }: { text: string; q: string; expression?: string }) {
+  const span = expression ? exampleHighlight(text, q, expression) : searchSpan(text, q, true);
   return span ? (
     <>
       {text.slice(0, span[0])}
@@ -42,7 +42,7 @@ export function Highlight({ text, q }: { text: string; q: string }) {
 type Props = {
   sceneSlug?: string;
   row: FeedRow;
-  example: number;
+  nextExample?: KitOccurrence;
   q: string;
   buffer: VideoBuffer;
   nextCard?: KitOccurrence;
@@ -52,9 +52,6 @@ type Props = {
   previous: boolean;
   next: boolean;
   move: (step: number) => void;
-  changeExample: (index: number) => void;
-  expanded: boolean;
-  toggleExamples: () => void;
   rate: number;
   loop: boolean;
   changeRate: (value: number) => void;
@@ -64,7 +61,7 @@ type Props = {
 export function KitFeedPlayer({
   sceneSlug,
   row,
-  example,
+  nextExample,
   q,
   buffer,
   nextCard,
@@ -74,15 +71,12 @@ export function KitFeedPlayer({
   previous,
   next,
   move,
-  changeExample,
-  expanded,
-  toggleExamples,
   rate,
   loop,
   changeRate,
   toggleLoop,
 }: Props) {
-  const source = row.sources[example];
+  const source = row.source;
   const entry = kitEntryForSense(row.entry, source);
   const [clip, setClip] = useState<{ src: string; text: string } | null>();
   const [playing, setPlaying] = useState(false);
@@ -146,8 +140,8 @@ export function KitFeedPlayer({
     if (clip && intent.current?.()) play();
   }, [clip]);
   useEffect(() => {
-    if (clip !== undefined) void buffer.preload(clip?.src ?? '', row.sources[example + 1], nextCard);
-  }, [clip, buffer, row, example, nextCard]);
+    if (clip !== undefined) void buffer.preload(clip?.src ?? '', nextExample, nextCard);
+  }, [clip, buffer, nextExample, nextCard]);
   const line = source.displayExample || source.anchor_line || entry.text;
   const episode = source.slug || sceneSlug;
   const slug = '/scenes/' + episode;
@@ -208,23 +202,6 @@ export function KitFeedPlayer({
             <Link to={slug} onClick={guard}>
               {source.sceneId} · {source.titleZh} <ArrowUpRight size={14} />
             </Link>
-          )}
-          {row.sources.length > 1 && (
-            <div>
-              <button aria-label="上一条例句" disabled={!example} onClick={() => changeExample(example - 1)}>
-                <ChevronLeft />
-              </button>
-              <button className="feed-example-count" aria-expanded={expanded} onClick={toggleExamples}>
-                例句 {example + 1}/{row.sources.length}
-              </button>
-              <button
-                aria-label="下一条例句"
-                disabled={example + 1 === row.sources.length}
-                onClick={() => changeExample(example + 1)}
-              >
-                <ChevronRight />
-              </button>
-            </div>
           )}
         </div>
         <div className="feed-actions">

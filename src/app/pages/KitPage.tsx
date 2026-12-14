@@ -16,8 +16,6 @@ import {
   type Filters,
   type FeedRow,
 } from '@/data/kit-feed';
-import { Dialog, DialogContent, DialogTitle } from '@/app/components/ui/dialog';
-import { useIsMobile } from '@/app/components/ui/use-mobile';
 import { kitEntryForSense } from '@/data/scene-kit-matches';
 import { MembershipUnlockModal } from '@/app/components/MembershipUnlockModal';
 import { KitFeedPlayer, Highlight } from '@/app/components/KitFeedPlayer';
@@ -47,10 +45,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
     q: params.get('q') ?? '',
     scene: params.get('collection') ?? '',
   });
-  const [selection, select] = useState({ id: params.get('entry') ?? '', example: 0, play: 0 });
-  const mobile = useIsMobile();
-  const [expanded, setExpanded] = useState<string | null>(null);
-
+  const [selection, select] = useState({ id: params.get('entry') ?? '', play: 0 });
   const [modal, setModal] = useState(false);
   const [rate, setRate] = useState(1);
   const [loop, setLoop] = useState(false);
@@ -64,15 +59,14 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   const rows = useMemo(() => filterFeed(entries, levels, filters), [entries, levels, filters]);
   const index = Math.max(
     0,
-    rows.findIndex((r) => (r.exampleKey ?? r.entry.id) === selection.id),
+    rows.findIndex((r) => r.exampleKey === selection.id || r.entry.id === selection.id),
   );
   const row = rows[index];
-  const expandedIndex = rows.findIndex((r) => r.entry.id === expanded);
-  const expandedRow = rows[expandedIndex];
-  const example = row?.sources[selection.example] ? selection.example : 0;
   const allowed = (entry: KitEntry) => canAccessKitEntry(catalogue, entry, isUnlocked);
   const locked = row && !allowed(row.entry);
   const next = rows[index + 1];
+  const nextExample = next?.entry === row?.entry ? next : undefined;
+  const nextCard = nextExample ? rows.find((r, i) => i > index && r.entry !== row.entry) : next;
   const unlock = () => {
     stopKitAudio();
     setModal(true);
@@ -83,21 +77,11 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
   }, [buffer, locked, rows]);
   function update(patch: Partial<Filters>) {
     setFilters({ ...filters, ...patch });
-    setExpanded(null);
-    select({ id: '', example: 0, play: 0 });
+    select({ id: '', play: 0 });
   }
-  function toggleExamples(i: number) {
-    const entry = rows[i].entry;
-    if (!allowed(entry)) {
-      unlock();
-      return;
-    }
-    setExpanded(expanded === entry.id ? null : entry.id);
-  }
-  function jump(i: number, example = 0, fromList = false) {
+  function jump(i: number) {
     if (!rows[i]) return;
-    if (mobile || (i !== index && !fromList && expanded !== rows[i].entry.id)) setExpanded(null);
-    select((prev) => ({ id: rows[i].exampleKey ?? rows[i].entry.id, example, play: prev.play + 1 }));
+    select((prev) => ({ id: rows[i].exampleKey, play: prev.play + 1 }));
     if (!allowed(rows[i].entry)) unlock();
   }
   const move = (step: number) => jump(index + step);
@@ -190,9 +174,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
           })}
         </div>
         <div className="feed-count">
-          <span role="status">
-            {rows.length} {row?.exampleKey ? '条例句' : '条'}
-          </span>
+          <span role="status">{rows.length} 条例句</span>
           <button onClick={() => update(emptyFilters)}>
             <RotateCcw size={13} />
             清空
@@ -229,32 +211,19 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
               </article>
             ) : (
               <KitFeedPlayer
-                key={
-                  row.entry.id +
-                  ':' +
-                  row.sources[example].sceneId +
-                  ':' +
-                  example +
-                  ':' +
-                  row.sources[example].anchor_start +
-                  ':' +
-                  selection.play
-                }
-                sceneSlug={scenes.find((s) => s.externalId === row.sources[example].sceneId)?.slug}
+                key={row.exampleKey + ':' + selection.play}
+                sceneSlug={scenes.find((s) => s.externalId === row.source.sceneId)?.slug}
                 row={row}
                 q={filters.q}
-                example={example}
                 buffer={buffer}
-                nextCard={next && allowed(next.entry) ? next.sources[0] : undefined}
+                nextExample={nextExample?.source}
+                nextCard={nextCard && allowed(nextCard.entry) ? nextCard.source : undefined}
                 unlocked={isUnlocked}
                 unlock={unlock}
                 autoPlay={selection.play > 0 && !modal}
                 previous={index > 0}
                 next={!!next}
                 move={move}
-                changeExample={(n) => jump(index, n)}
-                expanded={expandedIndex === index}
-                toggleExamples={() => toggleExamples(index)}
                 rate={rate}
                 loop={loop}
                 changeRate={setRate}
@@ -262,82 +231,15 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
               />
             )}
           </div>
-          <Sequence
-            expandedIndex={expandedIndex}
-            toggleExamples={toggleExamples}
-            example={example}
-            rows={rows}
-            index={index}
-            jump={jump}
-            covers={covers}
-            allowed={allowed}
-            q={filters.q}
-          />
+          <Sequence rows={rows} index={index} jump={jump} covers={covers} allowed={allowed} q={filters.q} />
         </div>
-      )}
-      {mobile && expandedRow && allowed(expandedRow.entry) && (
-        <Dialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setExpanded(null);
-          }}
-        >
-          <DialogContent
-            aria-describedby={undefined}
-            className="feed-sheet top-auto bottom-0 left-0 translate-x-0 translate-y-0 max-w-none sm:max-w-none rounded-t-3xl rounded-b-none border-none p-0 gap-0"
-          >
-            <DialogTitle className="px-5 py-4 pr-14">更多例句 · {expandedRow.entry.text}</DialogTitle>
-            <ExampleList
-              row={expandedRow}
-              q={filters.q}
-              selected={expandedIndex === index ? example : -1}
-              choose={(n) => jump(expandedIndex, n, true)}
-            />
-          </DialogContent>
-        </Dialog>
       )}
       <MembershipUnlockModal open={modal} onOpenChange={setModal} />
     </section>
   );
 }
 
-function ExampleList({
-  row,
-  q,
-  selected,
-  choose,
-}: {
-  row: FeedRow;
-  q: string;
-  selected: number;
-  choose: (n: number) => void;
-}) {
-  const list = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = list.current;
-    if (el && el.scrollHeight > el.clientHeight)
-      el.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [selected]);
-  return (
-    <div ref={list} className="feed-examples">
-      {row.sources.map((source, n) => (
-        <button key={n} aria-current={n === selected} onClick={() => choose(n)}>
-          <span>
-            <Highlight text={source.displayExample || source.anchor_line || row.entry.text} q={q} />
-          </span>
-          <small>
-            {source.sceneId} · {source.titleZh}
-          </small>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Sequence({
-  expandedIndex,
-  toggleExamples,
-  example,
   rows,
   index,
   jump,
@@ -347,10 +249,7 @@ function Sequence({
 }: {
   rows: FeedRow[];
   index: number;
-  jump: (i: number, example?: number, fromList?: boolean) => void;
-  example: number;
-  expandedIndex: number;
-  toggleExamples: (i: number) => void;
+  jump: (i: number) => void;
   covers: Map<string, string | undefined>;
   allowed: (entry: KitEntry) => boolean;
   q: string;
@@ -361,26 +260,20 @@ function Sequence({
   useEffect(() => {
     setLimit(36);
   }, [rows]);
-  const lastExpanded = useRef(-1);
   useEffect(() => {
     const el = list.current;
-    const opening = expandedIndex !== -1 && expandedIndex !== lastExpanded.current;
-    lastExpanded.current = expandedIndex;
-    const item = el?.children[opening ? expandedIndex : index];
-    if (!el || !item) return;
-    const current =
-      (!opening && item.querySelector('.feed-examples [aria-current="true"]')) ||
-      item.querySelector('.feed-row');
+    if (!el) return;
+    const current = el.children[index];
     if (!current) return;
     const a = el.getBoundingClientRect(),
       b = current.getBoundingClientRect();
-    if (opening || b.top < a.top || b.bottom > a.bottom) el.scrollTop += b.top - a.top;
+    if (b.top < a.top || b.bottom > a.bottom) el.scrollTop += b.top - a.top;
     if (b.left < a.left || b.right > a.right) el.scrollLeft += b.left - a.left;
-  }, [index, rows, example, expandedIndex]);
+  }, [index, rows]);
   return (
     <aside className="feed-queue">
       <div className="feed-queue-title">
-        {rows[0]?.exampleKey ? '例句列表' : '播放列表'}
+        例句列表
         <span>
           {index + 1} / {rows.length}
         </span>
@@ -399,12 +292,10 @@ function Sequence({
         }}
       >
         {rows.slice(0, end).map((row, i) => {
-          const { entry, sources } = row;
-          const first = sources[0];
-          const cover = covers.get(first.sceneId);
-          const open = expandedIndex === i && allowed(entry);
+          const { entry, source } = row;
+          const cover = covers.get(source.sceneId);
           return (
-            <div className="feed-item" key={row.exampleKey ?? entry.id}>
+            <div className="feed-item" key={row.exampleKey}>
               <div className="feed-row" data-active={index === i}>
                 <button className="feed-entry" aria-current={index === i} onClick={() => jump(i)}>
                   <span className="feed-thumb">
@@ -414,16 +305,20 @@ function Sequence({
                   </span>
                   <span className="feed-label">
                     <b>
-                      <Highlight text={first.displayExample || first.anchor_line || entry.text} q={q} />
+                      <Highlight
+                        text={source.displayExample || source.anchor_line || entry.text}
+                        q={q}
+                        expression={entry.text}
+                      />
                     </b>
-                    {row.exampleKey ? (
+                    {row.direct ? (
                       <small>
-                        {first.sceneId} · {first.titleZh}
+                        {source.sceneId} · {source.titleZh}
                       </small>
                     ) : (
                       <>
                         <small>
-                          <Highlight text={kitEntryForSense(entry, first).meaningZh} q={q} />
+                          <Highlight text={kitEntryForSense(entry, source).meaningZh} q={q} />
                         </small>
                         <span>
                           <Highlight text={entry.text} q={q} />
@@ -432,21 +327,7 @@ function Sequence({
                     )}
                   </span>
                 </button>
-                {sources.length > 1 && (
-                  <button className="feed-more" aria-expanded={open} onClick={() => toggleExamples(i)}>
-                    {open ? '收起例句' : '更多例句'}
-                    <ChevronDown size={13} />
-                  </button>
-                )}
               </div>
-              {open && (
-                <ExampleList
-                  row={row}
-                  q={q}
-                  selected={index === i ? example : -1}
-                  choose={(n) => jump(i, n, true)}
-                />
-              )}
             </div>
           );
         })}

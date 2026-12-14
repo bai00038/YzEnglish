@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyFilters, filterFeed, levelGroup, orderedEntries, searchSpan } from '../../src/data/kit-feed.ts';
+import {
+  exampleHighlight,
+  emptyFilters,
+  filterFeed,
+  levelGroup,
+  orderedEntries,
+  searchSpan,
+} from '../../src/data/kit-feed.ts';
 import { canAccessKitEntry } from '../../src/data/kit-access.ts';
 
 const levels = new Map([
@@ -40,11 +47,11 @@ const get = (filters) => filterFeed(feed, levels, { ...emptyFilters, ...filters 
 test('drawer order is stable and unclassified entries remain available', () => {
   assert.deepEqual(
     get({}).map((r) => r.entry.id),
-    ['help', 'ask', 'card'],
+    ['help', 'ask', 'ask', 'card'],
   );
   assert.deepEqual(
     get({ side: 'other' }).map((r) => r.entry.id),
-    ['ask'],
+    ['ask', 'ask'],
   );
   assert.deepEqual(['Beginner', 'Beginner+', 'Intermediate', 'Intermediate+'].map(levelGroup), [
     '入门',
@@ -61,19 +68,25 @@ test('queries rank titles first, handle English errors, punctuation, translation
     );
   }
   assert.equal(get({ q: '医疗' })[0].entry, card);
-  assert.deepEqual(get({ q: 'may i see your' })[0].sources, [medical, shop]);
+  assert.deepEqual(
+    get({ q: 'may i see your' }).map((r) => [r.entry.id, r.source]),
+    [
+      ['ask', medical],
+      ['card', medical],
+    ],
+  );
   assert.deepEqual(searchSpan('A Health-Card!', 'health card'), [2, 13]);
 });
-test('all constraints must hold on the same occurrence; count entries only once', () => {
+test('all constraints must hold on the same occurrence; count matched examples', () => {
   const filters = { scene: 'health', need: 'request', side: 'other', level: '入门' };
   assert.deepEqual(
-    get(filters).map((r) => r.sources),
-    [[medical]],
+    get(filters).map((r) => r.source),
+    [medical],
   );
   assert.equal(get({ ...filters, level: '进阶' }).length, 0);
   assert.equal(get({ ...filters, q: 'loyalty' }).length, 0);
   assert.equal(get({ scene: 'HC', side: 'self' }).length, 0);
-  assert.equal(get({ q: '能看一下' }).length, 1);
+  assert.equal(get({ q: '能看一下' }).length, 2);
 });
 test('a search hit outside the original trial stays locked and the member can play it', () => {
   const c = {
@@ -103,7 +116,7 @@ test('English results exclude context, gloss and incidental word hits; rank titl
     rows.map((r) => r.entry.id),
     ['card', 'prefix', 'ask'],
   );
-  assert.deepEqual(rows[2].sources, [medical, shop]);
+  assert.deepEqual(rows[2].source, medical);
   assert.deepEqual(
     filterFeed([cover], levels, { ...emptyFilters, q: 'cover' }).map((r) => r.entry.id),
     ['cover'],
@@ -123,12 +136,29 @@ test('an exact English entry yields its examples alone, keeping unique keys and 
   for (const q of ['health card', 'HEALTH-Card', 'healthcard']) {
     const rows = filterFeed(entries, levels, { ...emptyFilters, q });
     assert.deepEqual(
-      rows.map((r) => r.sources),
-      [[medical], [other]],
+      rows.map((r) => r.source),
+      [medical, other],
     );
     assert.ok(rows.every((r) => r.entry === entry && r.exampleKey));
     assert.equal(new Set(rows.map((r) => r.exampleKey)).size, 2);
   }
   assert.equal(filterFeed(entries, levels, { ...emptyFilters, q: 'health card', level: '进阶' }).length, 1);
   assert.equal(filterFeed(entries, levels, { ...emptyFilters, q: 'health card', need: 'request' }).length, 0);
+});
+
+test('highlight the search keyword first, otherwise the expression in the actual sentence', () => {
+  for (const [text, query, expression, expected] of [
+    ['Could I return it?', '', 'Could I...?', 'Could I'],
+    ['Could I return it?', 'return', 'Could I...?', 'return'],
+    ['Could you confirm?', '', 'Could you (please)...?', 'Could you'],
+    ['Could you please confirm?', '', 'Could you (please)...?', 'Could you please'],
+    [
+      'Excuse me — would you mind swapping seats so we can sit together?',
+      '',
+      'Would you mind swapping seats?',
+      'would you mind swapping seats',
+    ],
+    ['Please don’t wait.', '请', 'Please don’t...', 'Please don’t'],
+  ])
+    assert.equal(text.slice(...exampleHighlight(text, query, expression)), expected);
 });
