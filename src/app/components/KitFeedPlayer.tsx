@@ -239,7 +239,7 @@ export function KitFeedPlayer({
               onClick={guard}
             >
               <Headphones size={17} />
-              跳到整集精听
+              整集精听
             </Link>
           )}
           <FeedControls previous={previous} next={next} move={move} skipEntry={skipEntry}>
