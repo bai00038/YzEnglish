@@ -113,12 +113,13 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
       touch.current = null;
     },
   };
-  const dropdown = (key: 'scene' | 'need' | 'level', title: string, options: React.ReactNode) => (
+  const dropdown = (key: 'scene' | 'need' | 'level' | 'side', title: string, options: React.ReactNode) => (
     <label className="feed-select" data-active={!!filters[key]}>
       <select aria-label={title} value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
-        <option value="">{title}</option>
+        <option value="">{key === 'side' ? '全部' : title}</option>
         {options}
       </select>
+      {key === 'side' && !filters.side && <span aria-hidden="true">角色</span>}
       <ChevronDown size={15} />
     </label>
   );
@@ -164,20 +165,14 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
             '难度',
             ['入门', '进阶'].map((level) => <option key={level}>{level}</option>),
           )}
-        </div>
-        <div className="feed-sides" role="group" aria-label="说话方">
-          {['我该说的', '对方常说'].map((label, i) => {
-            const id = i ? 'other' : 'self';
-            return (
-              <button
-                key={id}
-                aria-pressed={filters.side === id}
-                onClick={() => update({ side: filters.side === id ? '' : id })}
-              >
-                {label}
-              </button>
-            );
-          })}
+          {dropdown(
+            'side',
+            '角色',
+            <>
+              <option value="self">我该说的</option>
+              <option value="other">对方常说</option>
+            </>,
+          )}
         </div>
         <div className="feed-count">
           <span role="status">{rows.length} 条例句</span>
