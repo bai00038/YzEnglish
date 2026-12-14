@@ -59,11 +59,11 @@ export function PurchasePage() {
   const kitTotal = catalogueCountLabel(catalogue.data ? kitCatalogueCount(catalogue.data) : undefined);
   // If a catalogue cannot load, keep the benefit truthful without a stale number.
   const benefits = [
-    [`${sceneTotal ? `${sceneTotal} 集` : '全部'}真实场景视频，`, '会员期内新增场景', '免费同步解锁'],
-    ['逐句精听 + ', '挖空听写 + ', '锁屏听，', '把每一句练熟'],
-    ['《海外生活锦囊》电子书', '（50 集）+ 配套音频，', '随时听、随手查'],
-    ['每集配套 PDF 讲义，', '可下载、可打印，', '方便复习'],
-    ['锦囊库全部解锁：', `${kitTotal ? `${kitTotal} 条` : ''}表达、词伙、词汇，`, '都提炼自真实场景'],
+    [`${sceneTotal ? `${sceneTotal} 集` : '全部'}真实场景视频，`, '会员期内新增免费同步解锁，', <strong className="font-semibold">解锁内容终身可泛听、查阅</strong>],
+    ['逐句精听＋', '挖空听写＋', '锁屏听，', '把每一句练熟'],
+    ['锦囊库全部解锁：', `${kitTotal ? `${kitTotal} 条` : ''}表达、词伙、词汇，`, '提炼自真实场景，', <strong className="font-semibold">会员期内持续新增</strong>],
+    ['《海外生活锦囊》电子书', '（50 集）＋配套音频，', '随时听、随手查'],
+    ['每集配套 PDF 讲义，', '可下载、可打印'],
   ];
   const [params] = useSearchParams();
   const [plans, setPlans] = useState(defaultPaymentPlans);
@@ -117,7 +117,7 @@ export function PurchasePage() {
     <p className="payment-subtitle">解锁全部真实场景，先排练，再上场。<span className="payment-subtitle-english">Real scenes for real life.</span></p>
     <div className="payment-grid">
       <div className="payment-benefits-column"><section className="learning-card payment-card"><h2>会员包含</h2>
-        <ul className="payment-benefits">{benefits.map(phrases => <li key={phrases.join('')}><span><Check size={13} strokeWidth={2.5} aria-hidden="true" /></span><p>{phrases.map((phrase, index) => <span className="payment-benefit-phrase" key={index}>{phrase}</span>)}</p></li>)}</ul>
+        <ul className="payment-benefits">{benefits.map(phrases => <li key={String(phrases[0])}><span><Check size={13} strokeWidth={2.5} aria-hidden="true" /></span><p>{phrases.map((phrase, index) => <span className="payment-benefit-phrase" key={index}>{phrase}</span>)}</p></li>)}</ul>
       </section>
       <p className="payment-trust">我们希望你每次续费，都是因为它真的有用。不支持无理由退款，详见<Link to="/refund-policy">《退款政策》</Link>与<Link to="/terms">《服务条款》</Link>。</p>
       </div>
