@@ -132,16 +132,9 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
             'scene',
             '场景',
             catalogue.collections.map((c) => (
-              <optgroup key={c.id} label={c.name}>
-                <option value={c.id}>{c.name}</option>
-                {scenes
-                  .filter((s) => s.collectionId === c.id && s.status !== 'coming')
-                  .map((s) => (
-                    <option key={s.externalId} value={s.externalId}>
-                      {s.titleZh}
-                    </option>
-                  ))}
-              </optgroup>
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
             )),
           )}
           {dropdown(
