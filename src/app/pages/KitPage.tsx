@@ -317,14 +317,9 @@ function Sequence({
                         {source.sceneId} · {source.titleZh}
                       </small>
                     ) : (
-                      <>
-                        <small>
-                          <Highlight text={kitEntryForSense(entry, source).meaningZh} q={q} />
-                        </small>
-                        <span>
-                          <Highlight text={entry.text} q={q} />
-                        </span>
-                      </>
+                      <small>
+                        <Highlight text={kitEntryForSense(entry, source).meaningZh} q={q} />
+                      </small>
                     )}
                   </span>
                 </button>
