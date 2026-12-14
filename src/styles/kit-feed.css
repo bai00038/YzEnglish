@@ -73,6 +73,11 @@
 }
 .feed-speeds {display:flex;gap:4px;margin-inline-start:auto}
 .feed-speeds button {padding-inline:8px}
+@container (min-width:636px) {
+  .feed-actions .feed-step:first-child,
+  .feed-actions .feed-skip {margin-inline-start:auto}
+  .feed-actions .loop-toggle + .feed-step {margin-inline-end:16px}
+}
 @container (max-width:635px) {
   .feed-actions {display:grid;grid-template-columns:1fr auto 1fr;gap:2px 8px}
   .feed-actions .feed-controls {display:contents}
