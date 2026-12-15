@@ -148,8 +148,9 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       const distance = section.getBoundingClientRect().top - target();
       if (keyboardOpenRef.current || aligning || isDictationInput(document.activeElement)) { previous = distance; return; }
       if (snapped) {
-        // Never chase viewport/anchoring drift with another programmatic
-        // scroll: Safari can compensate in the opposite direction forever.
+        // Native momentum may carry the page back above the sticky slot
+        // without a new touchstart. Release instead of forcing another scroll.
+        if (distance > 12) dismiss();
         previous = distance;
         return;
       }
@@ -201,7 +202,8 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       if (keyboardOpenRef.current || isDictationInput(document.activeElement)) return;
       const heading = section.querySelector('.scene-study-heading') ?? section;
       const video = section.closest('.scene-page')?.querySelector('.scene-video-frame');
-      const safeTop = (video?.getBoundingClientRect().bottom ?? 0) + STUDY_DOCK_GAP;
+      // A sticky player can still be below the top when entering by button.
+      const safeTop = (video?.getBoundingClientRect().height ?? 0) + STUDY_DOCK_GAP;
       const delta = heading.getBoundingClientRect().top - safeTop;
       if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
     });
