@@ -425,8 +425,17 @@
 .kit-filter-count { font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
 
 .kit-entry-buttons { display: inline-flex; flex: none; align-items: center; margin: -4px -4px -4px 0; }
-.kit-save-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--kit-line); color: var(--kit-green); border-radius: 50%; }
-.kit-save-icon[aria-pressed="true"] { opacity: 1; background: #eaf4d3; border-color: transparent; }
+.kit-save-icon { display: grid; place-items: center; border-radius: 50%; }
+.kit-study .kit-entry-buttons button {
+  color: var(--kit-green);
+  border-color: var(--kit-green);
+  background-color: transparent;
+}
+.kit-study .kit-entry-buttons button[aria-pressed="true"] {
+  color: white;
+  background-color: var(--kit-green);
+}
+.kit-study .kit-entry-buttons .phrase-audio-button[aria-pressed="false"] svg { fill: none; }
 /* Keep each 36px circle inside its own non-overlapping 44px touch target. */
 .kit-entry-buttons button:is(.phrase-audio-button, .kit-save-icon) {
   position: relative;
