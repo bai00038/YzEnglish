@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { LoopToggle } from './LoopToggle';
 import {
@@ -11,8 +11,8 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { FeedRow } from '@/data/kit-feed';
-import { searchSpan, exampleHighlight } from '@/data/kit-feed';
-import type { KitOccurrence } from '@/data/kit';
+import { searchSpan, exampleHighlights } from '@/data/kit-feed';
+import type { KitEntry, KitOccurrence } from '@/data/kit';
 import { kitEntryForSense } from '@/data/scene-kit-matches';
 import { canAccessKitSource } from '@/data/kit-access';
 import {
@@ -27,17 +27,19 @@ import { ClipAccessDenied, type VideoBuffer } from '@/data/kit-video';
 
 const rates = [0.8, 1, 1.2];
 
-export function Highlight({ text, q, expression }: { text: string; q: string; expression?: string }) {
-  const span = expression ? exampleHighlight(text, q, expression) : searchSpan(text, q);
-  return span ? (
-    <>
-      {text.slice(0, span[0])}
-      <mark>{text.slice(...span)}</mark>
-      {text.slice(span[1])}
-    </>
-  ) : (
-    <>{text}</>
-  );
+export function Highlight({ text, q, entry }: { text: string; q: string; entry?: KitEntry }) {
+  const keyword = !entry && searchSpan(text, q);
+  const spans = entry ? exampleHighlights(text, q, entry) : keyword ? [keyword] : [];
+  if (!spans.length) return <>{text}</>;
+  return <>
+    {spans.map(([start, end], i) => (
+      <Fragment key={start}>
+        {text.slice(i ? spans[i - 1][1] : 0, start)}
+        <mark>{text.slice(start, end)}</mark>
+      </Fragment>
+    ))}
+    {text.slice(spans[spans.length - 1][1])}
+  </>;
 }
 
 type Props = {
@@ -197,7 +199,7 @@ export function KitFeedPlayer({
         ) : (
           <span className="feed-quote">
             <Volume2 />
-            <Highlight text={line} q={q} expression={entry.text} />
+            <span><Highlight text={line} q={q} entry={entry} /></span>
           </span>
         )}
         {clip && !playing && (
@@ -207,7 +209,7 @@ export function KitFeedPlayer({
         )}
         {clip && (
           <span className="feed-caption">
-            <Highlight text={clip.text} q={q} expression={entry.text} />
+            <Highlight text={clip.text} q={q} entry={entry} />
           </span>
         )}
         {audioActive && <small>{audio.error || (audio.loading ? '加载原声…' : '正在播放 · 点击暂停')}</small>}

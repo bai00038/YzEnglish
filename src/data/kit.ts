@@ -33,6 +33,7 @@ export interface KitEntry {
   groupRank?: number | null;
   speakerSide?: "self" | "other";
   text: string;
+  variants?: string[];
   meaningZh: string;
   senses?: (string | { meaningZh: string; pos?: string; note?: string; phonetic?: string })[];
   explanation?: string;

@@ -331,7 +331,7 @@ function Sequence({
                       <Highlight
                         text={source.displayExample || source.anchor_line || entry.text}
                         q={q}
-                        expression={entry.text}
+                        entry={entry}
                       />
                     </b>
                     {row.direct ? (

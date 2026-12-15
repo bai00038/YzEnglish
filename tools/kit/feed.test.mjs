@@ -2,7 +2,7 @@ import { suggestEntries } from '../../src/data/kit-search.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  exampleHighlight,
+  exampleHighlights,
   emptyFilters,
   filterFeed,
   levelGroup,
@@ -147,10 +147,10 @@ test('an exact English entry yields its examples alone, keeping unique keys and 
   assert.equal(filterFeed(entries, levels, { ...emptyFilters, q: 'health card', need: 'request' }).length, 0);
 });
 
-test('highlight the search keyword first, otherwise the expression in the actual sentence', () => {
+test('highlight the actual entry and preserve unrelated search keywords', () => {
   for (const [text, query, expression, expected] of [
     ['Could I return it?', '', 'Could I...?', 'Could I'],
-    ['Could I return it?', 'return', 'Could I...?', 'return'],
+    ['Could I return it?', 'return', 'Could I...?', 'Could I|return'],
     ['Could you confirm?', '', 'Could you (please)...?', 'Could you'],
     ['Could you please confirm?', '', 'Could you (please)...?', 'Could you please'],
     [
@@ -161,7 +161,21 @@ test('highlight the search keyword first, otherwise the expression in the actual
     ],
     ['Please don’t wait.', '请', 'Please don’t...', 'Please don’t'],
   ])
-    assert.equal(text.slice(...exampleHighlight(text, query, expression)), expected);
+    assert.equal(exampleHighlights(text, query, {id:'test',text:expression}).map(r=>text.slice(...r)).join('|'), expected);
+});
+
+test('feed highlights all forms of the current entry, preserving sentence spelling and boundaries', () => {
+  const entry = { id: 'expression-thank-you-for', text: 'Thank you for...' };
+  const line = 'Hi! Thanks for coming. Thank you for calling. THANKS FOR everything!';
+  for (const q of ['', 'Thank you for', 'thanks', '感谢']) {
+    assert.deepEqual(exampleHighlights(line, q, entry).map(r => line.slice(...r)),
+      ['Thanks for', 'Thank you for', 'THANKS FOR']);
+  }
+  assert.deepEqual(exampleHighlights('Thanks forever', '', entry), []);
+  assert.deepEqual(exampleHighlights('Thanks for coming', '', { id: 'other', text: 'Good day' }), []);
+  assert.deepEqual(exampleHighlights('Have a good day!', '', {id:'expression-have-a-great-day',text:'Have a great day!'}), [[0,15]]);
+  assert.deepEqual(exampleHighlights('Much appreciated!', '', {...entry,variants:['Much appreciated']}), [[0,16]]);
+  assert.deepEqual(exampleHighlights('Can I have one?', '', {id:'order',text:'Can I get...? / Can I have...?'}), [[0,10]]);
 });
 
 test('complete tokens, regular and irregular forms match in either direction', () => {
