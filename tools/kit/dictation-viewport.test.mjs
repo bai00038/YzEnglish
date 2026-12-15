@@ -25,3 +25,14 @@ test('only the blank determines the correction; visible blanks do not jump', () 
   assert.ok(input.bottom - delta <= 300);
   assert.equal(dictationRevealDelta(rect(100, 44), 0, 320), 0);
 });
+test('compact video bar replaces the dock gap even for a visible blank', () => {
+  for (const offset of [0, 80]) {
+    const delta = dictationRevealDelta(rect(offset + 380, 44), offset, 490, offset + 220);
+    assert.equal(220 - delta, 56);
+  }
+});
+test('long sentences clear the keyboard toolbar even if the heading must scroll away', () => {
+  const delta = dictationRevealDelta(rect(500, 44), 80, 300, 160);
+  assert.equal(544 - delta, 80 + 300 - 72);
+  assert.ok(500 - delta >= 80 + 56);
+});

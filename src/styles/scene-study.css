@@ -53,6 +53,7 @@
   .scene-page.is-video-docked.is-keyboard-open .scene-keyboard-video-bar { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; background: var(--card); color: var(--primary); font-size: 12px; }
   .scene-keyboard-video-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scene-page.is-keyboard-open #section-dialogue { padding-bottom: calc(25dvh + 24px); }
+  .mobile-nav-page-padding:has(.scene-page.is-keyboard-open) > nav.sticky { visibility: hidden; }
   .mobile-nav-page-padding:has(.scene-page.is-keyboard-open) .mobile-site-nav { display: none; }
   .scene-page.is-keyboard-open .dictation-practice-card { padding-bottom: 32px !important; }
   .scene-page .dictation-input-card textarea { font-size: 20px; scroll-margin-top: 60px; scroll-margin-bottom: 24px; }

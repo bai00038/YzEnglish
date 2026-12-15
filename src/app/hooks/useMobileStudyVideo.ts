@@ -34,7 +34,6 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     const viewport = window.visualViewport;
     let fullHeight = viewport?.height ?? window.innerHeight;
     let practiceSession = false;
-    let measuredKeyboard = false;
     let layoutKeyboardOpen = false;
     let pendingInput: HTMLInputElement | HTMLTextAreaElement | null = null;
     let settleTimer = 0;
@@ -45,7 +44,6 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       const offset = viewport?.offsetTop ?? 0;
       const loss = Math.max(fullHeight - height, window.innerHeight - height - offset);
       if (focused) practiceSession = true;
-      if (practiceSession && loss > 100) measuredKeyboard = true;
       // Suspend snapping immediately on focus, but do not resize the video
       // during the same native tap that is opening Safari's keyboard.
       // Only a real viewport contraction switches the visible layout.
@@ -56,7 +54,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       setKeyboardOpen(open);
       setViewportTop(open ? offset : 0);
       if (!open && !focused) {
-        practiceSession = false; measuredKeyboard = false;
+        practiceSession = false;
         fullHeight = Math.max(fullHeight, height);
       }
     };
@@ -65,33 +63,30 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       settleTimer = window.setTimeout(() => {
         const input = pendingInput;
         pendingInput = null; // Our own scroll must never schedule a second correction.
-        if (!input || document.activeElement !== input || !keyboardOpenRef.current) return;
-        const delta = dictationRevealDelta(input.getBoundingClientRect(), viewport?.offsetTop ?? 0, viewport?.height ?? window.innerHeight);
+        if (!input || document.activeElement !== input || !layoutKeyboardOpen) return;
+        const heading = sectionRef.current?.querySelector('.scene-study-heading');
+        const delta = dictationRevealDelta(
+          input.getBoundingClientRect(), viewport?.offsetTop ?? 0,
+          viewport?.height ?? window.innerHeight, heading?.getBoundingClientRect().top,
+        );
         if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
       }, delay);
     };
     const focus = () => {
       syncViewport();
       const input = document.activeElement;
-      if (!isDictationInput(input)) { clearReveal(); return; }
+      clearReveal();
+      if (!isDictationInput(input)) return;
       pendingInput = input;
-      // A real keyboard resize restarts this deadline below. The longer
-      // fallback avoids jumping before the keyboard animation even starts.
-      scheduleReveal(500);
+      // If focus precedes the keyboard, wait for the actual contraction.
+      if (layoutKeyboardOpen) scheduleReveal(180);
     };
     const resize = () => {
-      const wasOpen = keyboardOpenRef.current;
+      // Safari can pan before it resizes. Keep the same pending correction
+      // through both events, even when the keyboard animation starts late.
       syncViewport();
-      const input = document.activeElement;
       if (!keyboardOpenRef.current) { clearReveal(); return; }
-      if (!wasOpen && isDictationInput(input)) pendingInput = input;
-      if (pendingInput) {
-        scheduleReveal(180);
-      }
-    };
-    const scroll = () => {
-      syncViewport(); // Always track the bar, including Safari's focus pan.
-      if (pendingInput) scheduleReveal(measuredKeyboard ? 180 : 500);
+      if (pendingInput && layoutKeyboardOpen) scheduleReveal(180);
     };
     const blur = () => { clearReveal(); syncViewport(); };
     // Manual scrolling cancels the pending focus correction; it never locks
@@ -102,7 +97,7 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
     window.addEventListener('touchmove', manualScroll, { passive: true });
     window.addEventListener('wheel', manualScroll, { passive: true });
     viewport?.addEventListener('resize', resize);
-    viewport?.addEventListener('scroll', scroll);
+    viewport?.addEventListener('scroll', resize);
     window.addEventListener('resize', resize);
     focus();
     return () => {
@@ -111,10 +106,10 @@ export function useMobileStudyVideo(sectionRef: RefObject<HTMLElement | null>, e
       document.removeEventListener('focusin', focus); document.removeEventListener('focusout', blur);
       window.removeEventListener('touchmove', manualScroll);
       window.removeEventListener('wheel', manualScroll);
-      viewport?.removeEventListener('resize', resize); viewport?.removeEventListener('scroll', scroll);
+      viewport?.removeEventListener('resize', resize); viewport?.removeEventListener('scroll', resize);
       window.removeEventListener('resize', resize);
     };
-  }, [mobile, enabled]);
+  }, [mobile, enabled, sectionRef]);
   const videoDocked = mobile && enabled && (studySnapped || keyboardOpen);
   useEffect(() => {
     const section = sectionRef.current;
