@@ -104,7 +104,7 @@ const PLAYBACK_RATES = [0.8, 1, 1.2] as const;
 const SUBTITLE_STORAGE_KEY = "yzenglish:videoSubtitleMode";
 const subtitleOptions = [
   ["off", "Off"], ["en", "EN"],
-  ["dual", siteLanguage.subtitles.dual], ["local", siteLanguage.subtitles.local],
+  ["local", siteLanguage.subtitles.local], ["dual", siteLanguage.subtitles.dual],
 ] as const;
 type SubtitleMode = typeof subtitleOptions[number][0];
 
