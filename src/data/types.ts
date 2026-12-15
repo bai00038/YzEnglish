@@ -1,4 +1,5 @@
 export interface DialogueLine {
+  translations?: Record<string, string>;
   // Raw role name as authored on the sheet (e.g. "Teacher", "Dentist",
   // "Parent A") — not a fixed enum. See src/data/speakerRoles.ts for how
   // the UI derives a legend and per-line labels from whatever roles a

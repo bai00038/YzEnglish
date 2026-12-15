@@ -230,6 +230,7 @@ function speakerZhFor(speaker: string): string {
 }
 
 interface PipelineLine {
+  translations?: Record<string, string>;
   speaker?: string;
   en?: string;
   zh?: string;
@@ -323,6 +324,7 @@ function mapPipelineDetail(
       speakerZh: speakerZhFor(str(l.speaker)),
       en: lineEn,
       zh: str(l.zh),
+      translations: l.translations,
       // Per-line timings from the episode's timing.json (if text matches) —
       // enables tap-to-play on the detail page. Absent = plain text.
       ...(t && typeof t.start === "number" && typeof t.end === "number"

@@ -1,3 +1,4 @@
+import { siteLanguage, translatedSubtitle } from "@/config/site-language";
 import { useSplitPlayer } from "@/lib/split-player";
 import { sentencePlaybackRange } from "@/lib/split-player/sentence-range";
 import { useScenePlayback } from "@/app/components/ScenePlaybackProvider";
@@ -100,6 +101,22 @@ function StepHeading({ number, title, hint, titleId }: { number: string; title: 
 // dictation mode, since they all drive the shared audio master clock
 // (see the playbackRate effect below). 1 is always the default.
 const PLAYBACK_RATES = [0.8, 1, 1.2] as const;
+const SUBTITLE_STORAGE_KEY = "yzenglish:videoSubtitleMode";
+const subtitleOptions = [
+  ["off", "Off"], ["en", "EN"],
+  ["dual", siteLanguage.subtitles.dual], ["local", siteLanguage.subtitles.local],
+] as const;
+type SubtitleMode = typeof subtitleOptions[number][0];
+
+function readSubtitleMode(): SubtitleMode {
+  try {
+    const saved = window.localStorage.getItem(SUBTITLE_STORAGE_KEY);
+    return subtitleOptions.find(([mode]) => mode === saved)?.[0] ?? "dual";
+  } catch {
+    return "dual";
+  }
+}
+
 const PLAYBACK_RATE_STORAGE_KEY = "yzenglish:playbackRate";
 
 function sanitizePdfFilenamePart(value: string) {
@@ -202,7 +219,13 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   }, [player]);
   const [rangeLoading, setRangeLoading] = useState(false);
   const [videoPaused, setVideoPaused] = useState(true);
-  const [subtitleLang, setSubtitleLang] = useState<"off" | "en" | "zh">("zh");
+  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>(readSubtitleMode);
+  function selectSubtitle(mode: SubtitleMode) {
+    setSubtitleMode(mode);
+    try {
+      window.localStorage.setItem(SUBTITLE_STORAGE_KEY, mode);
+    } catch { /* Storage may be unavailable in private browsing. */ }
+  }
   const [videoCurrentTime, setVideoCurrentTime] = useState(0);
   const [studyTab, setStudyTab] = useState<StudyTabKey>("listening");
   const [repeatLine, setRepeatLine] = useState(false);
@@ -602,6 +625,9 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   // the Dialogue section highlights just above. No separate subtitle
   // dataset or timing match: content.dialogue is the one source both read.
   const activeSubtitleLine = highlightedLineIndex !== null ? content?.dialogue[highlightedLineIndex] ?? null : null;
+  const englishSubtitle = subtitleMode === "en" || subtitleMode === "dual" ? activeSubtitleLine?.en : "";
+  const localSubtitle = activeSubtitleLine && (subtitleMode === "local" || subtitleMode === "dual")
+    ? translatedSubtitle(activeSubtitleLine) : "";
 
   // Set only by clicking a dialogue line — "play just this line, then
   // stop" — never by the big play button or the native control bar, so
@@ -1008,42 +1034,29 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                       Your browser does not support video playback.
                     </video>
                     <SceneVideoControls player={player} frameRef={videoFrameRef} onToggle={toggleEpisodePlayback} onSeek={seekEpisode} />
-                    {subtitleLang !== "off" && activeSubtitleLine && (
+                    {(englishSubtitle || localSubtitle) && (
                       <div className="scene-video-subtitle absolute inset-x-0 bottom-14 md:bottom-16 flex justify-center px-6 pointer-events-none">
                         <div className="max-w-[90%] rounded-lg bg-black/70 px-4 py-2 text-center text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.6)" }}>
-                          <p className="text-base leading-snug md:text-lg">{activeSubtitleLine.en}</p>
-                          {subtitleLang === "zh" && <p className="mt-1 text-sm leading-snug text-white/85 md:text-base">{activeSubtitleLine.zh}</p>}
+                          {englishSubtitle && <p lang="en" className="text-base leading-snug md:text-lg">{englishSubtitle}</p>}
+                          {localSubtitle && <p lang={siteLanguage.code} className={englishSubtitle ? "mt-1 text-sm leading-snug text-white/85 md:text-base" : "text-base leading-snug md:text-lg"}>{localSubtitle}</p>}
                         </div>
                       </div>
                     )}
                     <div className="scene-video-controls">
                       <LoopToggle enabled={episodeLoop} onChange={setEpisodeLoop} overlay />
                       {dialogueLineAudioRanges.size > 0 && (
-                      <div className="scene-subtitle-switch">
-                        <button
-                          type="button"
-                          onClick={() => setSubtitleLang("off")}
-                          aria-pressed={subtitleLang === "off"}
-                          className={`scene-subtitle-option ${subtitleLang === "off" ? "bg-white text-black" : "text-white hover:bg-white/20"}`}
-                        >
-                          Off
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSubtitleLang("en")}
-                          aria-pressed={subtitleLang === "en"}
-                          className={`scene-subtitle-option ${subtitleLang === "en" ? "bg-white text-black" : "text-white hover:bg-white/20"}`}
-                        >
-                          EN
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSubtitleLang("zh")}
-                          aria-pressed={subtitleLang === "zh"}
-                          className={`scene-subtitle-option ${subtitleLang === "zh" ? "bg-white text-black" : "text-white hover:bg-white/20"}`}
-                        >
-                          中
-                        </button>
+                      <div className="scene-subtitle-switch" role="group" aria-label={siteLanguage.subtitles.group}>
+                        {subtitleOptions.map(([mode, label]) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            onClick={() => selectSubtitle(mode)}
+                            aria-pressed={subtitleMode === mode}
+                            className={`scene-subtitle-option ${subtitleMode === mode ? "bg-white text-black" : "text-white hover:bg-white/20"}`}
+                          >
+                            {label}
+                          </button>
+                        ))}
                       </div>
                       )}
                     </div>
