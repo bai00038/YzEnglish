@@ -1,6 +1,6 @@
 // Approximately +5dB for quiet core-expression speech. A high-ratio
 // compressor catches peaks instead of raising the video's volume too.
-export function connectTtsBoost(context: AudioContext, audio: HTMLMediaElement) {
+export function connectTtsBoost(context: AudioContext, audio: HTMLMediaElement | AudioBufferSourceNode) {
   const gain = context.createGain();
   const limiter = context.createDynamicsCompressor();
   gain.gain.value = 1.8;
@@ -9,7 +9,7 @@ export function connectTtsBoost(context: AudioContext, audio: HTMLMediaElement) 
   limiter.ratio.value = 20;
   limiter.attack.value = 0.001;
   limiter.release.value = 0.08;
-  const source = context.createMediaElementSource(audio);
+  const source = 'buffer' in audio ? audio : context.createMediaElementSource(audio);
   source.connect(gain);
   gain.connect(limiter);
   limiter.connect(context.destination);

@@ -7,6 +7,7 @@ import { connectTtsBoost } from './tts-volume';
 let activeVideo: HTMLVideoElement | null = null;
 let player: HTMLAudioElement | null = null;
 let boostContext: AudioContext | null = null;
+let mobileRequest: AbortController | null = null;
 let disconnectBoost: (() => void) | null = null;
 
 async function prepareTtsBoost() {
@@ -35,6 +36,8 @@ export function stopKitAudio() {
   activeVideo = null;
   if (frame !== null) cancelAnimationFrame(frame);
   frame = null;
+  mobileRequest?.abort();
+  mobileRequest = null;
   disconnectBoost?.();
   disconnectBoost = null;
   if (player) {
@@ -143,6 +146,33 @@ async function playAudio(id: string, token: number, url: string, start = 0, end?
   audio.src = url;
 }
 
+// Play real silence through the same output path as the first syllable.
+// Waiting on a timer alone would leave the phone's audio output idle.
+async function playMobilePhrase(id: string, token: number, url: string, context: AudioContext) {
+  const controller = new AbortController();
+  mobileRequest = controller;
+  const response = await fetch(url, { signal: controller.signal });
+  if (!response.ok) throw new Error('Phrase unavailable');
+  const decoded = await context.decodeAudioData(await response.arrayBuffer());
+  if (request !== token) return;
+  const lead = Math.round(decoded.sampleRate * 0.15);
+  const tail = Math.round(decoded.sampleRate * 0.03); // Allow the limiter to drain.
+  const padded = context.createBuffer(decoded.numberOfChannels, lead + decoded.length + tail, decoded.sampleRate);
+  for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
+    padded.getChannelData(channel).set(decoded.getChannelData(channel), lead);
+  }
+  const source = context.createBufferSource();
+  source.buffer = padded;
+  const disconnect = connectTtsBoost(context, source);
+  source.onended = () => { if (request === token) stopKitAudio(); };
+  disconnectBoost = () => {
+    source.onended = null;
+    disconnect();
+  };
+  source.start();
+  update(id);
+}
+
 export async function playKitTts(text: string, audioUrl?: string | null, options?: { boost?: boolean; interruptMedia?: boolean }) {
   const id = `tts:${normalizeKitText(text)}`;
   const token = startRequest(id, options?.interruptMedia);
@@ -152,7 +182,20 @@ export async function playKitTts(text: string, audioUrl?: string | null, options
     const index = await loadKitAudioIndex();
     audioUrl = index[normalizeKitText(text)]?.audioUrl ?? audioUrl;
     if (!audioUrl) throw new Error("短语发音制作中");
-    await playAudio(id, token, audioUrl, 0, undefined, await context);
+    const output = await context;
+    if (request !== token) return;
+    if (output && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
+      try {
+        await playMobilePhrase(id, token, audioUrl, output);
+        return;
+      } catch {
+        if (request !== token) return;
+        disconnectBoost?.();
+        disconnectBoost = null;
+        // Retain streaming playback for unsupported formats or blocked fetches.
+      }
+    }
+    await playAudio(id, token, audioUrl, 0, undefined, output);
   } catch (error) {
     if (request === token) update(id, false, error instanceof Error ? error.message : "发音加载失败");
   }
