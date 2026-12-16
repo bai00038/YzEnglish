@@ -1,4 +1,6 @@
 [
   { "id": "year", "name": "年卡", "years": 1, "amount": 14900, "currency": "cny", "period": "年", "note": "每天约 0.4 元", "priceEnv": "STRIPE_PRICE_YEAR_ID" },
-  { "id": "two_year", "name": "双年卡", "years": 2, "amount": 24900, "currency": "cny", "period": "两年", "note": "比买两次年卡省 ¥49", "priceEnv": "STRIPE_PRICE_TWO_YEAR_ID" }
+  { "id": "two_year", "name": "双年卡", "years": 2, "amount": 24900, "currency": "cny", "period": "两年", "note": "比买两次年卡省 ¥49", "priceEnv": "STRIPE_PRICE_TWO_YEAR_ID" },
+  { "id": "year_usd", "name": "1-year membership", "years": 1, "amount": 2900, "currency": "usd", "period": "year", "note": "", "priceEnv": "STRIPE_PRICE_YEAR_USD_ID" },
+  { "id": "two_year_usd", "name": "2-year membership", "years": 2, "amount": 4900, "currency": "usd", "period": "2 years", "note": "", "priceEnv": "STRIPE_PRICE_TWO_YEAR_USD_ID" }
 ]

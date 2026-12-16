@@ -9,7 +9,13 @@ import { SHOW_ATLAS } from "@/config/features";
 export function MobileNav() {
   const { pathname, search } = useLocation();
   const { hasUnread } = useMessages();
-const items = [
+const en = pathname === "/en" || pathname.startsWith("/en/");
+const items = en ? [
+  { label: "Home", path: "/en", Icon: Home },
+  { label: "Scenes", path: "/en/explore", Icon: Grid },
+  { label: "Phrase Kit", path: "/en/kit", Icon: BookOpen },
+  { label: "Mine", path: "/en/my-learning", Icon: UserRound },
+] : [
   { label: "首页", path: "/", Icon: Home },
   { label: "场景库", path: "/explore", Icon: Grid },
   ...(SHOW_ATLAS ? [{ label: "生活图鉴", path: "/atlas", Icon: Compass }] : []),
@@ -29,12 +35,12 @@ const items = [
         const style = "group flex-1 flex flex-col items-center justify-center gap-1 py-2";
         const content = (<>
             <div className={`flex items-center justify-center relative w-9 h-6 rounded-full transition-colors ${active ? "bg-secondary" : "group-hover:bg-secondary group-active:bg-secondary"}`}>
-              {path === "/my-learning" && hasUnread && <span className="learning-dot" aria-label="有未读消息" />}
+              {(path === "/my-learning" || path === "/en/my-learning") && hasUnread && <span className="learning-dot" aria-label="有未读消息" />}
               <Icon size={19} className={active ? "text-[#0F3527]" : "text-[#666]"} strokeWidth={active ? 2.5 : 1.75} />
             </div>
             <span className={`text-[10px] font-semibold ${active ? "text-[#0F3527]" : "text-[#666]"}`}>{label}</span>
         </>);
-        return path === "/kit" ? (
+        return path === "/kit" || path === "/en/kit" ? (
           <KitNavMenu key={path} mobile>
             <button type="button" className={style}>{content}</button>
           </KitNavMenu>

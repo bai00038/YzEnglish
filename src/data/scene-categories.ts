@@ -55,3 +55,13 @@ const COLLECTION_CARD_LABELS: Record<string, string> = {
 export function getSceneCardCategoryLabel(collectionId: string | undefined, category: string): string {
   return (collectionId && COLLECTION_CARD_LABELS[collectionId]) || getSceneCategoryLabel(category);
 }
+
+const COLLECTION_CARD_LABELS_EN: Record<string, string> = {
+  C1: "Dental", C2: "Healthcare", C4: "School & Family", C5: "Daily Life",
+  C6: "Parenting", C7: "Food & Dining", C8: "Shopping", C9: "Settling In",
+  C10: "Travel", C11: "Work", C12: "Daily Life", C13: "Culture",
+};
+
+export function getSceneCardCategoryLabelEn(collectionId: string | undefined, category: string): string {
+  return (collectionId && COLLECTION_CARD_LABELS_EN[collectionId]) || category || "Scenes";
+}

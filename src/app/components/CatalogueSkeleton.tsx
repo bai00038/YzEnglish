@@ -11,20 +11,21 @@ export function EditorialSceneSkeleton({ short = false }: { short?: boolean }) {
   return <div aria-hidden="true" className={`rounded-[20px] bg-secondary/60 animate-pulse ${editorialSceneSize(short)}`} />;
 }
 
-export function CollectionShelfHeader({ collection, count }: {
-  collection: Pick<SceneCollection, 'id' | 'name' | 'tagline'>;
+export function CollectionShelfHeader({ collection, count, en = false }: {
+  collection: Pick<SceneCollection, 'id' | 'name' | 'tagline' | 'titleEn'>;
   count?: number;
+  en?: boolean;
 }) {
   return <div className="mb-3">
     <div className="flex items-center gap-3">
       <CollectionIcon id={collection.id} size={27} className="shrink-0 text-primary" />
-      <h2 id={`collection-${collection.id}`} className="shrink-0 font-sans text-[24px] font-bold leading-tight text-primary">{collection.name}</h2>
+      <h2 id={`collection-${collection.id}`} className="shrink-0 font-sans text-[24px] font-bold leading-tight text-primary">{en ? (collection.titleEn || collection.name) : collection.name}</h2>
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        <span className="text-[12px] font-semibold text-secondary-foreground">共 {count ?? <span aria-hidden="true" className="inline-block h-3 w-[2ch] animate-pulse rounded bg-primary/10" />} 集</span>
-        <Link to={`/collections/${collection.id}`} className="text-[13px] font-bold text-primary hover:underline">查看全部 →</Link>
+        <span className="text-[12px] font-semibold text-secondary-foreground">{en ? <>{count ?? <span aria-hidden="true" className="inline-block h-3 w-[2ch] animate-pulse rounded bg-primary/10" />} scenes</> : <>共 {count ?? <span aria-hidden="true" className="inline-block h-3 w-[2ch] animate-pulse rounded bg-primary/10" />} 集</>}</span>
+        <Link to={`${en ? '/en' : ''}/collections/${collection.id}`} className="text-[13px] font-bold text-primary hover:underline">{en ? 'View all →' : '查看全部 →'}</Link>
       </div>
     </div>
-    <p className="mt-1 truncate pl-[39px] text-[12.5px] text-muted-foreground">{collection.tagline}</p>
+    {!en && <p className="mt-1 truncate pl-[39px] text-[12.5px] text-muted-foreground">{collection.tagline}</p>}
   </div>;
 }
 
@@ -49,9 +50,9 @@ export function SceneShelfSkeleton() {
   </>;
 }
 
-export function CollectionShelfSkeleton({ collection }: { collection: SceneCollection }) {
-  return <section aria-busy="true" aria-label={`正在加载${collection.name}`}>
-    <CollectionShelfHeader collection={collection} />
+export function CollectionShelfSkeleton({ collection, en = false }: { collection: SceneCollection; en?: boolean }) {
+  return <section aria-busy="true" aria-label={en ? `Loading ${collection.titleEn || collection.name}` : `正在加载${collection.name}`}>
+    <CollectionShelfHeader collection={collection} en={en} />
     <SceneShelfSkeleton />
   </section>;
 }

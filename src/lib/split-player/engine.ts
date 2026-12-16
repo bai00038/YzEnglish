@@ -48,6 +48,7 @@ export class SplitPlayer {
   private lastCorrection = 0;
   private corrections = 0;
   private correctedAt = 0;
+  private syncRateNudge = false;
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private boundaryFrame: number | null = null;
@@ -104,7 +105,7 @@ export class SplitPlayer {
   private rate = 1;
   setRate(value: number) {
     if (!Number.isFinite(value) || value <= 0) return;
-    this.rate = value; this.audio.playbackRate = value;
+    this.rate = value; this.syncRateNudge = false; this.audio.playbackRate = value;
     if (this.video) this.video.playbackRate = value;
     this.armBoundary(); this.updateSession();
   }
@@ -295,7 +296,7 @@ export class SplitPlayer {
     });
     on('canplay', () => this.tryRangeStart(video));
     on('seeked', () => { this.videoTarget = null; if (this.fallback !== 'split') { this.applyPending(); this.rangeSeeked(video); this.armBoundary(); } });
-    on('ratechange', () => { if (Math.abs(video.playbackRate - this.rate) > .001) this.setRate(video.playbackRate); });
+    on('ratechange', () => { if (!this.syncRateNudge && Math.abs(video.playbackRate - this.rate) > .001) this.setRate(video.playbackRate); });
     on('loadedmetadata', () => {
       video.playbackRate = this.rate;
       if (this.fallback === 'split') this.sync(true);
@@ -331,7 +332,19 @@ export class SplitPlayer {
     const video = this.video;
     if (!video || !this.track || this.fallback !== 'split' || this.hidden || this.videoDetached || video.readyState < 1) return;
     video.muted = true;
-    const drift = Math.abs(video.currentTime - this.currentTime);
+    const signedDrift = video.currentTime - this.currentTime;
+    const drift = Math.abs(signedDrift);
+    // Soft-sync small drift by nudging only the muted video rate (audio is
+    // the master clock and never changes). Hard seek below stays for >0.3s.
+    // Without this, up to 0.3s of lip-sync error was left uncorrected.
+    if (!force && !this.audio.paused && drift > .04 && drift <= .3) {
+      const factor = 1 - Math.max(-.08, Math.min(.08, signedDrift * .5));
+      this.syncRateNudge = true;
+      video.playbackRate = this.rate * factor;
+    } else if (this.syncRateNudge) {
+      this.syncRateNudge = false;
+      video.playbackRate = this.rate;
+    }
     const now = this.now();
     if ((force || (drift > .3 && now >= this.guardUntil && now - this.lastCorrection > 800))) {
       if (!force) {

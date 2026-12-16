@@ -100,7 +100,7 @@
 .kit-entry-top { display: flex; align-items: flex-start; gap: 14px; }
 .kit-entry-top > div { flex: 1; min-width: 0; }
 .kit-entry-top h2 { font-family: var(--font-serif, Georgia, serif); font-size: 31px; line-height: 1.3; overflow-wrap: anywhere; font-weight: 400; }
-.kit-meaning { font-size: 15px; color: var(--kit-muted); margin-top: 6px; line-height: 1.6; }
+.kit-meaning { font-size: 15px; color: var(--kit-muted); margin-top: 6px; line-height: 1.6; min-height: 1.6em; }
 .kit-phonetic { font-family: var(--font-sans); font-style: normal; font-size: 14px; color: var(--kit-muted); }
 .phrase-audio-control { display: inline-flex; flex-direction: column; align-items: flex-end; flex: none; gap: 4px; position: relative; }
 .phrase-audio-button { display: inline-flex; flex: none; width: 36px; height: 36px; align-items: center; justify-content: center; border: 1.5px solid #1a4a35; border-radius: 50%; color: #1a4a35; background: white; cursor: pointer; }
@@ -393,6 +393,10 @@
 .kit-example:has(.kit-context-line) .kit-original-audio { margin-top: -3px; }
 .kit-example .kit-example-sentence, .kit-example .kit-context-line { padding-right: 0; }
 .kit-example-meta, .kit-original-status { grid-column: 1 / -1; }
+/* Source row sinks to the bottom of the example box; status line sits above it. */
+.kit-example { grid-template-rows: auto 1fr auto; }
+.kit-example .kit-original-status { grid-row: 2; }
+.kit-example .kit-example-meta { grid-row: 3; align-self: end; }
 .kit-filter-chips button[aria-pressed="true"] svg { color: inherit; }
 @media (min-width: 1024px) {
   .kit-filter-chips { gap: 8px; }

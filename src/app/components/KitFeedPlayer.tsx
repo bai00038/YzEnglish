@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { LoopToggle } from './LoopToggle';
 import {
   ArrowUpRight,
@@ -85,6 +85,7 @@ export function KitFeedPlayer({
   changeRate,
   toggleLoop,
 }: Props) {
+  const en = useLocation().pathname.startsWith('/en');
   const source = row.source;
   const entry = kitEntryForSense(row.entry, source);
   const [clip, setClip] = useState<{ src: string; text: string } | null>();
@@ -167,7 +168,7 @@ export function KitFeedPlayer({
   }, [clip, buffer, nextExample, nextCard]);
   const line = source.displayExample || source.anchor_line || entry.text;
   const episode = source.slug || sceneSlug;
-  const slug = '/scenes/' + episode;
+  const slug = (en ? '/en/scenes/' : '/scenes/') + episode;
   const guard = (event: React.MouseEvent) => {
     stopKitAudio();
     if (!canAccessKitSource(source, unlocked)) {
@@ -177,11 +178,11 @@ export function KitFeedPlayer({
   };
   return (
     <article className="feed-card">
-      <button className="feed-screen" onContextMenu={event => event.preventDefault()} aria-label={denied ? '输入会员码解锁' : active ? '暂停' : '播放原声'} onClick={() => play()}>
-        {denied ? <span className="feed-quote">输入会员码解锁</span> : clip === undefined ? (
+      <button className="feed-screen" onContextMenu={event => event.preventDefault()} aria-label={en ? (denied ? 'Enter a membership code to unlock' : active ? 'Pause' : 'Play audio') : (denied ? '输入会员码解锁' : active ? '暂停' : '播放原声')} onClick={() => play()}>
+        {denied ? <span className="feed-quote">{en ? "Enter a membership code to unlock" : "输入会员码解锁"}</span> : clip === undefined ? (
           <>
             {poster && <img className="feed-poster" src={poster} alt="" />}
-            <LoaderCircle className="animate-spin" aria-label="加载片段" />
+            <LoaderCircle className="animate-spin" aria-label={en ? "Loading clip" : "加载片段"} />
           </>
         ) : clip ? (
           <video
@@ -218,7 +219,7 @@ export function KitFeedPlayer({
             <Highlight text={clip.text} q={q} entry={entry} />
           </span>
         )}
-        {audioActive && <small>{audio.error || (audio.loading ? '加载原声…' : '正在播放 · 点击暂停')}</small>}
+        {audioActive && <small>{audio.error || (audio.loading ? (en ? 'Loading audio…' : '加载原声…') : (en ? 'Playing · tap to pause' : '正在播放 · 点击暂停'))}</small>}
       </button>
       <div className="feed-copy">
         <div className="feed-transcript">
@@ -226,15 +227,15 @@ export function KitFeedPlayer({
             <strong>
               <Highlight text={entry.text} q={q} />
             </strong>
-            <span className="feed-meaning">
-              <Highlight text={entry.meaningZh} q={q} />
-            </span>
+            {(en ? entry.meaningEn : entry.meaningZh) && <span className="feed-meaning">
+              <Highlight text={(en ? entry.meaningEn : entry.meaningZh)!} q={q} />
+            </span>}
           </div>
         </div>
         <div className="feed-origin">
           {episode && (
             <Link to={slug} onClick={guard}>
-              {source.sceneId} · {source.titleZh} <ArrowUpRight size={14} />
+              {source.sceneId}{en ? (source.titleEn ? ` · ${source.titleEn}` : "") : ` · ${source.titleZh}`} <ArrowUpRight size={14} />
             </Link>
           )}
         </div>
@@ -247,18 +248,18 @@ export function KitFeedPlayer({
               onClick={guard}
             >
               <Headphones size={17} />
-              整集精听
+              {en ? "Study the full scene" : "整集精听"}
             </Link>
           )}
           <FeedControls previous={previous} next={next} move={move} skipEntry={skipEntry}>
-            <div className="feed-speeds" role="group" aria-label="速度">
+            <div className="feed-speeds" role="group" aria-label={en ? "Speed" : "速度"}>
               {rates.map((speed) => (
                 <button key={speed} aria-pressed={rate === speed} onClick={() => changeRate(speed)}>
                   {speed}×
                 </button>
               ))}
             </div>
-            <LoopToggle single enabled={loop} onChange={toggleLoop} />
+            <LoopToggle single label={en ? 'Loop this line' : undefined} enabled={loop} onChange={toggleLoop} />
           </FeedControls>
         </div>
       </div>
@@ -269,17 +270,18 @@ export function KitFeedPlayer({
 export function FeedControls({
   previous, next, move, skipEntry, children,
 }: Pick<Props, 'previous' | 'next' | 'move' | 'skipEntry'> & { children?: React.ReactNode }) {
+  const en = useLocation().pathname.startsWith('/en');
   return (
     <div className="feed-controls">
-      <button className="feed-step" aria-label="上一个" title="上一个" disabled={!previous} onClick={() => move(-1)}>
+      <button className="feed-step" aria-label={en ? "Previous" : "上一个"} title={en ? "Previous" : "上一个"} disabled={!previous} onClick={() => move(-1)}>
         <ChevronLeft />
       </button>
       {children}
-      <button className="feed-step" aria-label="下一个" title="下一个" disabled={!next} onClick={() => move(1)}>
+      <button className="feed-step" aria-label={en ? "Next" : "下一个"} title={en ? "Next" : "下一个"} disabled={!next} onClick={() => move(1)}>
         <ChevronRight />
       </button>
       <button className="feed-skip" disabled={!skipEntry} onClick={skipEntry}>
-        下一个表达 <ChevronRight />
+        {en ? "Next phrase" : "下一个表达"} <ChevronRight />
       </button>
     </div>
   );

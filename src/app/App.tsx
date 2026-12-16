@@ -23,7 +23,7 @@ import { KitPage } from "@/app/pages/KitPage";
 import { stopKitAudio } from "@/data/kit-audio";
 import { LearningScenesPage, VocabularyPage, LearnedPage } from "@/app/pages/LearningPages";
 import { MembershipPage } from "@/app/pages/MembershipPage";
-import { SHOW_ATLAS } from "@/config/features";
+import { SHOW_ATLAS, SHOW_ENGLISH } from "@/config/features";
 
 // 生活图鉴只上 staging/本地：正式构建里 SHOW_ATLAS 为 false，
 // 这条懒加载分支连同 AtlasPage/atlas.css/atlas.ts 一起被摇掉，不进正式包。
@@ -114,11 +114,14 @@ export default function App() {
     <ScenePlaybackProvider><div className="mobile-nav-page-padding min-h-screen bg-background text-foreground">
       <NavVisibilityProvider>
       <ScrollToTop />
-      <SupporterOfferBanner />
+      {!pathname.startsWith("/en") && <SupporterOfferBanner />}
       <DesktopNav />
       <main>
         <Routes>
           <Route path="/" element={<HomePage onExploreEnter={resetExploreFilters} />} />
+          {SHOW_ENGLISH && <Route path="/en" element={<HomePage onExploreEnter={resetExploreFilters} />} />}
+          {!SHOW_ENGLISH && <Route path="/en" element={<Navigate to="/" replace />} />}
+          {!SHOW_ENGLISH && <Route path="/en/*" element={<Navigate to="/" replace />} />}
           <Route
             path="/explore"
             element={
@@ -128,28 +131,50 @@ export default function App() {
               />
             }
           />
+          {SHOW_ENGLISH && <Route
+            path="/en/explore"
+            element={
+              <ExplorePage
+                activeCategory={activeCategory} setActiveCategory={setActiveCategory}
+                searchQuery={searchQuery} setSearchQuery={setSearchQuery}
+              />
+            }
+          />}
           <Route
             path="/scenes/:slug"
             element={<SceneDetailPage bilingualMode={bilingualMode} setBilingualMode={setBilingualMode} />}
           />
+          {SHOW_ENGLISH && <Route
+            path="/en/scenes/:slug"
+            element={<SceneDetailPage bilingualMode={bilingualMode} setBilingualMode={setBilingualMode} />}
+          />}
           <Route path="/free-trial" element={<FreeTrialPage />} />
           <Route path="/collections/:collectionId" element={<CollectionPage />} />
+          {SHOW_ENGLISH && <Route path="/en/collections/:collectionId" element={<CollectionPage />} />}
           <Route path="/kit" element={<KitPage />} />
+          {SHOW_ENGLISH && <Route path="/en/kit" element={<KitPage />} />}
           <Route path="/membership" element={<PurchasePage />} />
+          {SHOW_ENGLISH && <Route path="/en/membership" element={<PurchasePage />} />}
           <Route path="/refund-policy" element={<PaymentPolicyPage kind="refund" />} />
           <Route path="/terms" element={<PaymentPolicyPage kind="terms" />} />
           <Route path="/payment/return" element={<PaymentReturnPage />} />
+          {SHOW_ENGLISH && <Route path="/en/payment/return" element={<PaymentReturnPage />} />}
           <Route path="/membership/*" element={<LegacyLearningRedirect />} />
           <Route path="/my-learning" element={<MembershipPage />} />
+          {SHOW_ENGLISH && <Route path="/en/my-learning" element={<MembershipPage />} />}
           <Route path="/my-learning/scenes" element={<LearningScenesPage />} />
           <Route path="/my-learning/completed" element={<LearningScenesPage completed />} />
           <Route path="/my-learning/vocabulary" element={<VocabularyPage />} />
           <Route path="/my-learning/learned" element={<LearnedPage />} />
           <Route path="/my-learning/messages" element={<MessagesPage />} />
+          {SHOW_ENGLISH && <Route path="/en/my-learning/messages" element={<MessagesPage />} />}
           <Route path="/my-learning/messages/detail" element={<MessageDetailPage />} />
+          {SHOW_ENGLISH && <Route path="/en/my-learning/messages/detail" element={<MessageDetailPage />} />}
           <Route path="/resources" element={<Navigate to="/explore" replace />} />
           <Route path="/about" element={<AboutPage />} />
+          {SHOW_ENGLISH && <Route path="/en/about" element={<AboutPage />} />}
           <Route path="/contact" element={<ContactPage />} />
+          {SHOW_ENGLISH && <Route path="/en/contact" element={<ContactPage />} />}
           {SHOW_ATLAS && AtlasPage && (
             <>
               <Route path="/atlas" element={<Suspense fallback={null}><AtlasPage /></Suspense>} />

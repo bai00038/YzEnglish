@@ -1,6 +1,6 @@
 import { PageHeading } from "@/app/components/PageHeading";
 import { ArrowLeft, ArrowRight, FileText, LockKeyhole } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { LoadingState, ErrorState } from "@/app/components/DataState";
 import { useCollections } from "@/data/collections-access";
 import { getSceneProgressId, useAllLearningProgress } from "@/data/learning-progress";
@@ -12,6 +12,9 @@ import { DeferredCoverImage } from "@/app/components/DeferredCoverImage";
 
 export function CollectionPage() {
   const { collectionId = "" } = useParams();
+  const { pathname } = useLocation();
+  const en = pathname.startsWith("/en/");
+  const explorePath = en ? "/en/explore" : "/explore";
   const { data, loading, error } = useCollections();
   const progressByScene = useAllLearningProgress();
   const { isUnlocked } = useMembershipAccess();
@@ -20,7 +23,7 @@ export function CollectionPage() {
 
   const collections = data ?? [];
   const collection = collections.find(item => item.id === collectionId);
-  if (!collection) return <div className="mx-auto max-w-[1180px] px-5 py-20 text-center md:px-8"><PageHeading>没有找到这个合集</PageHeading><Link to="/explore" className="mt-5 inline-block underline">返回场景库</Link></div>;
+  if (!collection) return <div className="mx-auto max-w-[1180px] px-5 py-20 text-center md:px-8"><PageHeading>{en ? "Collection not found" : "没有找到这个合集"}</PageHeading><Link to={explorePath} className="mt-5 inline-block underline">{en ? "Back to Scenes" : "返回场景库"}</Link></div>;
 
   const liveScenes = collection.scenes.filter(scene => scene.status === "live");
   const liveCount = liveScenes.length;
@@ -31,13 +34,13 @@ export function CollectionPage() {
       <header className="border-b border-border bg-secondary">
         <div className="mx-auto max-w-[1180px] px-3 py-4 md:px-8 md:py-5">
           <div className="mb-2 flex items-center justify-between gap-4 text-sm">
-            <Link to="/explore" className="inline-flex items-center gap-2 font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> 返回场景库</Link>
+            <Link to={explorePath} className="inline-flex items-center gap-2 font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> {en ? "Back to Scenes" : "返回场景库"}</Link>
             <p className="font-semibold text-foreground">
-              共 {collection.scenes.length} 集 · 已上线 {liveCount} 集
+              {en ? `${collection.scenes.length} scenes · ${liveCount} live` : `共 ${collection.scenes.length} 集 · 已上线 ${liveCount} 集`}
             </p>
           </div>
-          <PageHeading subtitle={collection.titleEn}>{collection.name}</PageHeading>
-          <p className="mt-1 max-w-[760px] text-[13.5px] leading-relaxed text-secondary-foreground md:mt-1.5 md:text-base">{collection.tagline}</p>
+          <PageHeading subtitle={en ? undefined : collection.titleEn}>{en ? (collection.titleEn || collection.name) : collection.name}</PageHeading>
+          {!en && <p className="mt-1 max-w-[760px] text-[13.5px] leading-relaxed text-secondary-foreground md:mt-1.5 md:text-base">{collection.tagline}</p>}
 
         </div>
       </header>
@@ -57,7 +60,7 @@ export function CollectionPage() {
                   {scene.photo ? <DeferredCoverImage {...responsiveImageProps(scene.photo, "(max-width: 767px) 136px, 160px")} alt="" width={1600} height={900} className={`h-full w-full object-cover ${sceneIsLocked ? "saturate-[.72]" : ""}`} /> : <div className="h-full w-full bg-[radial-gradient(circle_at_70%_30%,rgba(200,241,105,.3),transparent_26%),linear-gradient(145deg,#315848,#0f3527)]" />}
                   {(scene.isFreeExperience || sceneIsLocked) && (
                     <span className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-bold ${scene.isFreeExperience ? "bg-accent text-primary" : "bg-primary/90 text-white"}`}>
-                      {sceneIsLocked && <LockKeyhole size={10} />}{scene.isFreeExperience ? "免费体验" : "会员专属"}
+                      {sceneIsLocked && <LockKeyhole size={10} />}{scene.isFreeExperience ? (en ? "Free" : "免费体验") : (en ? "Members" : "会员专属")}
                     </span>
                   )}
                   {sceneHasProgress && (
@@ -67,29 +70,31 @@ export function CollectionPage() {
                   )}
                 </div>
                 <div className="min-w-0 [grid-area:text]">
-                  <h2 className="font-sans text-[16px] font-bold leading-tight text-primary md:text-[17px]">{scene.titleZh}<span className="mt-0.5 block truncate font-sans text-[11px] font-normal italic text-muted-foreground md:ml-[9px] md:mt-0 md:inline md:text-[12.5px]">{scene.titleEn}</span></h2>
+                  {en ? <h2 className="font-sans text-[16px] font-bold leading-tight text-primary md:text-[17px]">{scene.titleEn}</h2> : <><h2 className="font-sans text-[16px] font-bold leading-tight text-primary md:text-[17px]">{scene.titleZh}<span className="mt-0.5 block truncate font-sans text-[11px] font-normal italic text-muted-foreground md:ml-[9px] md:mt-0 md:inline md:text-[12.5px]">{scene.titleEn}</span></h2>
                   <SceneLearningBadge progress={sceneProgress} className="mt-1" />
-                  <p className="mt-1 hidden line-clamp-2 text-[13px] leading-relaxed text-secondary-foreground md:block md:max-w-[660px]">{scene.desc}</p>
+                  <p className="mt-1 hidden line-clamp-2 text-[13px] leading-relaxed text-secondary-foreground md:block md:max-w-[660px]">{scene.desc}</p></>}
                 </div>
+                {(!en || !isLive) && (
                 <div className="flex items-center gap-1.5 text-[12px] font-semibold [grid-area:pdf] md:gap-2 md:text-sm md:justify-end">
-                  {isLive ? <><FileText size={16} /><span>讲义 PDF</span><ArrowRight size={16} className="hidden md:block" /></> : <><LockKeyhole size={15} /><span>制作中</span></>}
+                  {isLive ? <><FileText size={16} /><span>讲义 PDF</span><ArrowRight size={16} className="hidden md:block" /></> : <><LockKeyhole size={15} /><span>{en ? "Coming soon" : "制作中"}</span></>}
                 </div>
+                )}
               </div>
             );
             return isLive
-              ? <Link key={scene.externalId ?? scene.id} to={`/scenes/${scene.slug}`} className="block border-b border-border last:border-b-0">{row}</Link>
+              ? <Link key={scene.externalId ?? scene.id} to={`${en ? "/en" : ""}/scenes/${scene.slug}`} className="block border-b border-border last:border-b-0">{row}</Link>
               : <div key={scene.externalId ?? scene.id} className="border-b border-border last:border-b-0" aria-disabled="true">{row}</div>;
           }) : (
-            <div className="px-6 py-20 text-center text-muted-foreground"><p className="font-zh-serif text-xl font-bold text-primary">本合集正在建设中</p><p className="mt-2 text-sm">内容上线后会按学习顺序显示在这里。</p></div>
+            <div className="px-6 py-20 text-center text-muted-foreground"><p className="font-zh-serif text-xl font-bold text-primary">{en ? "This collection is coming soon" : "本合集正在建设中"}</p><p className="mt-2 text-sm">{en ? "Scenes will appear here in learning order." : "内容上线后会按学习顺序显示在这里。"}</p></div>
           )}
         </div>
 
         <div className="mt-10 rounded-[20px] border border-primary/15 bg-secondary p-6 md:flex md:items-center md:justify-between md:p-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.16em] text-muted-foreground">Next collection</p>
-            <p className="mt-2 font-sans text-xl font-bold text-primary">学完这个合集，接着学 →</p>
+            <p className="mt-2 font-sans text-xl font-bold text-primary">{en ? "Finished this collection? Keep going →" : "学完这个合集，接着学 →"}</p>
           </div>
-          {nextCollection ? <Link to={`/collections/${nextCollection.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white md:mt-0">{nextCollection.id} · {nextCollection.name}<ArrowRight size={16} /></Link> : <Link to="/explore" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white md:mt-0">返回场景库<ArrowRight size={16} /></Link>}
+          {nextCollection ? <Link to={`${en ? "/en" : ""}/collections/${nextCollection.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white md:mt-0">{nextCollection.id} · {en ? (nextCollection.titleEn || nextCollection.name) : nextCollection.name}<ArrowRight size={16} /></Link> : <Link to={explorePath} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white md:mt-0">{en ? "Back to Scenes" : "返回场景库"}<ArrowRight size={16} /></Link>}
         </div>
       </main>
     </div>

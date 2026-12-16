@@ -121,6 +121,10 @@
 .learning-notebook-foot span {font-size:13px;color:#8a8578}
 .learning-notebook-foot a {font-size:15px;font-weight:700;color:var(--primary);text-decoration:none;white-space:nowrap}
 @media (min-width:768px){.learning-notebook-module{height:413px}}
+/* 生词本未解锁态：不置灰、不显示数字，整卡点击打开会员弹窗 */
+.learning-notebook-unlock {width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.learning-notebook-unlock:focus-visible {outline:2px solid var(--primary);outline-offset:4px}
+.learning-notebook-unlock .learning-notebook-foot span:last-child {font-size:15px;font-weight:700;color:var(--primary);white-space:nowrap}
 /* 手机端我的学习列表：场景库行样式，露3行半内滚，生词本露头 */
 @media (max-width:767px) {
  .learning-column-main .learning-card {height:372px}

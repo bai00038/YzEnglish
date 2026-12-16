@@ -31,13 +31,18 @@ export function sortKitExpressions(entries: KitEntry[]) {
   });
 }
 export interface KitExpressionFilter { id: string; label: string; count: number }
-export function kitExpressionFilters(catalogue: KitCatalogue): KitExpressionFilter[] {
+const FUNCTION_LABEL_EN: Record<string, string> = {
+  help: 'Asking for help', info: 'Asking for info', clarify: 'Checking understanding',
+  explain: 'Explaining', request: 'Making requests', booking: 'Booking & rescheduling',
+  gratitude: 'Polite phrases', decline: 'Saying no politely', complain: 'Complaining', social: 'Small talk',
+};
+export function kitExpressionFilters(catalogue: KitCatalogue, en = false): KitExpressionFilter[] {
   const entries = catalogue.expressions;
   return [
-    { id: 'all', label: '全部', count: entries.length },
-    { id: 'frames', label: '核心框架', count: entries.filter(entry => entry.isFrame).length },
-    ...(catalogue.expressionFunctions ?? []).map(item => ({ id: item.id, label: item.labelZh, count: entries.filter(entry => entry.function === item.id).length })).filter(item => item.count > 0),
-    { id: 'other', label: '对方常说', count: entries.filter(entry => entry.speakerSide === 'other').length },
+    { id: 'all', label: en ? 'All' : '全部', count: entries.length },
+    { id: 'frames', label: en ? 'Core frames' : '核心框架', count: entries.filter(entry => entry.isFrame).length },
+    ...(catalogue.expressionFunctions ?? []).map(item => ({ id: item.id, label: en ? (FUNCTION_LABEL_EN[item.id] ?? item.labelZh) : item.labelZh, count: entries.filter(entry => entry.function === item.id).length })).filter(item => item.count > 0),
+    { id: 'other', label: en ? 'What they say' : '对方常说', count: entries.filter(entry => entry.speakerSide === 'other').length },
   ];
 }
 export function filterKitExpressions(entries: KitEntry[], filter: string) {

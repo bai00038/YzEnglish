@@ -1,6 +1,6 @@
 import { LEARNING_PATH } from '@/data/site-routes';
-export function membershipCodeLink(code: string) {
-  return `${LEARNING_PATH}#membership-code=${encodeURIComponent(code)}`;
+export function membershipCodeLink(code: string, en = false) {
+  return `${en ? '/en' : ''}${LEARNING_PATH}#membership-code=${encodeURIComponent(code)}`;
 }
 export function readMembershipCodeFragment(hash: string) {
   const code = new URLSearchParams(hash.replace(/^#/, '')).get('membership-code') || '';

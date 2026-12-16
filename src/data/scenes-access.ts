@@ -41,7 +41,7 @@ function deriveLanguageModules(scene: Scene): Scene {
   const tips = scene.content.tips ?? [];
   const keyExpressions: KeyExpressionItem[] = tips
     .filter((tip) => tip.tipType === "key_expression")
-    .map((tip) => ({ expressionEn: tip.title, expressionZh: tip.titleZh }));
+    .map((tip) => ({ expressionEn: tip.title, expressionZh: tip.titleZh, explanationEn: tip.body }));
   const cultureTips: CultureTipItem[] = tips
     .filter((tip) => tip.tipType === "culture_tip")
     .map((tip) => ({ bodyEn: tip.body, bodyZh: tip.bodyZh }));

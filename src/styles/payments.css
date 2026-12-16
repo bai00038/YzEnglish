@@ -1,6 +1,6 @@
 .payment-page { padding: 28px 16px 56px; color: var(--primary); }
 .payment-container { max-width: 1040px; margin: auto; }
-.payment-subtitle { max-width: 600px; margin-top: 12px; color: #42554B; font-size: 15px; line-height: 1.7; }
+.payment-subtitle { max-width: 900px; margin-top: 12px; color: #42554B; font-size: 15px; line-height: 1.7; }
 .payment-grid { display: grid; gap: 24px; margin-top: 28px; grid-template-columns: 1fr 1fr; align-items: start; }
 .payment-card { padding: 28px; }
 .payment-card h2 { margin-bottom: 16px; font-size: 18px; font-weight: 700; }

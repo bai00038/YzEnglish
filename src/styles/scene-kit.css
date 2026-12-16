@@ -43,3 +43,4 @@
 .scene-kit-speaking path:nth-child(3) { animation: scene-kit-sound-wave 1s ease-in-out .18s infinite; }
 @keyframes scene-kit-sound-wave { 0%, 100% { opacity: .2; } 35%, 65% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .scene-kit-speaking path { animation: none; opacity: 1; } }
+

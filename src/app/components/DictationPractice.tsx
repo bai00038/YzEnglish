@@ -26,6 +26,7 @@ interface Props {
   onBilingualModeChange: (value: boolean) => void;
   isLoading?: boolean;
   isPlaying: boolean;
+  en?: boolean;
 }
 const key = (id: number) => `yzenglish:dictation:${id}`;
 const hintKey = 'yzenglish:dictation:showZh';
@@ -41,7 +42,7 @@ function restore(id: number): Records {
 }
 
 export function DictationPractice(props: Props) {
-  const { sceneId, externalSceneId, lines, onPlayLine, onCurrentLineChange, onStopPlayback, onComplete, isPlaying } = props;
+  const { sceneId, externalSceneId, lines, onPlayLine, onCurrentLineChange, onStopPlayback, onComplete, isPlaying, en = false } = props;
   const [position, setPosition] = useState(0);
   const [records, setRecords] = useState<Records>(() => restore(sceneId));
   const [draft, setDraft] = useState('');
@@ -114,23 +115,23 @@ export function DictationPractice(props: Props) {
   function restart() {
     onStopPlayback(); setRecords({}); setPosition(0); setDraft(''); startedBlanks.current.clear();
   }
-  if (!lines.length) return <div className="rounded-2xl bg-white p-6 text-muted-foreground">该场景暂无可用于听写的精确时间码句子。</div>;
+  if (!lines.length) return <div className="rounded-2xl bg-white p-6 text-muted-foreground">{en ? "No timed lines are available for dictation in this scene yet." : "该场景暂无可用于听写的精确时间码句子。"}</div>;
   if (!line) return <div className="rounded-2xl bg-white px-6 py-10 text-center">
-    <p className="text-xl font-bold text-primary">完成练习</p>
-    <p className="mt-3 text-muted-foreground">已完成 {checkedCount} / {lines.length} 句 · 正确率 {checkedCount ? Math.round(correctCount / checkedCount * 100) : 0}%</p>
-    <button type="button" onClick={restart} className="mt-5 rounded-full bg-primary px-5 py-3 text-white">重新练习</button>
+    <p className="text-xl font-bold text-primary">{en ? "Practice complete" : "完成练习"}</p>
+    <p className="mt-3 text-muted-foreground">{en ? `Completed ${checkedCount} / ${lines.length} lines · Accuracy` : `已完成 ${checkedCount} / ${lines.length} 句 · 正确率`} {checkedCount ? Math.round(correctCount / checkedCount * 100) : 0}%</p>
+    <button type="button" onClick={restart} className="mt-5 rounded-full bg-primary px-5 py-3 text-white">{en ? "Practice again" : "重新练习"}</button>
   </div>;
 
   return <div className="dictation-practice-card blank-dictation rounded-[24px] bg-white p-3 md:p-5">
-    <p className="practice-position">第 {position + 1} 句 / 共 {lines.length} 句</p>
+    <p className="practice-position">{en ? `Line ${position + 1} of ${lines.length}` : `第 ${position + 1} 句 / 共 ${lines.length} 句`}</p>
     <div className="dictation-input-card grid w-full items-center rounded-[20px] bg-[#F5F1E8] text-left">
       <span className="dictation-avatar flex items-center justify-center rounded-full font-black text-white" style={{ backgroundColor: line.speakerStyle.color }}>{speakerAvatarLabel(line.speakerLabel)}</span>
       <div className="dictation-copy min-w-0">
         <div className="dictation-role-row flex flex-wrap items-center justify-between gap-2">
           <span className="text-[15px] font-black text-primary">{line.speakerLabel}</span>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={restart} disabled={!checkedCount && !draft && position === 0} className="blank-hint-toggle disabled:opacity-35" title="清空本场景听写记录，从第一句重新练习">重新练习</button>
-            <button type="button" onClick={() => setShowZh(value => !value)} aria-pressed={showZh} className="blank-hint-toggle">中文提示 · {showZh ? '开' : '关'}</button>
+            <button type="button" onClick={restart} disabled={!checkedCount && !draft && position === 0} className="blank-hint-toggle disabled:opacity-35" title={en ? "Clear dictation records and restart" : "清空本场景听写记录，从第一句重新练习"}>{en ? "Restart" : "重新练习"}</button>
+            {!en && <button type="button" onClick={() => setShowZh(value => !value)} aria-pressed={showZh} className="blank-hint-toggle">中文提示 · {showZh ? '开' : '关'}</button>}
           </div>
         </div>
         <div className="dictation-blank-sentence">
@@ -140,23 +141,23 @@ export function DictationPractice(props: Props) {
               onFocus={() => { startedBlanks.current.set(blankKey, blank); setInputFocused(true); }} onBlur={() => setInputFocused(false)}
               onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }}
               readOnly={checked} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="done"
-              aria-label="填写空缺，按回车检查答案" aria-invalid={checked && !record?.correct}
+              aria-label={en ? "Fill in the blank and press Enter to check" : "填写空缺，按回车检查答案"} aria-invalid={checked && !record?.correct}
               className={`dictation-blank ${checked ? record?.correct ? 'is-correct' : 'is-incorrect' : ''}`}
               style={{ width: `${Math.max(4, Math.min(24, Math.max(blank.answer.length, draft.length) + 1))}ch` }} />
-            {checked && <span aria-label={record?.correct ? '回答正确' : '正确答案见下方'} className={record?.correct ? 'blank-correct-mark' : 'blank-incorrect-mark'}>{record?.correct ? <Check size={16} /> : '✕'}</span>}
+            {checked && <span aria-label={record?.correct ? (en ? 'Correct' : '回答正确') : (en ? 'See the answer below' : '正确答案见下方')} className={record?.correct ? 'blank-correct-mark' : 'blank-incorrect-mark'}>{record?.correct ? <Check size={16} /> : '✕'}</span>}
           </span>{line.en.slice(blank.end)}
         </div>
-        {blank.source && <p className="dictation-blank-source">锦囊库 · {blank.source === 'chunk' ? '词伙' : '词汇'}</p>}
-        {showZh && <p className="dictation-hint-row mt-2 text-muted-foreground">{line.zh || '暂无中文提示'}</p>}
+        {blank.source && <p className="dictation-blank-source">{en ? `Phrase Kit · ${blank.source === 'chunk' ? 'Chunk' : 'Word'}` : `锦囊库 · ${blank.source === 'chunk' ? '词伙' : '词汇'}`}</p>}
+        {showZh && !en && <p className="dictation-hint-row mt-2 text-muted-foreground">{line.zh || '暂无中文提示'}</p>}
         <div className="blank-feedback-row" aria-live="polite">
-          {checked ? <><span className="blank-correct-mark">{record?.correct ? '回答正确' : `正确答案：${blank.answer}`}</span><button type="button" onClick={retry}><RotateCcw size={13} />重做本句</button></> : <><span>听整句，只填空缺</span><button type="button" onPointerDown={event => event.preventDefault()} onClick={() => submit(true)}>看答案</button></>}
+          {checked ? <><span className="blank-correct-mark">{record?.correct ? (en ? 'Correct' : '回答正确') : (en ? `Answer: ${blank.answer}` : `正确答案：${blank.answer}`)}</span><button type="button" onClick={retry}><RotateCcw size={13} />{en ? "Retry" : "重做本句"}</button></> : <><span>{en ? "Listen and fill in the blank" : "听整句，只填空缺"}</span><button type="button" onPointerDown={event => event.preventDefault()} onClick={() => submit(true)}>{en ? "Show answer" : "看答案"}</button></>}
         </div>
       </div>
     </div>
     <PracticeActionBar position={position} total={lines.length} onPrevious={() => goTo(position - 1)} previousDisabled={position === 0}
-      isLoading={props.isLoading} isPlaying={isPlaying} onTogglePlay={() => props.isLoading || isPlaying ? onStopPlayback() : onPlayLine(line.index)} playLabel={isPlaying ? '暂停当前听写句' : '播放当前听写句'}
-      onNext={() => goTo(position + 1)} nextLabel={position === lines.length - 1 ? "提交练习" : "下一句 →"} playbackRate={props.playbackRate} onPlaybackRateChange={props.onPlaybackRateChange}
+      isLoading={props.isLoading} isPlaying={isPlaying} onTogglePlay={() => props.isLoading || isPlaying ? onStopPlayback() : onPlayLine(line.index)} playLabel={isPlaying ? (en ? 'Pause this line' : '暂停当前听写句') : (en ? 'Play this line' : '播放当前听写句')}
+      onNext={() => goTo(position + 1)} nextLabel={position === lines.length - 1 ? (en ? "Finish" : "提交练习") : (en ? "Next →" : "下一句 →")} playbackRate={props.playbackRate} onPlaybackRateChange={props.onPlaybackRateChange}
       repeatLine={props.repeatLine} onRepeatLineChange={props.onRepeatLineChange} bilingualMode={props.bilingualMode} onBilingualModeChange={props.onBilingualModeChange}
-      onCheck={() => submit()} checkDisabled={checked || !draft.trim()} inputFocused={inputFocused} />
+      onCheck={() => submit()} checkDisabled={checked || !draft.trim()} inputFocused={inputFocused} en={en} />
   </div>;
 }

@@ -6,11 +6,11 @@ import { LoopToggle } from "@/app/components/LoopToggle";
 import { PageHeading } from "@/app/components/PageHeading";
 import { buildSceneHref, getSceneNavigation } from "@/data/scene-navigation";
 import { useState, useEffect, useMemo, useRef, useCallback, type CSSProperties } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { ChevronRight, ChevronLeft, Download, Info, LoaderCircle, LockKeyhole, Play, Volume2 } from "lucide-react";
 import { useSceneDetail } from "@/data/scenes-access";
 import { useCollection } from "@/data/collections-access";
-import { getSceneCategoryLabel } from "@/data/scene-categories";
+import { getSceneCategoryLabel, getSceneCardCategoryLabelEn } from "@/data/scene-categories";
 import { ErrorState } from "@/app/components/DataState";
 import { AsyncPageSkeleton } from "@/app/components/AsyncPageSkeleton";
 import { DictationPractice, type DictationLineInput } from "@/app/components/DictationPractice";
@@ -39,11 +39,13 @@ function KeyExpressionCard({
   isFirstRow,
   isLastRow,
   isLastItem,
+  enGloss = false,
 }: {
   item: KeyExpressionItem;
   isFirstRow: boolean;
   isLastRow: boolean;
   isLastItem: boolean;
+  enGloss?: boolean;
 }) {
   const audio = useKitAudio();
   const selected = audio.id === `tts:${normalizeKitText(item.expressionEn)}`;
@@ -61,7 +63,7 @@ function KeyExpressionCard({
           {selected && audio.error && <span role="status" className="phrase-audio-error">{audio.error}</span>}
         </button>
       </div>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{item.expressionZh}</p>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{enGloss && item.explanationEn ? item.explanationEn : item.expressionZh}</p>
     </div>
   );
 }
@@ -73,7 +75,7 @@ function KeyExpressionCard({
 // The card header is always "Tip N", generated from this item's 1-based
 // position in the already sort_order-ascending array (see
 // cultureTipItems in SceneDetailPage below).
-function CultureTipCard({ item, tipNumber }: { item: CultureTipItem; tipNumber: number }) {
+function CultureTipCard({ item, tipNumber, en = false }: { item: CultureTipItem; tipNumber: number; en?: boolean }) {
   return (
     <div className="border-b border-dashed border-primary/15 py-4 first:pt-0 last:border-0 last:pb-0">
       <div className="flex items-start gap-2">
@@ -81,7 +83,7 @@ function CultureTipCard({ item, tipNumber }: { item: CultureTipItem; tipNumber: 
         <p className="font-serif text-[19px] leading-snug text-primary">Local note {tipNumber}</p>
       </div>
       <p className="mt-2 text-[14px] font-semibold leading-relaxed text-foreground">{item.bodyEn}</p>
-      {item.bodyZh && <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{item.bodyZh}</p>}
+      {item.bodyZh && !en && <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{item.bodyZh}</p>}
     </div>
   );
 }
@@ -137,11 +139,17 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   setBilingualMode: (v: boolean) => void;
 }) {
   const { slug } = useParams<{ slug: string }>();
+  const { pathname } = useLocation();
+  const en = pathname.startsWith("/en/");
+  const prefix = en ? "/en" : "";
   const player = useSplitPlayer();
   const { openScene, episodeLoop, setEpisodeLoop } = useScenePlayback();
   const [searchParams] = useSearchParams();
   const sceneNavigation = getSceneNavigation(searchParams);
-  const adjacentSceneHref = (nextSlug: string) => buildSceneHref(nextSlug, { from: sceneNavigation.from });
+  const adjacentSceneHref = (nextSlug: string) => `${prefix}${buildSceneHref(nextSlug, { from: sceneNavigation.from })}`;
+  const returnTo = en && !sceneNavigation.from ? "/en/explore" : sceneNavigation.returnTo;
+  const returnLabel = en ? (sceneNavigation.from ? "Back to My Learning" : "Back to Scenes") : sceneNavigation.returnLabel;
+  const sectionLabel = en ? (sceneNavigation.from ? "My Learning" : "Scenes") : sceneNavigation.section;
   const { data, loading, error } = useSceneDetail(slug ?? "");
   const { isUnlocked } = useMembershipAccess();
   const [membershipModalOpen, setMembershipModalOpen] = useState(false);
@@ -219,7 +227,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   }, [player]);
   const [rangeLoading, setRangeLoading] = useState(false);
   const [videoPaused, setVideoPaused] = useState(true);
-  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>(readSubtitleMode);
+  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>(() => en ? "en" : readSubtitleMode());
   function selectSubtitle(mode: SubtitleMode) {
     setSubtitleMode(mode);
     try {
@@ -326,7 +334,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
         });
       }
     } catch {
-      setPdfDownloadError("下载准备失败，请稍后重试");
+      setPdfDownloadError(en ? "Download failed. Please try again." : "下载准备失败，请稍后重试");
     } finally {
       setPdfDownloading(false);
     }
@@ -852,7 +860,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
   if (loading) {
     return (
       <div className="scene-page async-page-shell mx-auto max-w-[1180px] bg-background px-3 py-4 md:px-8 md:py-5">
-        <AsyncPageSkeleton label="正在加载场景…" video />
+        <AsyncPageSkeleton label={en ? "Loading scene…" : "正在加载场景…"} video />
       </div>
     );
   }
@@ -878,19 +886,19 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
         <img src="/images/scene-coming-soon.webp" alt="" className="w-44 sm:w-52 mx-auto mb-5" />
         <p className="text-sm font-semibold text-foreground">This scene is being prepared</p>
-        <p className="text-xs text-muted-foreground mt-1">该场景正在准备中，敬请期待。</p>
-        <Link to={sceneNavigation.returnTo} className="text-xs font-bold text-primary inline-flex items-center gap-0.5 mt-4 hover:opacity-70 transition-opacity">
-          {sceneNavigation.returnLabel} <ChevronRight size={12} />
+        {!en && <p className="text-xs text-muted-foreground mt-1">该场景正在准备中，敬请期待。</p>}
+        <Link to={returnTo} className="text-xs font-bold text-primary inline-flex items-center gap-0.5 mt-4 hover:opacity-70 transition-opacity">
+          {returnLabel} <ChevronRight size={12} />
         </Link>
       </div>
     );
   }
 
   const sectionShortcuts: Array<{ step: LearningStep; label: string }> = [
-    { step: "watch", label: `视频 ${scene.duration}` },
-    { step: "dialogue", label: `逐句 ${content?.dialogue.length ?? 0} 句` },
-    { step: "language", label: `词汇 ${keyExpressionItems.length} 个` },
-    { step: "pdf", label: "讲义 PDF" },
+    { step: "watch", label: en ? `Video ${scene.duration}` : `视频 ${scene.duration}` },
+    { step: "dialogue", label: en ? `${content?.dialogue.length ?? 0} lines` : `逐句 ${content?.dialogue.length ?? 0} 句` },
+    { step: "language", label: en ? `${keyExpressionItems.length} expressions` : `词汇 ${keyExpressionItems.length} 个` },
+    ...(!en ? [{ step: "pdf" as LearningStep, label: "讲义 PDF" }] : []),
   ];
 
   return (
@@ -901,21 +909,21 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       {/* Breadcrumb */}
       <div className="scene-section-pad scene-breadcrumb px-5 pt-4 md:px-10 md:pt-5">
         <div className="scene-breadcrumb-row flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 text-[12px] font-semibold text-muted-foreground md:text-[13px]">
-          <Link to={sceneNavigation.returnTo} className="inline-flex items-center gap-1 text-primary transition-opacity hover:opacity-65">
-            <ChevronLeft size={15} /> {sceneNavigation.returnLabel}
+          <Link to={returnTo} className="inline-flex items-center gap-1 text-primary transition-opacity hover:opacity-65">
+            <ChevronLeft size={15} /> {returnLabel}
           </Link>
-          <nav aria-label="场景路径" className="scene-breadcrumb-path flex items-center gap-1">
-            <Link to={sceneNavigation.returnTo} className="transition-colors hover:text-primary">{sceneNavigation.section}</Link>
+          <nav aria-label={en ? "Scene path" : "场景路径"} className="scene-breadcrumb-path flex items-center gap-1">
+            <Link to={returnTo} className="transition-colors hover:text-primary">{sectionLabel}</Link>
             <span aria-hidden="true">/</span>
             {!sceneNavigation.from && <>{scene.collectionId ? (
-              <Link to={`/collections/${scene.collectionId}`} className="transition-colors hover:text-primary">
-                {collection?.name ?? getSceneCategoryLabel(scene.category)}
+              <Link to={`${prefix}/collections/${scene.collectionId}`} className="transition-colors hover:text-primary">
+                {en ? (collection?.titleEn || collection?.name) : (collection?.name ?? getSceneCategoryLabel(scene.category))}
               </Link>
             ) : (
-              <span>{getSceneCategoryLabel(scene.category)}</span>
+              <span>{en ? getSceneCardCategoryLabelEn(scene.collectionId, scene.category) : getSceneCategoryLabel(scene.category)}</span>
             )}
             <span aria-hidden="true">/</span></>}
-            <span className="text-primary">{scene.titleZh}</span>
+            <span className="text-primary">{en ? scene.titleEn : scene.titleZh}</span>
           </nav>
         </div>
       </div>
@@ -924,10 +932,10 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       <div className="scene-section-pad scene-identity px-5 pb-4 pt-3 max-[480px]:pb-3 max-[480px]:pt-2 md:px-10 md:pb-5 md:pt-4">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-8">
           <div className="min-w-0 max-w-[760px]">
-            <PageHeading className="scene-title">{scene.titleZh}</PageHeading>
-            <p className="scene-desktop-description mt-2 max-w-[690px] text-[14px] leading-relaxed text-[#3A4A42] md:text-[15px]">
+            <PageHeading className="scene-title">{en ? scene.titleEn : scene.titleZh}</PageHeading>
+            {!en && <p className="scene-desktop-description mt-2 max-w-[690px] text-[14px] leading-relaxed text-[#3A4A42] md:text-[15px]">
               {scene.desc || scene.titleEn}
-            </p>
+            </p>}
           </div>
           <div className="scene-desktop-pills flex flex-wrap gap-2 lg:flex-nowrap lg:justify-self-end">
             {sectionShortcuts.map(({ step, label }) => (
@@ -952,11 +960,11 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       {!content ? (
         <div className="pb-24">
           <section className="scene-section-pad px-5 pt-2 pb-20 md:px-10">
-            <StepHeading number="01" title="看视频" hint="先完整看一遍，字幕随时开关" />
+            <StepHeading number="01" title={en ? "Watch" : "看视频"} hint={en ? "Watch it through first; subtitles can be switched anytime" : "先完整看一遍，字幕随时开关"} />
             <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
               <p className="text-sm font-semibold text-foreground">Full lesson content for this scene is coming soon.</p>
-              <p className="text-xs text-muted-foreground mt-1">该场景的完整学习内容即将上线。</p>
-              <Link to="/explore" className="text-xs font-bold text-primary inline-flex items-center gap-0.5 mt-4 hover:opacity-70 transition-opacity">
+              {!en && <p className="text-xs text-muted-foreground mt-1">该场景的完整学习内容即将上线。</p>}
+              <Link to={`${prefix}/explore`} className="text-xs font-bold text-primary inline-flex items-center gap-0.5 mt-4 hover:opacity-70 transition-opacity">
                 Explore other scenes <ChevronRight size={12} />
               </Link>
             </div>
@@ -974,7 +982,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                 ───────────────────────────────────────────── */}
             <section id="section-watch" tabIndex={-1} className="scene-section-pad scene-watch scroll-mt-24 px-5 pb-10 max-[480px]:pb-8 md:px-10 md:pb-12">
 
-              <div className="scene-watch-heading"><StepHeading number="01" title="看视频" hint="先完整看一遍，字幕随时开关" /></div>
+              <div className="scene-watch-heading"><StepHeading number="01" title={en ? "Watch" : "看视频"} hint={en ? "Watch it through first; subtitles can be switched anytime" : "先完整看一遍，字幕随时开关"} /></div>
 
               {/* ── Scene video area — always the same 16:9 video-shaped frame.
                   scene.photo is only ever used as the <video> poster (cover
@@ -984,14 +992,14 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
               <div className="scene-video-slot" style={{ aspectRatio: "16 / 9" }}>
               <div ref={videoFrameRef} className="scene-video-frame relative w-full overflow-hidden rounded-[20px] bg-black shadow-[0_16px_40px_rgba(15,53,39,0.12)]" style={{ aspectRatio: "16 / 9" }}>
                 {videoDocked && keyboardOpen && <div className="scene-keyboard-video-bar">
-                  <span>{scene.titleZh || scene.titleEn}</span>
+                  <span>{en ? scene.titleEn : (scene.titleZh || scene.titleEn)}</span>
                 </div>}
                 {!canAccessMemberContent ? (
                   <button
                     type="button"
                     onClick={() => setMembershipModalOpen(true)}
                     className="group relative h-full w-full overflow-hidden text-left"
-                    aria-label="会员内容，点击输入兑换码解锁"
+                    aria-label={en ? "Members only. Enter your code to unlock" : "会员内容，点击输入兑换码解锁"}
                   >
                     {(scene.videoPoster ?? scene.photo) ? (
                       <img
@@ -1006,7 +1014,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition-colors group-hover:bg-black/38">
                       <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-primary/90 px-5 py-3 text-sm font-black text-white shadow-lg backdrop-blur-sm md:text-base">
                         <LockKeyhole size={18} />
-                        会员内容 · 点击输入兑换码解锁
+                        {en ? "Members only · Enter code to unlock" : "会员内容 · 点击输入兑换码解锁"}
                       </span>
                     </div>
                   </button>
@@ -1016,7 +1024,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   </div>
                 ) : scene.video_url && !protectedVideoUrl ? (
                   <div className="flex h-full w-full items-center justify-center bg-primary px-6 text-center text-sm font-bold text-white">
-                    正在准备安全播放地址…
+                    {en ? "Preparing secure playback…" : "正在准备安全播放地址…"}
                   </div>
                 ) : protectedVideoUrl ? (
                   <div className="relative w-full h-full">
@@ -1046,7 +1054,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                       <LoopToggle enabled={episodeLoop} onChange={setEpisodeLoop} overlay />
                       {dialogueLineAudioRanges.size > 0 && (
                       <div className="scene-subtitle-switch" role="group" aria-label={siteLanguage.subtitles.group}>
-                        {subtitleOptions.map(([mode, label]) => (
+                        {subtitleOptions.filter(([mode]) => !en || mode === "off" || mode === "en").map(([mode, label]) => (
                           <button
                             key={mode}
                             type="button"
@@ -1070,19 +1078,19 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                       className="w-full h-full object-cover object-center"
                     />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/35">
-                      <p className="text-white text-xs font-bold px-3 py-1.5 rounded-full bg-black/40">Video coming soon · 视频准备中</p>
+                      <p className="text-white text-xs font-bold px-3 py-1.5 rounded-full bg-black/40">{en ? "Video coming soon" : "Video coming soon · 视频准备中"}</p>
                     </div>
                   </div>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center px-6 text-center">
                     <p className="text-white text-sm font-bold">{scene.titleEn}</p>
-                    <p className="text-white/70 text-xs mt-1">Video coming soon · 视频准备中</p>
+                    <p className="text-white/70 text-xs mt-1">{en ? "Video coming soon" : "Video coming soon · 视频准备中"}</p>
                   </div>
                 )}
               </div>
 
               </div>
-              <div className="scene-mobile-description mt-3 hidden">
+              {!en && <div className="scene-mobile-description mt-3 hidden">
                 <p ref={mobileDescRef} className={`text-[13px] leading-relaxed text-[#3A4A42] ${descriptionExpanded ? "" : "line-clamp-2"}`}>
                   {scene.desc || scene.titleEn}
                 </p>
@@ -1091,7 +1099,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     {descriptionExpanded ? "收起" : "展开"}
                   </button>
                 )}
-              </div>
+              </div>}
 
               <div className="scene-start-listening mt-4 flex flex-wrap items-center justify-center gap-3 max-[480px]:mt-3">
                 <button
@@ -1101,8 +1109,8 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                   className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white px-5 py-2.5 text-[13px] font-black text-primary shadow-[0_8px_20px_rgba(15,53,39,0.08)] transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40 md:px-6 md:py-3 md:text-[14px]"
                 >
                   <Play className="h-4 w-4 fill-current" />
-                  开始单句精听
-                  <span className="text-muted-foreground">{playableDialogueLineIndexes.length} 句</span>
+                  {en ? "Start sentence listening" : "开始单句精听"}
+                  <span className="text-muted-foreground">{en ? `${playableDialogueLineIndexes.length} lines` : `${playableDialogueLineIndexes.length} 句`}</span>
                   <span aria-hidden="true">↓</span>
                 </button>
 
@@ -1111,7 +1119,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
               {/* ── Study mode tabs ── */}
               <section ref={studySectionRef} id="section-dialogue" tabIndex={-1} className="scene-study-section scroll-mt-24 max-[480px]:scroll-mt-20">
                 <div className="scene-study-heading mt-7 mb-5 flex flex-wrap items-center justify-between gap-4 max-[480px]:mt-5 max-[480px]:mb-4 max-[480px]:gap-3">
-                  <StepHeading number="02" title="逐句精听跟读" hint="一句一句精听，听一句跟读一句，真正开口说出来" />
+                  <StepHeading number="02" title={en ? "Sentence listening & shadowing" : "逐句精听跟读"} hint={en ? "Listen line by line, then say it out loud" : "一句一句精听，听一句跟读一句，真正开口说出来"} />
                   <div className="flex items-center rounded-full border border-border bg-white p-1">
                 {STUDY_TABS.map(tab => {
                   const isActive = studyTab === tab.key;
@@ -1126,7 +1134,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                         : { color: "var(--muted-foreground)" }
                       }
                     >
-                      {tab.zh}
+                      {en ? tab.en : tab.zh}
                     </button>
                   );
                 })}
@@ -1141,9 +1149,9 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                 >
                   {content.dialogue[0] ? (
                     <div className="rounded-[18px] bg-secondary px-5 py-6 md:px-8">
-                      <p className="text-[12px] font-black uppercase tracking-[.14em] text-muted-foreground">第一句免费预览</p>
+                      <p className="text-[12px] font-black uppercase tracking-[.14em] text-muted-foreground">{en ? "Free preview · First line" : "第一句免费预览"}</p>
                       <p className="mt-3 font-serif text-[23px] leading-snug text-primary md:text-[29px]">{content.dialogue[0].en}</p>
-                      {content.dialogue[0].zh && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{content.dialogue[0].zh}</p>}
+                      {content.dialogue[0].zh && !en && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{content.dialogue[0].zh}</p>}
                     </div>
                   ) : null}
                   <div className="mt-3 space-y-2">
@@ -1151,11 +1159,11 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                       <div key={index} className="flex items-center gap-3 rounded-[14px] border border-border bg-background px-4 py-3 text-muted-foreground">
                         <LockKeyhole size={15} className="flex-none" />
                         <span className="h-2.5 flex-1 rounded-full bg-primary/10" />
-                        <span className="text-xs font-bold">会员专属</span>
+                        <span className="text-xs font-bold">{en ? "Members" : "会员专属"}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-4 text-center text-sm font-black text-primary">解锁完整逐句精听与听写 →</p>
+                  <p className="mt-4 text-center text-sm font-black text-primary">{en ? "Unlock full sentence listening & dictation →" : "解锁完整逐句精听与听写 →"}</p>
                 </button>
               ) : studyTab === "dictation" ? (
                 <DictationPractice
@@ -1172,10 +1180,11 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     repeatLineRef.current = value;
                     setRepeatLine(value);
                   }}
-                  bilingualMode={bilingualMode}
+                  bilingualMode={en ? false : bilingualMode}
                   onBilingualModeChange={setBilingualMode}
                   isLoading={rangeLoading}
                   isPlaying={!videoPaused && pinnedLineIndex !== null}
+                  en={en}
                 />
               ) : (
                 <SentenceListeningCard
@@ -1184,6 +1193,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     anchorStart={currentStudyLineIndex === null ? undefined : dialogueLineRawRanges.get(currentStudyLineIndex)?.start} />}
                   speakerLabel={currentStudySpeakerLabel}
                   speakerZh={currentStudyIsLearner ? "你" : (currentStudySpeaker?.zh || currentStudySpeakerLabel)}
+                  en={en}
                   isLearner={currentStudyIsLearner}
                   position={currentStudyLinePosition}
                   total={playableDialogueLineIndexes.length}
@@ -1203,7 +1213,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     repeatLineRef.current = value;
                     setRepeatLine(value);
                   }}
-                  bilingualMode={bilingualMode}
+                  bilingualMode={en ? false : bilingualMode}
                   onBilingualModeChange={setBilingualMode}
                 />
               )}
@@ -1215,12 +1225,12 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                 STAGE 03 · Learn the Language
                 ───────────────────────────────────────────── */}
             <section id="section-language" aria-labelledby="scene-language-title" className="scene-section-pad scroll-mt-24 px-5 pb-12 max-[480px]:pb-9 md:px-10 md:pb-16">
-              <StepHeading number="03" title="知识点" hint="这一课真正要带走的" titleId="scene-language-title" />
+              <StepHeading number="03" title={en ? "Key language" : "知识点"} hint={en ? "What to take away from this lesson" : "这一课真正要带走的"} titleId="scene-language-title" />
               <div className="flex flex-col gap-3">
                 {/* Key Expressions — from public.key_expressions (or its legacy-tips fallback) */}
                 {keyExpressionItems.length > 0 && (
                   <div className="rounded-[20px] border border-border bg-white p-5 md:px-7 md:py-6">
-                    <h3 className="mb-6 text-[18px] font-black text-primary">核心表达</h3>
+                    <h3 className="mb-6 text-[18px] font-black text-primary">{en ? "Key expressions" : "核心表达"}</h3>
                     <div className="relative overflow-hidden rounded-[16px]">
                       <div className={`grid grid-cols-1 gap-x-8 transition-all md:grid-cols-2 ${!canAccessMemberContent ? "pointer-events-none select-none blur-[7px] opacity-40" : ""}`} aria-hidden={!canAccessMemberContent}>
                         {keyExpressionItems.map((item, i) => {
@@ -1229,6 +1239,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                             <KeyExpressionCard
                               key={i}
                               item={item}
+                              enGloss={en}
                               isFirstRow={i < 2}
                               isLastRow={i >= lastRowStart}
                               isLastItem={i === keyExpressionItems.length - 1}
@@ -1243,7 +1254,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                           className="absolute inset-0 flex items-center justify-center bg-white/35 backdrop-blur-[2px]"
                         >
                           <span className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-black text-white shadow-lg">
-                            <LockKeyhole size={16} /> 解锁完整核心表达
+                            <LockKeyhole size={16} /> {en ? "Unlock all key expressions" : "解锁完整核心表达"}
                           </span>
                         </button>
                       )}
@@ -1262,11 +1273,11 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
 
                 {/* PDF download — scene.pdfUrl comes straight from Supabase scenes.pdf_url;
                     never hardcoded and never guessed from the scene id/slug. */}
-                <section id="section-pdf" aria-labelledby="scene-pdf-title" className="scroll-mt-24 mb-12 flex flex-col gap-6 rounded-[24px] bg-primary px-6 py-8 text-white max-[480px]:mb-9 max-[480px]:gap-4 max-[480px]:py-6 md:flex-row md:items-center md:justify-between md:px-8">
+                {!en && (<section id="section-pdf" aria-labelledby="scene-pdf-title" className="scroll-mt-24 mb-12 flex flex-col gap-6 rounded-[24px] bg-primary px-6 py-8 text-white max-[480px]:mb-9 max-[480px]:gap-4 max-[480px]:py-6 md:flex-row md:items-center md:justify-between md:px-8">
                   <div className="max-w-[720px]">
-                    <h2 id="scene-pdf-title" tabIndex={-1} className="text-[11px] font-black uppercase tracking-[0.18em] text-white/65">Step 04 · 本期讲义 PDF</h2>
-                    <p className="mt-4 font-sans text-[27px] font-semibold leading-tight md:text-[34px]">把这一课带走，贴在冰箱上练</p>
-                    <p className="mt-3 text-[14px] leading-relaxed text-white/70">完整双语对话 + 核心表达，下载后随时复习。</p>
+                    <h2 id="scene-pdf-title" tabIndex={-1} className="text-[11px] font-black uppercase tracking-[0.18em] text-white/65">{en ? "Step 04 · Lesson PDF" : "Step 04 · 本期讲义 PDF"}</h2>
+                    <p className="mt-4 font-sans text-[27px] font-semibold leading-tight md:text-[34px]">{en ? "Take this lesson with you" : "把这一课带走，贴在冰箱上练"}</p>
+                    <p className="mt-3 text-[14px] leading-relaxed text-white/70">{en ? "Full dialogue and key expressions, ready to review anytime." : "完整双语对话 + 核心表达，下载后随时复习。"}</p>
                   </div>
                   {!canAccessMemberContent ? (
                     <button
@@ -1274,7 +1285,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                       onClick={() => setMembershipModalOpen(true)}
                       className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-[14px] font-black text-primary transition-transform hover:scale-[1.02]"
                     >
-                      <LockKeyhole size={16} /> 会员内容 · 开通会员后可学
+                      <LockKeyhole size={16} /> {en ? "Members only" : "会员内容 · 开通会员后可学"}
                     </button>
                   ) : protectedPdfUrl ? (
                     <button
@@ -1284,34 +1295,34 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                       className="flex flex-shrink-0 items-center justify-center gap-2 rounded-full px-6 py-4 text-[14px] font-black transition-transform hover:scale-[1.02]"
                       style={{ backgroundColor: "#C8F169", color: "#12241C" }}
                     >
-                      {pdfDownloading ? "正在下载…" : "下载 PDF 讲义"} <Download size={15} />
+                      {pdfDownloading ? (en ? "Downloading…" : "正在下载…") : (en ? "Download lesson PDF" : "下载 PDF 讲义")} <Download size={15} />
                     </button>
                   ) : scene.pdfUrl && !protectedAssetError ? (
                     <span
                       className="flex flex-shrink-0 items-center justify-center gap-2 rounded-full px-6 py-4 text-[14px] font-black opacity-75"
                       style={{ backgroundColor: "#C8F169", color: "#12241C" }}
                     >
-                      正在准备安全下载…
+                      {en ? "Preparing secure download…" : "正在准备安全下载…"}
                     </span>
                   ) : (
                     <span
                       className="flex flex-shrink-0 items-center justify-center gap-2 rounded-full px-6 py-4 text-[14px] font-black opacity-60"
                       style={{ backgroundColor: "#C8F169", color: "#12241C" }}
                     >
-                      即将上线
+                      {en ? "Coming soon" : "即将上线"}
                     </span>
                   )}
                   {pdfDownloadError && (
                     <p className="text-[12px] font-semibold text-red-200">{pdfDownloadError}</p>
                   )}
-                </section>
+                </section>)}
 
                 {/* Related Scenes */}
                 {related.length > 0 && (
                   <div className="mb-10">
                     <div className="flex items-center gap-2 mb-5">
                       <div className="w-0.5 h-4 rounded-full bg-primary" />
-                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Related Scenes · 相关场景</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">{en ? "Related Scenes" : "Related Scenes · 相关场景"}</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {related.map(r => (
@@ -1319,7 +1330,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                           className="flex items-start gap-3 border border-border rounded-xl p-3.5 bg-card text-left hover:border-primary/30 hover:shadow-sm transition-all">
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-bold text-foreground leading-snug">{r.titleEn}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">{r.titleZh}</p>
+                            {!en && <p className="text-xs text-muted-foreground mt-0.5">{r.titleZh}</p>}
                           </div>
                           <ChevronRight size={13} className="text-muted-foreground flex-shrink-0 mt-0.5" />
                         </Link>
@@ -1337,30 +1348,30 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                         className="group flex min-h-[142px] flex-col justify-between rounded-[22px] border border-primary/15 bg-white p-6 text-left transition-colors hover:bg-secondary"
                       >
                         <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                          Previous episode · 上一集
+                          {en ? "Previous episode" : "Previous episode · 上一集"}
                         </span>
                         <div className="mt-5 flex items-end gap-4">
                           <span className="mb-0.5 flex-shrink-0 text-[27px] font-light leading-none text-primary transition-transform group-hover:-translate-x-1" aria-hidden="true">←</span>
                           <div className="min-w-0">
                             <p className="font-sans text-[20px] font-bold leading-snug text-primary">
-                              {prevScene.titleZh}
+                              {en ? prevScene.titleEn : prevScene.titleZh}
                             </p>
-                            <p className="mt-1 truncate text-[12px] font-semibold text-muted-foreground">
+                            {!en && <p className="mt-1 truncate text-[12px] font-semibold text-muted-foreground">
                               {prevScene.titleEn}
-                            </p>
+                            </p>}
                           </div>
                         </div>
                       </Link>
                     ) : (
                       <div className="flex min-h-[142px] flex-col justify-between rounded-[22px] border border-primary/15 bg-white p-6">
                         <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                          Current episode · 当前集
+                          {en ? "Current episode" : "Current episode · 当前集"}
                         </span>
                         <div className="mt-5">
                           <p className="font-sans text-[20px] font-bold leading-snug text-primary">
-                            当前正在学习第一集
+                            {en ? "You are on the first episode" : "当前正在学习第一集"}
                           </p>
-                          <p className="mt-1 text-[12px] font-semibold text-muted-foreground">{scene.titleZh}</p>
+                          <p className="mt-1 text-[12px] font-semibold text-muted-foreground">{en ? scene.titleEn : scene.titleZh}</p>
                         </div>
                       </div>
                     )}
@@ -1371,16 +1382,16 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                         className="group flex min-h-[142px] flex-col justify-between rounded-[22px] border border-primary/15 bg-white p-6 text-left transition-colors hover:bg-secondary md:text-right"
                       >
                         <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                          Next episode · 下一集
+                          {en ? "Next episode" : "Next episode · 下一集"}
                         </span>
                         <div className="mt-5 flex items-end justify-between gap-4">
                           <div className="min-w-0 flex-1 md:text-right">
                             <p className="font-sans text-[20px] font-bold leading-snug text-primary">
-                              {nextScene.titleZh}
+                              {en ? nextScene.titleEn : nextScene.titleZh}
                             </p>
-                            <p className="mt-1 truncate text-[12px] font-semibold text-muted-foreground">
+                            {!en && <p className="mt-1 truncate text-[12px] font-semibold text-muted-foreground">
                               {nextScene.titleEn}
-                            </p>
+                            </p>}
                           </div>
                           <span className="mb-0.5 flex-shrink-0 text-[27px] font-light leading-none text-primary transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
                         </div>
@@ -1388,13 +1399,13 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
                     ) : (
                       <div className="flex min-h-[142px] flex-col justify-between rounded-[22px] border border-primary/15 bg-white p-6 text-left md:text-right">
                         <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                          Collection complete · 合集进度
+                          {en ? "Collection complete" : "Collection complete · 合集进度"}
                         </span>
                         <div className="mt-5">
                           <p className="font-sans text-[20px] font-bold leading-snug text-primary">
-                            当前已是本合集最后一集
+                            {en ? "You are on the last episode of this collection" : "当前已是本合集最后一集"}
                           </p>
-                          <p className="mt-1 text-[12px] font-semibold text-muted-foreground">{scene.titleZh}</p>
+                          <p className="mt-1 text-[12px] font-semibold text-muted-foreground">{en ? scene.titleEn : scene.titleZh}</p>
                         </div>
                       </div>
                     )}
@@ -1411,28 +1422,28 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
       {scene && scene.collectionId && (prevScene || nextScene) ? (
         <>
           <div aria-hidden="true" className="scene-episode-bar-spacer h-[70px] lg:h-[76px]" />
-          <nav aria-label="上一集 / 下一集" className={`fixed inset-x-0 bottom-[var(--mobile-nav-height)] z-40 border-t border-primary/15 bg-white/95 shadow-[0_-10px_36px_rgba(15,53,39,0.10)] backdrop-blur-md lg:bottom-0 ${episodeBarHidden ? "hidden" : ""}`}>
+          <nav aria-label={en ? "Previous / next episode" : "上一集 / 下一集"} className={`fixed inset-x-0 bottom-[var(--mobile-nav-height)] z-40 border-t border-primary/15 bg-white/95 shadow-[0_-10px_36px_rgba(15,53,39,0.10)] backdrop-blur-md lg:bottom-0 ${episodeBarHidden ? "hidden" : ""}`}>
             <div className="mx-auto flex h-[64px] max-w-[1180px] items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
               {prevScene ? (
                 <Link to={adjacentSceneHref(prevScene.slug)} className="inline-flex h-11 shrink-0 items-center gap-0.5 rounded-full border border-primary/25 px-3.5 text-[13px] font-bold text-primary transition-colors hover:bg-secondary">
-                  <ChevronLeft size={16} />上一集
+                  <ChevronLeft size={16} />{en ? "Previous" : "上一集"}
                 </Link>
               ) : (
                 <span className="inline-flex h-11 shrink-0 items-center gap-0.5 rounded-full border border-primary/10 px-3.5 text-[13px] font-bold text-muted-foreground/45">
-                  <ChevronLeft size={16} />上一集
+                  <ChevronLeft size={16} />{en ? "Previous" : "上一集"}
                 </span>
               )}
               <p className="hidden min-w-0 flex-1 truncate text-center text-[12px] font-semibold text-muted-foreground sm:block">
-                {collection?.name ? `${collection.name} · ` : ""}第 {scene.collectionOrder ?? "—"} 集
+                {en ? `${collection?.titleEn || collection?.name || ""} · Episode ${scene.collectionOrder ?? "—"}` : `${collection?.name ? `${collection.name} · ` : ""}第 ${scene.collectionOrder ?? "—"} 集`}
               </p>
               {nextScene ? (
                 <Link to={adjacentSceneHref(nextScene.slug)} className="inline-flex h-11 min-w-0 flex-1 shrink items-center justify-center gap-1 rounded-full bg-primary px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90 sm:flex-initial">
-                  <span className="truncate">下一集：{nextScene.titleZh}</span>
+                  <span className="truncate">{en ? `Next: ${nextScene.titleEn}` : `下一集：{nextScene.titleZh}`}</span>
                   <ChevronRight size={16} className="shrink-0" />
                 </Link>
               ) : (
-                <Link to={sceneNavigation.returnTo} className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-primary px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90">
-                  {sceneNavigation.returnLabel}<ChevronRight size={16} className="shrink-0" />
+                <Link to={returnTo} className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-primary px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90">
+                  {returnLabel}<ChevronRight size={16} className="shrink-0" />
                 </Link>
               )}
             </div>

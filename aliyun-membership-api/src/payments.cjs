@@ -60,7 +60,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
     if (!webhook && origin && origin !== config.siteOrigin) return respond(403, { error: 'origin_not_allowed' });
     if (method === 'OPTIONS' && !webhook) return { statusCode: 204, headers: { ...cors,
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Max-Age': '600' }, body: '' };
-    if (url.pathname === '/v1/payments/plans' && method === 'GET') return respond(200, { plans: config.plans.map(({ priceId, priceEnv, legacyPriceIds, ...plan }) => plan) });
+    if (url.pathname === '/v1/payments/plans' && method === 'GET') { const currency = url.searchParams.get('currency') || 'cny'; return respond(200, { plans: config.plans.filter(plan => plan.currency === currency).map(({ priceId, priceEnv, legacyPriceIds, ...plan }) => plan) }); }
     if (url.pathname === '/v1/payments/checkout' && method === 'POST') {
       if (origin !== config.siteOrigin) return respond(403, { error: 'origin_not_allowed' });
       if (config.checkoutEnabled === false || (policy.live && config.checkoutEnabled !== true) || (config.checkoutClosesAt !== null && config.checkoutClosesAt !== undefined && now() >= config.checkoutClosesAt)) return respond(503, { error: 'purchases_not_open' });
@@ -71,17 +71,18 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
       try {
         await verifyPrice(plan);
         const receiptHash = hash(input.receiptToken);
+        const en = plan.currency === 'usd';
         const session = await stripe.checkout.sessions.create({
-          locale: 'zh', allow_promotion_codes: true,
+          locale: en ? 'en' : 'zh', allow_promotion_codes: true,
           custom_text: {
-            after_submit: { message: '付款遇到问题？[联系我们](https://learnyzenglish.com/contact)，我们帮你处理。' },
+            after_submit: { message: en ? 'Payment trouble? Email aria@yzenglishteam.cn and we will help.' : '付款遇到问题？[联系我们](https://learnyzenglish.com/contact)，我们帮你处理。' },
           },
           wallet_options: { link: { display: 'never' } },
           mode: 'payment', line_items: [{ price: plan.priceId, quantity: 1 }], client_reference_id: input.requestId,
           metadata: { integration: policy.integration, plan: plan.id, receipt_hash: receiptHash },
           adaptive_pricing: { enabled: false },
-          success_url: `${config.siteOrigin}/payment/return?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${config.siteOrigin}${config.purchasePath}?checkout=cancelled`,
+          success_url: `${config.siteOrigin}${en ? '/en' : ''}/payment/return?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: en ? `${config.siteOrigin}/en?checkout=cancelled` : `${config.siteOrigin}${config.purchasePath}?checkout=cancelled`,
           // No customer/email supplied: hosted Checkout requires the buyer's email.
           // Payment methods are managed in Stripe, not hard-coded here.
         }, { idempotencyKey: `yz-checkout-v1:${input.requestId}` });
@@ -105,7 +106,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
       const plan = config.plans.find(p => p.id === session.metadata.plan);
       const email = session.customer_details?.email?.trim().toLowerCase();
       const validTotal = plan && (session.amount_total === plan.amount
-        || (session.amount_total === plan.amount - 2000 && session.total_details?.amount_discount === 2000));
+        || (plan.currency === 'cny' && session.amount_total === plan.amount - 2000 && session.total_details?.amount_discount === 2000));
       if (!plan || session.livemode !== policy.live || session.mode !== 'payment' || !SESSION_ID.test(session.id) || !email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         || session.currency !== plan.currency || !validTotal || session.amount_subtotal !== plan.amount) return respond(400, { error: 'invalid_payment' });
       try {
@@ -136,7 +137,7 @@ function createPaymentApp({ stripe, repository, config, codePepper, mailConfig =
         const issued = paid ? await fulfill(paid) : null;
         const mail = issued ? await repository.getMail(id) : null;
         const mailStatus = issued ? await repository.getMailStatus(id) : null;
-        return respond(200, { status: paid ? 'paid' : 'pending', planId: checkout.planId,
+        return respond(200, { status: paid ? 'paid' : 'pending', planId: checkout.planId, currency: checkout.currency,
           ...(issued ? { membership: { code: issued.code, expiresAt: issued.expiresAt, planName: issued.planName, renewed: issued.renewed }, emailStatus: mailStatus?.status === 'sent' ? 'sent' : (mail?.status || 'pending') } : {}) });
       } catch { return respond(503, { error: 'payment_status_unavailable' }); }
     }

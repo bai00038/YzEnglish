@@ -10,12 +10,15 @@ function loadPaymentConfig(env = process.env) {
   const origin = new URL(env.PAYMENTS_SITE_ORIGIN || policy.origin);
   const local = !policy.live && ['localhost', '127.0.0.1'].includes(origin.hostname) && ['http:', 'https:'].includes(origin.protocol);
   if ((origin.origin !== policy.origin && !local) || origin.username || origin.password || origin.search || origin.hash || origin.pathname !== '/') throw new Error('Payment origin must match PAYMENTS_ENVIRONMENT');
-  const configured = plans.map(plan => {
+  const configured = plans.flatMap(plan => {
     const priceId = env[plan.priceEnv];
+    // Non-CNY plans are optional until their env vars are set, so deploying
+    // this code before the console step cannot take the whole API down.
+    if (!priceId && plan.currency !== 'cny') return [];
     if (!/^price_[A-Za-z0-9]+$/.test(priceId || '')) throw new Error(`Missing payment price configuration: ${plan.priceEnv}`);
     const legacyPriceIds = String(env[plan.priceEnv.replace('STRIPE_PRICE_', 'STRIPE_LEGACY_PRICE_')] || '').split(',').map(s => s.trim()).filter(Boolean);
     if (legacyPriceIds.some(id => !/^price_[A-Za-z0-9]+$/.test(id))) throw new Error('Invalid legacy Stripe price');
-    return { ...plan, priceId, legacyPriceIds };
+    return [{ ...plan, priceId, legacyPriceIds }];
   });
   if (new Set(configured.map(p => p.priceId)).size !== configured.length) throw new Error('Payment plans must use distinct Stripe prices');
   const checkoutClosesAt = env.PAYMENTS_CHECKOUT_CLOSES_AT ? Date.parse(env.PAYMENTS_CHECKOUT_CLOSES_AT) : null;

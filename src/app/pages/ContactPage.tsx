@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router";
 import { CONTACT_ASSETS } from "@/data/contact-assets";
 import { PageHeading } from "@/app/components/PageHeading";
 import { QrCodeDialog } from "@/app/components/QrCodeDialog";
@@ -16,6 +17,29 @@ function ContactQr({ label, src }: { label: string; src: string }) {
 }
 
 export function ContactPage() {
+  const en = useLocation().pathname.startsWith("/en");
+  if (en) return <div className="contact-page">
+    <PageHeading subtitle="CONTACT">Contact</PageHeading>
+    <p className="contact-intro">Questions about membership, access codes or learning? Email me, or check the FAQ below.</p>
+    <ContactSection title="Email me">
+      <div className="contact-human">
+        <div><h3><a href="mailto:aria@yzenglishteam.cn">aria@yzenglishteam.cn</a></h3><p>For membership, access code or learning questions. Time zones may delay my reply, but I will get back to you as soon as I can.</p></div>
+      </div>
+    </ContactSection>
+    <ContactSection title="FAQ">
+      <div className="contact-qa">
+        <div className="contact-qa-item"><h3><i>1</i>How do I start after buying?</h3><p>Open <b>My Learning</b> and enter the access code from your email. No separate account is needed.</p></div>
+        <div className="contact-qa-item"><h3><i>2</i>I lost my access code. What can I do?</h3><p>Search your inbox for the purchase email. If you are still signed in on a device, open <b>My Learning</b> and tap <b>Show</b> on the membership card. Still stuck? Email me from your purchase address and I will look it up.</p></div>
+        <div className="contact-qa-item"><h3><i>3</i>How many devices can I use?</h3><p>One code works on up to <b>3 devices</b> at the same time. To switch devices, sign out the old one in <b>My Learning</b>, then enter the code on the new device.</p></div>
+        <div className="contact-qa-item"><h3><i>4</i>I paid but never received my code.</h3><p>Check spam and promotions folders, and make sure the email at checkout was correct. If nothing arrives after ten minutes, email me your purchase address and I will resend it.</p></div>
+      </div>
+    </ContactSection>
+    <ContactSection title="Follow along">
+      <div className="contact-socials">
+        <div className="contact-social"><img className="contact-qr-image" src={CONTACT_ASSETS.tiktokQr} alt="TikTok QR code" width={128} height={128} /><b>TikTok</b><span><a href="https://www.tiktok.com/@learnyzenglish" target="_blank" rel="noreferrer">@learnyzenglish</a></span></div>
+      </div>
+    </ContactSection>
+  </div>;
   return <div className="contact-page">
     <PageHeading subtitle="CONTACT">联系我们</PageHeading>
     <p className="contact-intro">有问题可以加企业微信找我，也可以先看看下面的「常见问题」。</p>

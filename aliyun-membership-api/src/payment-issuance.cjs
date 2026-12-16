@@ -28,7 +28,7 @@ function allocate(pool, events, payment, plan, pepper) {
   if (!code) throw new Error('code_pool_exhausted');
   const base = Math.max(Date.parse(payment.paidAt), previous ? Date.parse(previous.expiresAt) : 0);
   return { duplicate: false, record: { kind: 'issued', sessionId: payment.sessionId,
-    email: payment.email, code, codeHash: keyedHash(pepper, code), planId: plan.id, planName: plan.name,
+    email: payment.email, code, codeHash: keyedHash(pepper, code), planId: plan.id, planName: plan.name, currency: plan.currency,
     expiresAt: addYears(base, plan.years), paidAt: payment.paidAt, renewed: Boolean(previous) } };
 }
 function membershipRecord(events, codeHash) {

@@ -73,6 +73,9 @@ export interface CultureTip {
 export interface KeyExpressionItem {
   expressionEn: string;
   expressionZh: string;
+  // Simple-English explanation from scene.json (explanation_en / tip body),
+  // shown instead of expressionZh on the English detail page when present.
+  explanationEn?: string;
 }
 
 // Structured replacement for CultureTip entries whose tipType was

@@ -1,21 +1,25 @@
 import { PURCHASES_OPEN } from '../../config/site';
 import configuredPlans from '../../../aliyun-membership-api/config/payment-plans.json';
 export interface PaymentPlan { id: string; name: string; years: number; amount: number; currency: string; period: string; note: string }
-export const defaultPaymentPlans: PaymentPlan[] = configuredPlans;
+export const defaultPaymentPlans: PaymentPlan[] = configuredPlans.filter(plan => plan.currency === 'cny');
+export const englishPaymentPlans: PaymentPlan[] = configuredPlans.filter(plan => plan.currency === 'usd');
+
 const API = String(import.meta.env.VITE_PAYMENTS_API_URL ?? (import.meta.env.DEV ? '/dev-payments' : '')).replace(/\/+$/, '');
 const DRAFT_KEY = 'yz-payment-draft-v1';
 const RECEIPT_KEY = 'yz-payment-receipt-v1:';
 export function hasPendingCheckout() {
   try { return Boolean(sessionStorage.getItem(DRAFT_KEY)); } catch { return false; }
 }
-export function formatPaymentPrice(amount: number) { return `¥${(amount / 100).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`; }
-export async function loadPaymentPlans(signal?: AbortSignal): Promise<PaymentPlan[]> {
+export function formatPaymentPrice(amount: number, currency = 'cny') { const symbol = currency === 'usd' ? '$' : '¥'; return `${symbol}${(amount / 100).toLocaleString(currency === 'usd' ? 'en-US' : 'zh-CN', { maximumFractionDigits: 2 })}`; }
+export async function loadPaymentPlans(signal?: AbortSignal, currency: 'cny' | 'usd' = 'cny'): Promise<PaymentPlan[]> {
   if (!API) throw new Error('payments_unavailable');
-  const response = await fetch(`${API}/v1/payments/plans`, { signal, cache: 'no-store' });
+  const response = await fetch(`${API}/v1/payments/plans?currency=${currency}`, { signal, cache: 'no-store' });
   if (!response.ok) throw new Error('payments_unavailable');
   const data = await response.json();
-  if (!Array.isArray(data.plans) || data.plans.length !== 2 || !data.plans.every((p: PaymentPlan) => typeof p.id === 'string' && p.currency === 'cny' && Number.isSafeInteger(p.amount) && p.amount > 0)) throw new Error('payments_unavailable');
-  return data.plans;
+  if (!Array.isArray(data.plans)) throw new Error('payments_unavailable');
+  const cnyPlans = data.plans.filter((p: PaymentPlan) => typeof p.id === 'string' && p.currency === currency && Number.isSafeInteger(p.amount) && p.amount > 0);
+  if (cnyPlans.length !== 2) throw new Error('payments_unavailable');
+  return cnyPlans;
 }
 export async function startCheckout(planId: string): Promise<string> {
   if (!PURCHASES_OPEN) throw new Error('purchases_not_open');
@@ -36,7 +40,7 @@ export async function startCheckout(planId: string): Promise<string> {
   sessionStorage.setItem(RECEIPT_KEY + data.sessionId, draft.receiptToken);
   return data.url;
 }
-export interface PaymentReceipt { status: 'pending' | 'paid'; membership?: { code: string; expiresAt: string; planName: string; renewed: boolean }; emailStatus?: string }
+export interface PaymentReceipt { status: 'pending' | 'paid'; planId?: string; currency?: string; membership?: { code: string; expiresAt: string; planName: string; renewed: boolean }; emailStatus?: string }
 export async function readPaymentReceipt(sessionId: string, signal?: AbortSignal): Promise<PaymentReceipt> {
   const token = sessionStorage.getItem(RECEIPT_KEY + sessionId);
   if (!token || !API || !/^cs_(?:test|live)_[A-Za-z0-9_]{8,240}$/.test(sessionId)) throw new Error('receipt_unavailable');

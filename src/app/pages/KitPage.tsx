@@ -28,6 +28,7 @@ import '@/styles/kit-feed.css';
 
 const noScenes: ManifestScene[] = [];
 export function KitPage() {
+  const en = useLocation().pathname.startsWith('/en');
   const [params] = useSearchParams();
   const immersive = isKitFeed(params);
   const { key } = useLocation();
@@ -38,10 +39,10 @@ export function KitPage() {
   if (catalogue.error)
     return (
       <div className="feed-empty">
-        锦囊库加载失败 <button onClick={() => location.reload()}>重试</button>
+        {en ? "Phrase Kit failed to load" : "锦囊库加载失败"} <button onClick={() => location.reload()}>{en ? "Retry" : "重试"}</button>
       </div>
     );
-  if (!catalogue.data) return <AsyncPageSkeleton label="加载锦囊库" video />;
+  if (!catalogue.data) return <AsyncPageSkeleton label={en ? "Loading Phrase Kit" : "加载锦囊库"} video />;
   if (!immersive) return <KitStudy catalogue={catalogue.data} studyExample={{
     index: study.key === key ? study.index : 0,
     select: index => setStudy({ key, index }),
@@ -50,6 +51,7 @@ export function KitPage() {
 }
 
 function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: ManifestScene[] }) {
+  const en = useLocation().pathname.startsWith('/en');
   const [params] = useSearchParams();
   const { isUnlocked } = useMembershipAccess();
   const [filters, setFilters] = useState<Filters>({
@@ -153,8 +155,8 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
           <input
             type="search"
             enterKeyHint="search"
-            aria-label="搜索锦囊库"
-            placeholder="搜索英文、中文释义或例句"
+            aria-label={en ? "Search Phrase Kit" : "搜索锦囊库"}
+            placeholder={en ? "Search phrases or example sentences" : "搜索英文、中文释义或例句"}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onCompositionStart={() => { composing.current = true; }}
@@ -165,55 +167,55 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
             }}
           />
           {draft && (
-            <button type="button" className="feed-search-clear" aria-label="清除搜索" onClick={() => update({ q: '' })}>
+            <button type="button" className="feed-search-clear" aria-label={en ? "Clear search" : "清除搜索"} onClick={() => update({ q: '' })}>
               <X size={14} />
             </button>
           )}
-          <button type="submit" className="feed-search-submit" aria-label="搜索"><Search size={18} aria-hidden="true" /></button>
+          <button type="submit" className="feed-search-submit" aria-label={en ? "Search" : "搜索"}><Search size={18} aria-hidden="true" /></button>
         </form>
         <div className="feed-dropdowns">
           {dropdown(
             'scene',
-            '场景',
+            en ? 'Collection' : '场景',
             catalogue.collections.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {en ? c.titleEn : c.name}
               </option>
             )),
           )}
           {dropdown(
             'need',
-            '表达需求',
+            en ? 'Function' : '表达需求',
             catalogue.expressionFunctions?.map((f) => (
               <option key={f.id} value={f.id}>
-                {f.labelZh}
+                {en ? ({ help: 'Asking for help', info: 'Asking for info', clarify: 'Checking understanding', explain: 'Explaining', request: 'Making requests', booking: 'Booking & rescheduling', gratitude: 'Polite phrases', decline: 'Saying no politely', complain: 'Complaining', social: 'Small talk' } as Record<string, string>)[f.id] ?? f.labelZh : f.labelZh}
               </option>
             )),
           )}
           {dropdown(
             'level',
-            '难度',
-            ['入门', '进阶'].map((level) => <option key={level}>{level}</option>),
+            en ? 'Level' : '难度',
+            ['入门', '进阶'].map((level) => <option key={level} value={level}>{en ? (level === '入门' ? 'Beginner' : 'Intermediate') : level}</option>),
           )}
         </div>
         <div className="feed-count">
-          <span role="status">{rows.length} 条例句</span>
+          <span role="status">{en ? `${rows.length} examples` : `${rows.length} 条例句`}</span>
           <button onClick={() => update(emptyFilters)}>
             <RotateCcw size={13} />
-            清空
+            {en ? "Clear" : "清空"}
           </button>
         </div>
       </div>
       {!row ? (
         <div className="feed-empty">
-          <strong>没有匹配的条目</strong>
+          <strong>{en ? "No matching entries" : "没有匹配的条目"}</strong>
           {suggestions.length > 0 && (
             <div className="feed-suggestions">
-              相近条目
+              {en ? "Similar entries" : "相近条目"}
               {suggestions.map(q => <button key={q} onClick={() => update({ q })}>{q}</button>)}
             </div>
           )}
-          <button onClick={() => update(emptyFilters)}>清空筛选</button>
+          <button onClick={() => update(emptyFilters)}>{en ? "Clear filters" : "清空筛选"}</button>
         </div>
       ) : (
         <div className="feed-layout">
@@ -225,8 +227,8 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
                   <strong>
                     <Highlight q={filters.q} text={row.entry.text} />
                   </strong>
-                  <span>当前结果前 10 条例句可免费体验</span>
-                  <b>输入会员码解锁</b>
+                  <span>{en ? "The first 10 examples in these results are free" : "当前结果前 10 条例句可免费体验"}</span>
+                  <b>{en ? "Enter a membership code to unlock" : "输入会员码解锁"}</b>
                 </button>
                 <FeedControls previous={index > 0} next={!!next} move={move} skipEntry={skipEntry} />
               </article>
@@ -278,6 +280,7 @@ function Sequence({
   allowed: (index: number) => boolean;
   q: string;
 }) {
+  const en = useLocation().pathname.startsWith('/en');
   const list = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(36);
   const end = Math.max(limit, index + 12);
@@ -297,7 +300,7 @@ function Sequence({
   return (
     <aside className="feed-queue">
       <div className="feed-queue-title">
-        例句列表
+        {en ? "Examples" : "例句列表"}
         <span>
           {index + 1} / {rows.length}
         </span>
@@ -325,7 +328,7 @@ function Sequence({
                   <span className="feed-thumb">
                     {cover && <img loading="lazy" src={cover} alt="" />}
                     <small>{i + 1}</small>
-                    {!allowed(i) && <LockKeyhole size={15} aria-label="会员专享" />}
+                    {!allowed(i) && <LockKeyhole size={15} aria-label={en ? "Members only" : "会员专享"} />}
                   </span>
                   <span className="feed-label">
                     <b>
@@ -337,13 +340,13 @@ function Sequence({
                     </b>
                     {row.direct ? (
                       <small>
-                        {source.sceneId} · {source.titleZh}
+                        {source.sceneId}{en ? (source.titleEn ? ` · ${source.titleEn}` : "") : ` · ${source.titleZh}`}
                       </small>
-                    ) : (
+                    ) : (en ? entry.meaningEn : kitEntryForSense(entry, source).meaningZh) ? (
                       <small>
-                        <Highlight text={kitEntryForSense(entry, source).meaningZh} q={q} />
+                        <Highlight text={(en ? entry.meaningEn : kitEntryForSense(entry, source).meaningZh)!} q={q} />
                       </small>
-                    )}
+                    ) : null}
                   </span>
                 </button>
               </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useLocation } from 'react-router';
 import { useMembershipAccess } from './membership';
 import { expiryNotice, isAnnouncementFile, unreadMessageIds, type SiteMessage } from './learning-overview';
 const READ_KEY = 'yz-site-message-read-v1';
@@ -49,7 +50,8 @@ export function useMessages() {
     const timer = window.setInterval(refresh, 60000);
     return () => { clearInterval(timer); window.removeEventListener('storage', storage); document.removeEventListener('visibilitychange', refresh); };
   }, []);
-  const messages = [...expiryNotice(unlock, now), ...announcements.filter(item => Date.parse(item.publishedAt) <= now)].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const en = useLocation().pathname.startsWith('/en');
+  const messages = [...expiryNotice(unlock, now, en), ...announcements.filter(item => Date.parse(item.publishedAt) <= now)].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const unread = unreadMessageIds(messages, [...readIds(), ...sessionRead]);
   return { messages, unread, hasUnread: unread.length > 0, loading: !loaded };
 }

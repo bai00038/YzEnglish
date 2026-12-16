@@ -10,6 +10,9 @@
 .site-heading-kicker::before {content:'';display:block;flex:none;width:24px;height:1px;background:currentColor}
 .learning-title-row {align-items:flex-end}
 .kit-home,.learning-page {padding-top:16px}
+/* English big headings site-wide: serif (Lora), matching homepage. Chinese unchanged. */
+.site-page-heading-en,.kit-page .site-page-heading-en,.learning-page .site-page-heading-en,.home-en .site-page-heading {font-family:var(--font-serif);font-weight:600;letter-spacing:-.01em}
+.home-en .home-learn-heading {font-family:var(--font-serif);font-weight:600}
 @media(min-width:768px) {
  .site-page-heading,.kit-page .site-page-heading,.learning-page .site-page-heading {font-size:34px}
  .site-heading-kicker {font-size:12px;margin-bottom:8px}
