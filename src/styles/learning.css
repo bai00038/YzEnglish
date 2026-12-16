@@ -121,3 +121,8 @@
 .learning-notebook-foot span {font-size:13px;color:#8a8578}
 .learning-notebook-foot a {font-size:15px;font-weight:700;color:var(--primary);text-decoration:none;white-space:nowrap}
 @media (min-width:768px){.learning-notebook-module{height:413px}}
+/* 手机端我的学习列表：场景库行样式，露3行半内滚，生词本露头 */
+@media (max-width:767px) {
+ .learning-column-main .learning-card {height:372px}
+ .learning-column-main .learning-continue-scroll {height:100%;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}

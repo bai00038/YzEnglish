@@ -54,10 +54,36 @@ function localKitClips() {
   };
 }
 
-export default defineConfig({
+// 生活图鉴 demo assets live in public-staging/ (NOT public/) so a
+// production build can never include them. Staging builds copy them into
+// dist/atlas-demo; the dev server serves them at the same /atlas-demo path.
+function stagingAtlasDemo(mode: string) {
+  const src = path.resolve(__dirname, 'public-staging/atlas-demo')
+  return {
+    name: 'staging-atlas-demo',
+    apply: () => mode !== 'production',
+    configureServer(server: any) {
+      server.middlewares.use('/atlas-demo', (req: any, res: any, next: any) => {
+        const file = path.join(src, decodeURIComponent((req.url || '/').split('?')[0]))
+        if (!file.startsWith(src + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next()
+        const types: Record<string, string> = { '.json': 'application/json', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' }
+        res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream')
+        fs.createReadStream(file).pipe(res)
+      })
+    },
+    closeBundle() {
+      if (mode === 'production') return
+      const dest = path.resolve(__dirname, 'dist/atlas-demo')
+      fs.cpSync(src, dest, { recursive: true })
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     figmaAssetResolver(),
     localKitClips(),
+    stagingAtlasDemo(mode),
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them
     react(),
@@ -99,4 +125,4 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
-})
+}))

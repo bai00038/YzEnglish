@@ -44,6 +44,7 @@ export function Highlight({ text, q, entry }: { text: string; q: string; entry?:
 
 type Props = {
   sceneSlug?: string;
+  poster?: string;
   row: FeedRow;
   nextExample?: KitOccurrence;
   q: string;
@@ -65,6 +66,7 @@ type Props = {
 
 export function KitFeedPlayer({
   sceneSlug,
+  poster,
   row,
   nextExample,
   q,
@@ -176,12 +178,16 @@ export function KitFeedPlayer({
   return (
     <article className="feed-card">
       <button className="feed-screen" onContextMenu={event => event.preventDefault()} aria-label={denied ? '输入会员码解锁' : active ? '暂停' : '播放原声'} onClick={() => play()}>
-        {denied ? <span>输入会员码解锁</span> : clip === undefined ? (
-          <LoaderCircle className="animate-spin" aria-label="加载片段" />
+        {denied ? <span className="feed-quote">输入会员码解锁</span> : clip === undefined ? (
+          <>
+            {poster && <img className="feed-poster" src={poster} alt="" />}
+            <LoaderCircle className="animate-spin" aria-label="加载片段" />
+          </>
         ) : clip ? (
           <video
             ref={video}
             src={clip.src}
+            poster={poster}
             controlsList="nodownload"
             disablePictureInPicture
             playsInline

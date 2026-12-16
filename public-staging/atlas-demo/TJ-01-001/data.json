@@ -1,0 +1,70 @@
+{
+  "slug": "TJ-01-001",
+  "code": "TJ-01-001",
+  "title": "雪天出门穿戴图鉴",
+  "subtitle": "Bundle up before stepping out into a crisp Canadian snow morning.",
+  "slides": [
+    {
+      "id": "snow-outfit-main",
+      "tab_name": "Winter Gear",
+      "room_intro": "Tap any glowing dot on the winter outfit to hear the exact word locals use in freezing weather.",
+                 "image_url": "/atlas-demo/TJ-01-001/cover.jpg",
+      "aspect_ratio": "16 / 9",
+      "video_url": "/atlas-demo/TJ-01-001/TJ-01-001-no-subtitles.mp4",
+
+            "hotspots": [
+        {
+          "id": "hs-hat",
+          "top": 9.5,
+          "left": 48.5,
+          "word": "hat",
+          "phonetic": "/hæt/",
+          "example": "And my hat, to keep my ears covered.",
+          "note": "In Canada, wind chill makes it feel much colder than the thermometer says, so covering your ears is essential.",
+          "audio_url": ""
+        },
+        {
+          "id": "hs-scarf",
+          "top": 21.5,
+          "left": 48.5,
+          "word": "scarf",
+          "phonetic": "/skɑːrf/",
+          "example": "I'll wear my scarf too, because the wind is the worst part.",
+          "note": "A thick wool scarf seals the gap around your collar to block biting winter wind.",
+          "audio_url": ""
+        },
+        {
+          "id": "hs-coat",
+          "top": 52.0,
+          "left": 48.5,
+          "word": "winter coat",
+          "phonetic": "/ˈwɪntər koʊt/",
+          "example": "Now my winter coat. It's heavy, but it really works.",
+          "note": "Canadian winter dressing is all about layers: a cozy sweater underneath, topped with a long insulated coat.",
+          "audio_url": ""
+        },
+        {
+          "id": "hs-gloves",
+          "top": 34.0,
+          "left": 45.5,
+          "word": "gloves",
+          "phonetic": "/ɡlʌvz/",
+          "example": "Gloves last, because fingers get cold first.",
+          "note": "Put gloves on right before opening the door so your hands stay nimble while zipping up.",
+          "audio_url": ""
+        },
+        {
+          "id": "hs-boots",
+          "top": 90.0,
+          "left": 48.5,
+          "word": "waterproof boots",
+          "phonetic": "/ˈwɔːtərpruːf buːts/",
+          "example": "First, my waterproof boots. Warm, and my socks stay dry.",
+          "note": "Waterproof matters even more than thickness—nothing feels worse than melting snow soaking into your socks.",
+          "audio_url": ""
+        }
+      ]
+
+    }
+  ]
+}

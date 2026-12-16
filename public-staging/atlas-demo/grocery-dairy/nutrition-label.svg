@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <rect width="600" height="800" fill="#F4EFE6" />
+  <rect x="85" y="55" width="430" height="690" rx="18" fill="#FFFEFB" stroke="#0F3527" stroke-width="6" />
+  <text x="115" y="112" font-family="system-ui, sans-serif" font-size="32" font-weight="900" fill="#0F3527">Nutrition Facts</text>
+  <text x="115" y="144" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#0F3527">Valeur nutritive</text>
+  <text x="115" y="182" font-family="system-ui, sans-serif" font-size="17" font-weight="600" fill="#0F3527">Per 1 cup (250 mL) / pour 1 tasse</text>
+  <rect x="115" y="202" width="370" height="10" fill="#0F3527" />
+  <text x="115" y="246" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#0F3527">Calories 160</text>
+  <text x="485" y="295" text-anchor="end" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#0F3527">% Daily Value*</text>
+  <line x1="115" y1="312" x2="485" y2="312" stroke="#0F3527" stroke-width="3" />
+  <text x="115" y="352" font-family="system-ui, sans-serif" font-size="19" font-weight="800" fill="#0F3527">Fat / Lipides 8 g</text>
+  <text x="485" y="352" text-anchor="end" font-family="system-ui, sans-serif" font-size="19" font-weight="800" fill="#0F3527">11 %</text>
+  <text x="135" y="418" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#0F3527">Saturated / saturés 5 g</text>
+  <text x="485" y="418" text-anchor="end" font-family="system-ui, sans-serif" font-size="19" font-weight="800" fill="#0F3527">25 %</text>
+  <line x1="115" y1="450" x2="485" y2="450" stroke="#0F3527" stroke-width="3" />
+  <text x="115" y="492" font-family="system-ui, sans-serif" font-size="19" font-weight="800" fill="#0F3527">Carbohydrate / Glucides 12 g</text>
+  <line x1="115" y1="525" x2="485" y2="525" stroke="#0F3527" stroke-width="3" />
+  <text x="115" y="568" font-family="system-ui, sans-serif" font-size="19" font-weight="800" fill="#0F3527">Protein / Protéines 9 g</text>
+  <rect x="115" y="595" width="370" height="8" fill="#0F3527" />
+  <text x="115" y="636" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#0F3527">*5% or less is a little, 15% or more is a lot</text>
+</svg>

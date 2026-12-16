@@ -234,6 +234,7 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
               <KitFeedPlayer
                 key={row.exampleKey + ':' + selection.play}
                 sceneSlug={scenes.find((s) => s.externalId === row.source.sceneId)?.slug}
+                poster={covers.get(row.source.sceneId)}
                 row={row}
                 q={filters.q}
                 buffer={buffer}
