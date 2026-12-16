@@ -57,11 +57,28 @@ export function kitPlaybackIntent() {
 
 export function playKitVideo(video: HTMLVideoElement, onFailure: () => void) {
   stopKitAudio();
+  // The detail player's muted follower must never leak into feed clips:
+  // explicitly unmute before every play.
+  video.muted = false;
+  video.volume = 1;
   activeVideo = video;
   const current = kitPlaybackIntent();
-  void video.play().catch(error => {
-    if (current() && video.isConnected && error.name !== 'NotAllowedError' && error.name !== 'AbortError') onFailure();
-  });
+  const attempt = (retries: number) => {
+    video.muted = false;
+    video.volume = 1;
+    void video.play().catch(error => {
+      if (!current() || !video.isConnected) return;
+      // Rapid prev/next can interrupt the play promise (AbortError) or
+      // momentarily lose the gesture allowance; retry briefly instead of
+      // leaving the clip silently paused.
+      if ((error.name === 'AbortError' || error.name === 'NotAllowedError') && retries > 0) {
+        window.setTimeout(() => { if (current() && video.isConnected && video.paused) attempt(retries - 1); }, 250);
+        return;
+      }
+      if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') onFailure();
+    });
+  };
+  attempt(2);
 }
 
 function startRequest(id: string, interruptMedia = true) {

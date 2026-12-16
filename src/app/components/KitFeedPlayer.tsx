@@ -117,6 +117,8 @@ export function KitFeedPlayer({
     let url: string | undefined;
     if (autoPlay) intent.current = kitPlaybackIntent();
     setDenied(false);
+    setPlaying(false);
+    video.current?.pause();
     setClip(undefined);
     void buffer.load(source, nextExample, nextCard).then((result) => {
       if (disposed) return;
@@ -137,7 +139,10 @@ export function KitFeedPlayer({
     return () => {
       disposed = true;
       stopKitAudio();
-      if (url) URL.revokeObjectURL(url);
+      // Delay revoking: the persistent video element may still hold this
+      // blob as its src during the switch; revoking immediately can kill
+      // the audio track in Safari while the picture keeps going.
+      if (url) window.setTimeout(() => URL.revokeObjectURL(url!), 8000);
     };
   }, [source, buffer]);
   function play() {
@@ -179,35 +184,49 @@ export function KitFeedPlayer({
   return (
     <article className="feed-card">
       <button className="feed-screen" onContextMenu={event => event.preventDefault()} aria-label={en ? (denied ? 'Enter a membership code to unlock' : active ? 'Pause' : 'Play audio') : (denied ? '输入会员码解锁' : active ? '暂停' : '播放原声')} onClick={() => play()}>
-        {denied ? <span className="feed-quote">{en ? "Enter a membership code to unlock" : "输入会员码解锁"}</span> : clip === undefined ? (
+        {denied ? <span className="feed-quote">{en ? "Enter a membership code to unlock" : "输入会员码解锁"}</span> : (
           <>
-            {poster && <img className="feed-poster" src={poster} alt="" />}
-            <LoaderCircle className="animate-spin" aria-label={en ? "Loading clip" : "加载片段"} />
+            {/* Persistent element across prev/next: a fresh element that
+                only plays after async loading loses iOS's unmuted-play
+                allowance from the tap, so sound silently dies. */}
+            <video
+              ref={video}
+              src={clip?.src}
+              poster={poster}
+              controlsList="nodownload"
+              disablePictureInPicture
+              playsInline
+              preload="auto"
+              loop={loop}
+              muted={false}
+              onLoadedMetadata={(event) => {
+                event.currentTarget.defaultMuted = false;
+                event.currentTarget.muted = false;
+                event.currentTarget.volume = 1;
+              }}
+              onPlaying={(event) => {
+                setPlaying(true);
+                event.currentTarget.muted = false;
+                event.currentTarget.volume = 1;
+              }}
+              onPause={() => setPlaying(false)}
+              onError={() => { if (clip) fallback(); }}
+              onEnded={() => {
+                if (!loop && intent.current?.()) advance?.();
+                intent.current = undefined;
+                setPlaying(false);
+              }}
+            />
+            {clip === undefined && (
+              <LoaderCircle className="animate-spin" style={{ position: 'absolute', zIndex: 1 }} aria-label={en ? "Loading clip" : "加载片段"} />
+            )}
+            {clip === null && (
+              <span className="feed-quote">
+                <Volume2 />
+                <span><Highlight text={line} q={q} entry={entry} /></span>
+              </span>
+            )}
           </>
-        ) : clip ? (
-          <video
-            ref={video}
-            src={clip.src}
-            poster={poster}
-            controlsList="nodownload"
-            disablePictureInPicture
-            playsInline
-            preload="auto"
-            loop={loop}
-            onPlaying={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onError={fallback}
-            onEnded={() => {
-              if (!loop && intent.current?.()) advance?.();
-              intent.current = undefined;
-              setPlaying(false);
-            }}
-          />
-        ) : (
-          <span className="feed-quote">
-            <Volume2 />
-            <span><Highlight text={line} q={q} entry={entry} /></span>
-          </span>
         )}
         {clip && !playing && (
           <span className="feed-play">

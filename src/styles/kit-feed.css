@@ -39,9 +39,9 @@
 .feed-card,.feed-queue,.feed-empty {background:white;border-radius:20px;overflow:hidden;box-shadow:0 5px 24px #1735270a}
 .feed-stage {min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
 .feed-card {--feed-screen-min:min(110px,20dvh);min-width:0;min-height:0;display:flex;flex-direction:column;touch-action:pan-y pinch-zoom}
-.feed-screen {display:flex;align-items:center;justify-content:center;position:relative;background:#e7e3d7;color:white;aspect-ratio:16/9;width:100%;max-height:55dvh;min-height:var(--feed-screen-min);overflow:hidden}
-.feed-screen video,.feed-poster {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.feed-screen>svg {position:relative;z-index:1;color:#174c38}
+.feed-screen {display:flex;align-items:center;justify-content:center;position:relative;background:#0f2119;color:white;aspect-ratio:16/9;width:100%;max-height:55dvh;min-height:var(--feed-screen-min);overflow:hidden}
+.feed-screen video,.feed-poster {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;background:#0f2119}
+.feed-screen>svg {position:relative;z-index:1;color:#c8f169}
 .feed-play {display:grid;place-items:center;position:absolute;width:60px;height:60px;border-radius:50%;background:#101a167a;border:1px solid #ffffffb0;backdrop-filter:blur(5px)}
 .feed-caption {position:absolute;bottom:5%;inset-inline:4%;font-weight:600;font-size:clamp(16px,1.55vw,24px);line-height:1.32;text-shadow:0 1px 3px black,0 1px 9px black,0 0 2px black;text-wrap:balance}
 .feed-screen mark {background:transparent;color:#c8f169;text-shadow:inherit}
@@ -116,7 +116,7 @@
 .feed-row {position:relative;--thumb:37%;border-radius:12px;border:1px solid transparent}
 .feed-row[data-active=true] {background:#f0f7e4;border-color:#acc68c}
 .feed-entry {width:100%;gap:10px;text-align:left;padding:10px;align-items:flex-start;border-radius:inherit}
-.feed-thumb {position:relative;display:block;flex:none;width:var(--thumb);aspect-ratio:16/10;background:#e7e3d7;overflow:hidden;border-radius:8px}
+.feed-thumb {position:relative;display:block;flex:none;width:var(--thumb);aspect-ratio:16/10;background:#0f2119;overflow:hidden;border-radius:8px}
 .feed-thumb img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .feed-thumb small,.feed-thumb svg {position:absolute;background:#102a20b8;color:white;border-radius:4px}
 .feed-thumb small {bottom:3px;left:4px;font-size:11px;padding:0 5px}

@@ -1438,7 +1438,7 @@ export function SceneDetailPage({ bilingualMode, setBilingualMode }: {
               </p>
               {nextScene ? (
                 <Link to={adjacentSceneHref(nextScene.slug)} className="inline-flex h-11 min-w-0 flex-1 shrink items-center justify-center gap-1 rounded-full bg-primary px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90 sm:flex-initial">
-                  <span className="truncate">{en ? `Next: ${nextScene.titleEn}` : `下一集：{nextScene.titleZh}`}</span>
+                  <span className="truncate">{en ? `Next: ${nextScene.titleEn}` : `下一集：${nextScene.titleZh}`}</span>
                   <ChevronRight size={16} className="shrink-0" />
                 </Link>
               ) : (

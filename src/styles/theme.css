@@ -870,3 +870,14 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* iOS Safari auto-zooms when a focused input's font-size is under 16px.
+   Keep every search/text input at 16px on phones so the page never scales. */
+@media (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  input::placeholder, textarea::placeholder {
+    font-size: 16px !important;
+  }
+}
