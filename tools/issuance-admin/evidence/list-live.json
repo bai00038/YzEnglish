@@ -1,0 +1,15 @@
+[
+  {
+    "id": "59c377f6-2dd3-490c-ba28-e5e31b60efd2",
+    "email": "wsbaibing@gmail.com",
+    "code": "YZ-Y-FC6Q-Q3SR",
+    "plan": "year",
+    "expiresAt": "2027-12-04T23:59:59.999Z",
+    "source": "manual",
+    "orderId": null,
+    "note": "验收测试",
+    "mailStatus": "sent",
+    "createdAt": "2026-12-04T16:25:06.584Z",
+    "issuanceStatus": "ready"
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "site": "https://learnyzenglish.com",
+  "purchasePage": "/membership",
+  "state": "purchases_closed",
+  "frontendTests": {
+    "passed": 37,
+    "failed": 0
+  },
+  "backendTests": {
+    "passed": 62,
+    "failed": 0
+  },
+  "build": "passed",
+  "liveChecks": {
+    "plans": 200,
+    "newCheckout": {
+      "status": 503,
+      "error": "purchases_not_open"
+    },
+    "membershipStatus": 200,
+    "browser": "会员购买即将开放 displayed; existing my-learning page accessible"
+  },
+  "changedBackendFiles": [
+    "src/payments.cjs",
+    "src/payments-config.cjs"
+  ],
+  "discountEnabled": false,
+  "stagingChanged": false,
+  "noPaymentCreated": true,
+  "backupDirectory": "/private/tmp/yz-launch-hold-20261207/before",
+  "previousHomepage": "/private/tmp/yz-launch-hold-20261207/index-before.html",
+  "reopenRequires": [
+    "VITE_PURCHASES_OPEN=true then frontend build/deploy",
+    "PAYMENTS_CHECKOUT_ENABLED=true on production function",
+    "confirm promotion dates before enabling campaign"
+  ],
+  "indexSha256": "80137526ed6902f7fa609d18b6e556742b26fb5dd2b05774e413fc73b8ee9c2e"
+}

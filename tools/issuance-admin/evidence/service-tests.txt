@@ -1,0 +1,26 @@
+✔ HTTP contract, loopback host/origin checks, auth hook and static secret boundary (146.071625ms)
+✔ without ADMIN_TOKEN local API runs without login (9.622458ms)
+✔ issue: schema, canonical email, code library, missing mail config (9.6875ms)
+✔ lookup: email and code return all codes and devices (2.505583ms)
+✔ duplicate issuance requires current server confirmation; cancellation adds nothing (33.702625ms)
+✔ same-email concurrent unconfirmed issues cannot silently duplicate (7.35275ms)
+✔ request ID retries replay original code without another mail or archive (176.149458ms)
+✔ mail uses automatic template, ebook section, required manual subject (1.092458ms)
+✔ mail transport failure leaves valid code and failed ledger status (0.594375ms)
+✔ archive failure prevents any code creation (0.958458ms)
+✔ code write failure is archived and not silently retried (0.599708ms)
+✔ revoke: durable marker and code disabled; no more active duplicate warning (1.115209ms)
+✔ unified list and CSV contain both sources and protect spreadsheet formula cells (6.966084ms)
+✔ expiry: two years, leap-day clamp, purchase basis, custom date and validation (34.221ms)
+✔ pending mail can be retried after configuration without generating another code (371.742708ms)
+✔ ambiguous sending state cannot be resent blindly (32.091ms)
+✔ Stripe issuance read adapter normalizes schema without calling writers (3.899709ms)
+✔ OSS listing follows all continuation pages (0.338416ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1558.762291

@@ -1,0 +1,45 @@
+✔ bfcache return and return during in-flight Checkout reset controls; initial load does not (1.14625ms)
+✔ checkout sends only chosen plan and stable retry identifiers, never a client price (6.598958ms)
+✔ changing plan creates a new retry key, and an untrusted redirect is rejected (1.884042ms)
+✔ status uses a receipt header, never trusts return query parameters, and paid clears checkout draft (4.513666ms)
+✔ browser storage failure happens before any checkout request (9.961708ms)
+✔ live checkout receipt uses the same authenticated status flow (0.916166ms)
+✔ status refresh preserves an expired display card but clears a revoked active membership (8.89725ms)
+✔ real plan/device fields survive refresh; explicit logout clears the cached card (2.209084ms)
+✔ unopened membership offers primary purchase and secondary code unlock (23.959ms)
+✔ renewal stays available beyond 30 days, preserving date and code controls (188.723458ms)
+✔ 30-day boundary and final partial day highlight renewal with reminder (7.622667ms)
+✔ expired membership has primary renewal and retains code entry (64.030959ms)
+✔ lifetime legacy membership has no expiry reminder (6.024667ms)
+✔ card uses actual device count and plan without showing a normal-state badge (2.1645ms)
+✔ refund and service terms preserve every supplied sentence from the updated copy (1.521041ms)
+✔ both legal pages have reusable headings, complete policy content, contact and purchase links (13.504208ms)
+✔ production closed page has no checkout and keeps the existing member route (907.763708ms)
+✔ closed modal keeps the redemption input and removes purchase buttons (1142.276708ms)
+✔ closed client rejects a checkout before making a network request (13.251708ms)
+✔ purchase and learning have distinct routes; legacy learning subpages keep query and hash (2.513917ms)
+✔ successful receipt shows the code, expiry, whole-card copy target and truthful mail status (154.940042ms)
+✔ code deep links use fragments and reject malformed or unrelated fragments (0.497958ms)
+✔ mail sent has truthful status and unsent retry/contact entry (1.878583ms)
+✔ mail failed has truthful status and unsent retry/contact entry (22.961ms)
+✔ mail pending has truthful status and unsent retry/contact entry (1.103584ms)
+✔ mail disabled has truthful status and unsent retry/contact entry (4.231667ms)
+✔ purchase copy, prices, default two-year choice and shared components are preserved (213.758583ms)
+✔ cancelled return gives the exact friendly notice, without marking payment successful (89.47125ms)
+✔ blank and invalid codes have red inline feedback; blank never calls redemption; purchase link is available in both modes (1798.009416ms)
+✔ each price row uses shared checkout with its plan ID; duplicate clicks are blocked and failed checkout can retry (919.819709ms)
+✔ labels show exact available totals; missing data never invents a count (1.059917ms)
+✔ only published unique scenes count, including legacy live entries (0.251416ms)
+✔ kit total comes from actual entries, not collections or occurrences (0.18075ms)
+✔ campaign boundaries are inclusive start / exclusive end and invalid/disabled campaigns stay off (609.240958ms)
+✔ checkout hint shares scheduling and membership eligibility; dates use Toronto even in UTC (289.966375ms)
+✔ expired yesterday and disabled configuration remove the hint; each new campaign has a new dismissal key (3.489167ms)
+✔ production campaign is closed independently of staging preview (34.534833ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3365.494791

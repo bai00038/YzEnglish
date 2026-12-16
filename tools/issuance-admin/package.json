@@ -1,0 +1,12 @@
+{
+  "name": "yz-issuance-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portable local membership issuance desk; reuses existing backend modules.",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test test/*.test.cjs",
+    "check": "node --check server.cjs && node --check issuance-service.cjs && node --check oss-store.cjs && node --check public/app.js && zsh -n start.command"
+  },
+  "engines": { "node": ">=18" }
+}

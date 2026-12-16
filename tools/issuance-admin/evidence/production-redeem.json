@@ -1,0 +1,13 @@
+{
+  "endpoint": "https://api.learnyzenglish.com/v1/membership/redeem",
+  "status": 200,
+  "body": {
+    "membership": {
+      "type": "year",
+      "expiresAt": "2027-12-04T23:59:59.999Z",
+      "planName": "年卡"
+    },
+    "sessionsUsed": 1
+  },
+  "verifiedAt": "2026-12-04T16:28:21.179Z"
+}

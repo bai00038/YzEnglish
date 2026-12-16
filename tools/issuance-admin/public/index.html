@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>发码台 · Yz English</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <div><span class="brand">Yz English<span>.</span></span><span class="tag">后台 · 本地工作台</span></div><button
+            id="auth-button" class="quiet" type="button">管理员 token</button>
+    </header>
+    <main>
+        <div class="intro">
+            <div>
+                <p class="eyebrow">MEMBERSHIP DESK</p>
+                <h1>发码台</h1>
+                <p>把一份练习的邀请，送到对方邮箱。</p>
+            </div><span class="local">● 仅本机运行</span>
+        </div>
+        <p id="configuration" class="notice" role="status">正在检查邮件配置…</p>
+        <div class="workspace">
+            <section class="panel">
+                <div class="section-heading"><span class="number">01</span>
+                    <div>
+                        <h2>发码</h2>
+                        <p>生成会员码，并发送开通邮件</p>
+                    </div>
+                </div>
+                <form id="issue-form"><label>收件邮箱 <span class="optional">选填，留空则仅生成码不发邮件</span><input id="email"
+                            type="email" maxlength="254" placeholder="name@example.com（可留空）"
+                            autocomplete="email"></label>
+
+                    <fieldset>
+                        <legend>会员套餐</legend>
+                        <div class="plans"><label class="plan"><input type="radio" name="plan" value="trial"><span>7天体验卡
+                                    <b>¥3.9</b><small>有效期 7
+                                        天（不含电子书）</small></span></label>
+                            <label class="plan"><input type="radio" name="plan" value="year" checked><span>年卡
+                                    <b>¥149</b><small>有效期 1 年</small></span></label><label class="plan"><input
+                                    type="radio" name="plan" value="two_year"><span>双年卡 <b>¥249</b><small>有效期 2
+                                        年</small></span></label>
+                        </div>
+                    </fieldset>
+                    <div class="dates"><label>发放 / 原购买日期<input id="basis" type="date"
+                                required></label><label>到期日（可修改）<input id="expires" type="date" required></label></div>
+                    <p class="hint">补发时选择原购买日，到期日按套餐自动计算。修改到期日后以填写值为准。</p>
+                    <label>备注 <span class="optional">选填</span><textarea id="note" rows="2" maxlength="2000"
+                            placeholder="例如：补发、赠送、验收测试"></textarea></label>
+                    <button id="issue-button" class="primary" type="submit">生成并发送 <span>↗</span></button>
+                </form>
+                <div id="duplicate" class="notice hidden" role="alert"><strong>此人已有有效码</strong>
+                    <div id="duplicate-records"></div>
+                    <p>仍需另发一个新码吗？</p>
+                    <div class="actions"><button id="cancel-duplicate" type="button" class="quiet">取消</button><button
+                            id="confirm-duplicate" type="button" class="primary">确认另发</button></div>
+                </div>
+                <div id="issue-result" class="result hidden" role="status" aria-live="polite"></div>
+            </section>
+            <section class="panel">
+                <div class="section-heading"><span class="number">02</span>
+                    <div>
+                        <h2>查人</h2>
+                        <p>查看会员码、到期日和设备使用情况</p>
+                    </div>
+                </div>
+                <form id="lookup-form" class="search"><input id="lookup-query" aria-label="查找邮箱或会员码" required
+                        placeholder="输入邮箱或会员码"><button type="submit" class="secondary">查询</button></form>
+                <div id="lookup-results" aria-live="polite">
+                    <p class="empty">每次发码前，先了解这位会员的情况。</p>
+                </div>
+            </section>
+        </div>
+        <section class="panel ledger">
+            <div class="ledger-heading">
+                <div class="section-heading"><span class="number">03</span>
+                    <div>
+                        <h2>总账 <span id="record-count" class="count"></span></h2>
+                        <p>Stripe 与手动发码，一处查询</p>
+                    </div>
+                </div><button id="export" type="button" class="secondary">↓ 导出全部 CSV</button>
+            </div>
+            <form id="list-form" class="search ledger-search"><input id="list-query" aria-label="搜索总账"
+                    placeholder="搜索邮箱、会员码、订单号或备注"><button type="submit" class="secondary">搜索</button><button
+                    id="refresh" type="button" class="quiet">刷新</button></form>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>邮箱 / 发放时间</th>
+                            <th>会员码</th>
+                            <th>套餐 / 到期日</th>
+                            <th>来源 / 订单号</th>
+                            <th>邮件</th>
+                            <th>备注 / 状态</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledger-body"></tbody>
+                </table>
+            </div>
+            <p id="list-status" class="hint" role="status"></p>
+        </section>
+        <footer>Yz English · Real scenes for real life.</footer>
+    </main>
+    <dialog id="auth-dialog">
+        <form id="auth-form">
+            <h2>管理员 token</h2>
+            <p>仅在服务端设置 ADMIN_TOKEN 后需要。只保存在当前页面内存中。</p><label>Token<input id="admin-token" type="password"
+                    autocomplete="off"></label>
+            <div class="actions"><button type="button" id="close-auth" class="quiet">取消</button><button class="primary"
+                    type="submit">连接</button></div>
+        </form>
+    </dialog>
+</body>
+
+</html>

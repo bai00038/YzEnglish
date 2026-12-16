@@ -1,0 +1,4 @@
+
+> yz-issuance-admin@1.0.0 check
+> node --check server.cjs && node --check issuance-service.cjs && node --check oss-store.cjs && node --check public/app.js && zsh -n start.command
+

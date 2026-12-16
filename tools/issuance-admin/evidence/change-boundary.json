@@ -1,0 +1,11 @@
+{
+  "verifiedAt": "2026-12-04T16:37:50.319Z",
+  "trackedBackendSourceAndConfigUnchanged": true,
+  "envLocalIgnoredByGit": true,
+  "envLocalMode": "600",
+  "scannedFiles": 35,
+  "secretMatches": [],
+  "scope": "tools/issuance-admin plus user-authorized ignored DirectMail configuration",
+  "deploymentsPerformed": false,
+  "retainedTestCodeCount": 1
+}

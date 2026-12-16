@@ -1,0 +1,26 @@
+{
+  "record": {
+    "id": "59c377f6-2dd3-490c-ba28-e5e31b60efd2",
+    "email": "wsbaibing@gmail.com",
+    "code": "YZ-Y-FC6Q-Q3SR",
+    "plan": "year",
+    "expiresAt": "2027-12-04T23:59:59.999Z",
+    "source": "manual",
+    "orderId": null,
+    "note": "验收测试",
+    "mailStatus": "sent",
+    "createdAt": "2026-12-04T16:25:06.584Z",
+    "issuanceStatus": "ready"
+  },
+  "membership": {
+    "type": "year",
+    "planName": "年卡",
+    "expiresAt": "2027-12-04T23:59:59.999Z",
+    "maxDevices": 3,
+    "disabled": false,
+    "createdAt": "2026-12-04T16:25:06.584Z"
+  },
+  "manualKey": "_private/membership/issuance-manual/59c377f6-2dd3-490c-ba28-e5e31b60efd2.json",
+  "codeKey": "_private/membership/codes/f0e1f6dac64b8e9c0eeefae2983117992abfa46de886e36b9862c1fb9e1bf8b1.json",
+  "stripeLedger": "_private/payments-production/issuance.jsonl"
+}
