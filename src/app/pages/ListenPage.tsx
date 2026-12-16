@@ -81,8 +81,8 @@ export function ListenPage() {
       <p>《海外生活锦囊》第一册同步音频</p>
     </header>
     <label className="listen-search">
-      <Search size={18} aria-hidden="true" />
       <input type="search" aria-label="按目录编号或标题搜索" placeholder="输入目录编号或标题" value={query} onChange={event => setQuery(event.target.value)} />
+      <Search size={18} aria-hidden="true" />
     </label>
     <audio ref={audio} preload="metadata" className="listen-audio" />
     {loading ? <LoadingState label="正在加载音频目录…" /> : error ? <div className="listen-error" role="alert">

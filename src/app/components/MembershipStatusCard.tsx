@@ -23,7 +23,7 @@ export function MembershipStatusCard({ isUnlocked, isExpired, membership, onUnlo
     </div>
     <p className="member-card-valid">{expiry ? <>有效期至 <b>{expiry}</b>（{planName}）</> : <b>终身有效</b>}</p>
     {children}
-    <div className="member-card-actions"><p>{expiring ? '到期后将无法继续学习已解锁内容' : devices} · <button type="button" className="member-card-exit" onClick={onExit}>退出本设备</button></p>
+    <div className="member-card-actions"><p>{expiring ? '到期后已解锁内容终身可泛听、查阅；精听与锦囊库需续费恢复' : devices} · <button type="button" className="member-card-exit" onClick={onExit}>退出本设备</button></p>
       {TEST_MODE ? <Btn disabled variant="secondary" className={`member-card-renew ${expiring ? 'is-urgent' : ''}`}>即将开放</Btn> : <Btn to={PURCHASE_PATH} target="_blank" variant="secondary" className={`member-card-renew ${expiring ? 'is-urgent' : ''}`}>续费</Btn>}
     </div>
   </section>;

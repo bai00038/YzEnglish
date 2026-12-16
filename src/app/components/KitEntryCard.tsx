@@ -133,7 +133,7 @@ function ExampleBlock({ occurrence, feedUrl, buffer, nextSource, nextCard, autoP
   </div>;
 }
 
-export function EntryCard({ entry, studyExample, buffer, nextCard, autoPlayVideo, side = false, onNavigate, personalActions = true, onRequestUnlock, footerAction, allowExampleAudio = false }: VideoOptions & { studyExample?: StudyExample; entry: KitEntry; side?: boolean; onNavigate?: () => void; personalActions?: boolean; onRequestUnlock?: () => void; footerAction?: ReactNode; allowExampleAudio?: boolean }) {
+export function EntryCard({ entry, studyExample, buffer, nextCard, autoPlayVideo, side = false, onNavigate, personalActions = true, onRequestUnlock, footerAction, headerAction, allowExampleAudio = false }: VideoOptions & { studyExample?: StudyExample; entry: KitEntry; side?: boolean; onNavigate?: () => void; personalActions?: boolean; onRequestUnlock?: () => void; footerAction?: ReactNode; headerAction?: ReactNode; allowExampleAudio?: boolean }) {
   const { isUnlocked } = useMembershipAccess();
   const [unlockOpen, setUnlockOpen] = useState(false);
   const requireExampleAccess = (occurrence: KitOccurrence) => {
@@ -184,7 +184,8 @@ export function EntryCard({ entry, studyExample, buffer, nextCard, autoPlayVideo
       <p className="kit-meaning">{entry.meaningZh}</p></div>
       <span className="kit-entry-buttons">
         <PhraseAudioButton text={entry.text} audioUrl={entry.audioUrl} />
-        {!side && !footerAction && personalActions && <KitLearningActions iconOnly onRequestUnlock={onRequestUnlock} entryId={entry.id} sceneId={source.sceneId} />}
+        {!side && headerAction}
+        {!side && !footerAction && !headerAction && personalActions && <KitLearningActions iconOnly onRequestUnlock={onRequestUnlock} entryId={entry.id} sceneId={source.sceneId} />}
       </span>
     </div>
     {entry.kind === "expression" && entry.explanation && <p className="kit-explanation"><span>讲解</span>{entry.explanation}</p>}
@@ -215,10 +216,10 @@ export function EntryCard({ entry, studyExample, buffer, nextCard, autoPlayVideo
 }
 
 // The library and personal notebook share the card, carousel and navigation.
-export function EntryCardReview({ current, studyExample, audioOnly = false, autoPlayVideo, previous, next, index, total, onMove, slideDir = 0, sourceLabel, extraAction, personalActions = true, onRequestUnlock, cardAction, nextLocked = false, previousLocked = false, allowExampleAudio = false }: {
+export function EntryCardReview({ current, studyExample, audioOnly = false, autoPlayVideo, previous, next, index, total, onMove, slideDir = 0, sourceLabel, extraAction, personalActions = true, onRequestUnlock, cardAction, headerAction, nextLocked = false, previousLocked = false, allowExampleAudio = false }: {
   studyExample?: StudyExample;
   audioOnly?: boolean; autoPlayVideo?: boolean; current: KitEntry; previous?: KitEntry; next?: KitEntry; index: number; total: number; onMove: (direction: number) => void;
-  slideDir?: number; sourceLabel?: string; extraAction?: ReactNode; personalActions?: boolean; onRequestUnlock?: () => void; cardAction?: ReactNode; nextLocked?: boolean; previousLocked?: boolean; allowExampleAudio?: boolean;
+  slideDir?: number; sourceLabel?: string; extraAction?: ReactNode; personalActions?: boolean; onRequestUnlock?: () => void; cardAction?: ReactNode; headerAction?: ReactNode; nextLocked?: boolean; previousLocked?: boolean; allowExampleAudio?: boolean;
 }) {
   const [buffer] = useState(createVideoBuffer);
   useEffect(() => () => buffer.clear(), [buffer, allowExampleAudio, current.kind]);
@@ -228,7 +229,7 @@ export function EntryCardReview({ current, studyExample, audioOnly = false, auto
     <div key={current.id} className={`kit-stage kit-carousel ${slideDir > 0 ? 'kit-anim-next' : slideDir < 0 ? 'kit-anim-prev' : ''}`}>
       {previous ? previousLocked ? <button type="button" className="kit-entry-card is-side kit-locked-peek" onClick={() => onMove(-1)} aria-label="输入会员码解锁上一个条目"><LockKeyhole size={28} /><span>输入会员码，继续练习</span></button> : <EntryCard entry={previous} side onNavigate={() => onMove(-1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}
       <EntryCard entry={current} studyExample={studyExample} buffer={audioOnly ? undefined : buffer} nextCard={nextCard} autoPlayVideo={autoPlayVideo}
-        allowExampleAudio={allowExampleAudio} personalActions={personalActions} onRequestUnlock={onRequestUnlock} footerAction={cardAction} />
+        allowExampleAudio={allowExampleAudio} personalActions={personalActions} onRequestUnlock={onRequestUnlock} footerAction={cardAction} headerAction={headerAction} />
       {next ? nextLocked ? <button type="button" className="kit-entry-card is-side kit-locked-peek" onClick={() => onMove(1)} aria-label="输入会员码解锁下一个条目"><LockKeyhole size={28} /><span>输入会员码，继续练习</span></button>
         : <EntryCard entry={next} side onNavigate={() => onMove(1)} /> : <div className="kit-peek-spacer" aria-hidden="true" />}
     </div>

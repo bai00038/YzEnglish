@@ -76,7 +76,7 @@ function VocabularyContent() {
       : !entries ? <p role="status" className="learning-empty">{failed ? '条目加载失败，请刷新重试。' : '正在加载条目…'}</p>
       : view === 'cards' ? entry ? <EntryCardReview current={entry} previous={entries.find(word => word.id === sorted[index - 1]?.entryId)} next={entries.find(word => word.id === sorted[index + 1]?.entryId)}
         index={index} total={sorted.length} sourceLabel={sourceLabel(selected.source)} onMove={direction => setPosition(value => Math.max(0, Math.min(sorted.length - 1, value + direction)))} personalActions={false}
-        cardAction={<NotebookEntryActions entryId={selected.entryId} label={entry.text} />} />
+        headerAction={<NotebookEntryActions iconOnly entryId={selected.entryId} label={entry.text} />} />
         : <div className="learning-empty">这条内容暂未在当前目录中，请稍后刷新。<NotebookEntryActions entryId={selected.entryId} label={selected.entryId} /></div>
       : <KitEntryList entries={sorted.map(item => listItem(item.entryId, entries))}
         renderAction={item => <NotebookEntryActions entryId={item.id} label={item.text} />} />}

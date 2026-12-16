@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router";
 import { isNavActive } from "@/app/components/nav-utils";
 import { useNavVisibility } from "@/app/components/nav-visibility";
 import { useMembershipAccess } from "@/data/membership";
+import { SHOW_ATLAS } from "@/config/features";
 
 export function DesktopNav() {
   const { pathname, search } = useLocation();
@@ -19,7 +20,7 @@ export function DesktopNav() {
         </Link>
 
         <div className="ml-auto hidden items-center gap-1 text-[15px] font-medium text-[#666] lg:flex xl:gap-2 xl:text-[16px]">
-          {([['/', '首页'], ['/explore', '场景库'], ['/kit', '锦囊库'], ['/my-learning', '我的学习']] as [string, string][]).map(([path, label]) => {
+          {([['/', '首页'], ['/explore', '场景库'], ['/kit', '锦囊库'], ...(SHOW_ATLAS ? [['/atlas', '生活图鉴']] : []), ['/my-learning', '我的']] as [string, string][]).map(([path, label]) => {
             const style = `relative rounded-full px-4 py-2.5 transition-colors xl:px-5 xl:py-3 ${isNavActive(pathname, path, search) ? 'bg-secondary font-semibold text-[#0F3527]' : 'hover:bg-secondary hover:text-foreground'}`;
             if (path === "/kit") return (
               <KitNavMenu key={path}>

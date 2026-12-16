@@ -2,7 +2,7 @@ import { KitFilterRow } from "@/app/components/KitFilterRow";
 import { filterKitExpressions, kitExpressionFilters } from "@/data/kit-v2";
 import { kitCatalogueCount } from "@/data/catalogue-counts";
 import { ViewModeSwitch } from "@/app/components/ViewModeSwitch";
-import { filterFeed, emptyFilters } from "@/data/kit-feed";
+import { compileSearch } from "@/data/kit-search";
 import { KitEntryList } from "@/app/components/KitEntryList";
 import { PageSectionHeader } from "@/app/components/PageSectionHeader";
 import { EntryCardReview, KitPageLayout, type StudyExample } from "@/app/components/KitEntryCard";
@@ -18,10 +18,10 @@ import { CollectionIcon, CollectionIconDefs } from "@/app/components/CollectionI
 import "@/styles/kit.css";
 
 function KitSearch({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  return <form className="kit-search" onSubmit={event => event.preventDefault()}><Search size={18} /><input value={value}
+  return <form className="kit-search" onSubmit={event => event.preventDefault()}><input value={value}
     aria-label={label} placeholder={label} onChange={event => onChange(event.target.value)} />
     {value && <button type="button" className="kit-search-clear" aria-label="清除搜索" onClick={() => onChange("")}><X size={14} /></button>}
-    <button type="submit" className="kit-search-submit">搜索</button></form>;
+    <button type="submit" className="kit-search-submit" aria-label="搜索"><Search size={18} /></button></form>;
 }
 
 export function KitStudy({ catalogue, studyExample }: { catalogue: KitCatalogue; studyExample: StudyExample }) {
@@ -72,11 +72,24 @@ export function KitStudy({ catalogue, studyExample }: { catalogue: KitCatalogue;
     return filtered.filter(entry => !collectionId || entry.occurrences.some(item => item.collectionId === collectionId));
   }, [catalogue, kind, collectionId, expressionFilter]);
   const entries = scopedEntries;
-  const results = useMemo(() => {
-    if (!listMode || !query.trim()) return entries;
-    const hits = filterFeed(entries, new Map(), { ...emptyFilters, q: query, scene: collectionId ?? "" });
-    return [...new Set(hits.map(hit => hit.entry))];
-  }, [listMode, query, entries, collectionId]);
+  const searching = query.trim().length > 0;
+  // Global search: one box covers all three layers (表达 / 固定搭配 / 单词),
+  // matching entry text, Chinese meaning, and example sentences.
+  const allEntries = useMemo(() => [...catalogue.expressions, ...kitEntriesForKind(catalogue, "chunk"), ...catalogue.words], [catalogue]);
+  const groupedResults = useMemo(() => {
+    if (!searching) return [];
+    const { span, chinese } = compileSearch(query);
+    const ranked = allEntries.flatMap(entry => {
+      const rank = span(entry.text) ? 0
+        : chinese && span(entry.meaningZh) ? 1
+        : entry.occurrences.some(item => span(item.displayExample || item.anchor_line || "")) ? 2 : -1;
+      return rank < 0 ? [] : [{ entry, rank }];
+    }).sort((a, b) => a.rank - b.rank || a.entry.text.length - b.entry.text.length);
+    return ([["expression", "表达"], ["chunk", "固定搭配"], ["word", "单词"]] as const)
+      .map(([groupKind, label]) => ({ kind: groupKind, label, entries: ranked.filter(item => item.entry.kind === groupKind).map(item => item.entry) }))
+      .filter(group => group.entries.length > 0);
+  }, [searching, query, allEntries]);
+  const resultCount = groupedResults.reduce((total, group) => total + group.entries.length, 0);
   const selectedIndex = Math.max(0, entries.findIndex(entry => entry.id === params.get("entry")));
   const current = entries[selectedIndex];
   const currentLocked = Boolean(current && !canAccessKitEntry(catalogue, current, isUnlocked));
@@ -114,13 +127,18 @@ export function KitStudy({ catalogue, studyExample }: { catalogue: KitCatalogue;
   const wheelLock = useRef(0);
   const wheelAcc = useRef(0);
   function openEntry(entry: KitEntry, scope = collectionId) {
+    // A global-search hit may live in another layer/collection: jump unscoped
+    // so the target card is always in the destination list.
+    const jumpScope = searching ? null : scope;
+    const jumpFilter = searching ? "all" : expressionFilter;
     if (!canAccessKitEntry(catalogue, entry, isUnlocked)) {
-      stopKitAudio(); setPendingEntry({ entry, scope, expressionFilter }); setModalOpen(true); return;
+      stopKitAudio(); setPendingEntry({ entry, scope: jumpScope, expressionFilter: jumpFilter }); setModalOpen(true); return;
     }
     setPendingEntry(null);
+    setQuery("");
     const next = new URLSearchParams({ kind: entry.kind, entry: entry.id });
-    if (entry.kind === "expression" && expressionFilter !== "all") next.set("filter", expressionFilter);
-    if (scope && entry.kind !== "expression") next.set("collection", scope);
+    if (entry.kind === "expression" && jumpFilter !== "all") next.set("filter", jumpFilter);
+    if (jumpScope && entry.kind !== "expression") next.set("collection", jumpScope);
     setParams(next);
   }
   function moveEntry(delta: number) {
@@ -180,14 +198,24 @@ export function KitStudy({ catalogue, studyExample }: { catalogue: KitCatalogue;
             <ArrowRightLeft size={15} aria-hidden="true" />{item.label}
           </button>)}
       </div>}
-      action={!isHome && entries.length > 0 && <ViewModeSwitch listMode={listMode} onChange={changeView} />}
+      action={(isHome || entries.length > 0) && <div className="kit-header-actions">
+        <KitSearch value={query} onChange={setQuery} label="搜索：表达 / 搭配 / 单词" />
+        {!isHome && <ViewModeSwitch listMode={listMode} onChange={changeView} />}
+      </div>}
       controls={!isHome && (kind === 'expression'
         ? <KitFilterRow label="按表达功能筛选" selected={expressionFilter} options={expressionFilters} onChange={changeExpressionFilter} />
         : <><CollectionIconDefs /><KitFilterRow label="按合集筛选" selected={collectionId ?? 'all'}
             options={[{ id: 'all', label: '全部' }, ...catalogue.collections.map(item => ({ id: item.id, label: item.name, icon: <CollectionIcon id={item.id} size={15} /> }))]}
             onChange={id => changeFilter(kind, id === 'all' ? null : id)} /></>)}
     />
-    {isHome ? <>
+    {searching ? <>
+      <p className="kit-empty" role="status">{resultCount ? `找到 ${resultCount} 条，点一条定位到卡片` : "没有找到匹配的条目，换个词试试"}</p>
+      {groupedResults.map(group => <section key={group.kind} className="kit-search-group" aria-label={`${group.label}搜索结果`}>
+        <h3>{group.label}<span>{group.entries.length} 条</span></h3>
+        <KitEntryList entries={group.entries} onSelect={entry => openEntry(entry)}
+          isLocked={entry => !canAccessKitEntry(catalogue, entry, isUnlocked)} />
+      </section>)}
+    </> : isHome ? <>
       <div className="kit-category-grid">
         <CategoryCard label="表达" english="Expressions" kind="expression" entries={catalogue.expressions}
           description="表达＝句式，开口就能用。" isUnlocked={isUnlocked} onClick={() => openCategory("expression")} />
@@ -202,11 +230,8 @@ export function KitStudy({ catalogue, studyExample }: { catalogue: KitCatalogue;
         <h2>{kindLabel}提炼中</h2>
         <p>{kind === "word" ? "各集讲义中的核心词会逐合集整理到这里。" : `这个合集的${kindLabel}还在提炼中`}</p>
       </div>
-      : listMode ? <>
-      <KitSearch value={query} onChange={setQuery} label={collection ? "搜这个合集的条目，中英文都可以" : "搜索全部条目，中英文都可以"} />
-      <KitEntryList entries={results} onSelect={entry => openEntry(entry)}
-        isLocked={entry => !canAccessKitEntry(catalogue, entry, isUnlocked)} />
-    </> : currentLocked ? <div className="kit-locked">
+      : listMode ? <KitEntryList entries={entries} onSelect={entry => openEntry(entry)}
+        isLocked={entry => !canAccessKitEntry(catalogue, entry, isUnlocked)} /> : currentLocked ? <div className="kit-locked">
       <LockKeyhole size={34} /><p>每类前 {KIT_FREE_ENTRIES_PER_KIND} 条可免费体验，输入会员码解锁这个条目。</p>
       <button type="button" className="kit-primary is-pill" onClick={() => setModalOpen(true)}>输入会员码，解锁全部条目</button>
     </div> : <>

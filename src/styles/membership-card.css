@@ -1,4 +1,5 @@
-.learning-overview>.learning-container {max-width:912px;padding-inline:16px}
+.learning-overview>.learning-container {max-width:1180px;padding-inline:12px}
+@media(min-width:768px) {.learning-overview>.learning-container {padding-inline:32px}}
 .learning-overview .site-page-heading {font-size:30px}
 @media(min-width:760px) {.learning-overview .site-page-heading {font-size:34px}}
 .member-card {margin-bottom:22px;font-family:var(--font-sans);box-shadow:0 1px 2px #12332508,0 10px 30px #12332514}

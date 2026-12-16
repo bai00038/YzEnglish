@@ -4,7 +4,7 @@ import { PaymentReturnPage } from "@/app/pages/PaymentReturnPage";
 import { legacyLearningLocation } from "@/data/site-routes";
 import { ScenePlaybackProvider } from "@/app/components/ScenePlaybackProvider";
 import { MessagesPage, MessageDetailPage } from "@/app/pages/MessagesPage";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigationType } from "react-router";
 import { DesktopNav } from "@/app/components/DesktopNav";
 import { SupporterOfferBanner } from "@/app/components/SupporterOffer";
@@ -23,6 +23,11 @@ import { KitPage } from "@/app/pages/KitPage";
 import { stopKitAudio } from "@/data/kit-audio";
 import { LearningScenesPage, VocabularyPage, LearnedPage } from "@/app/pages/LearningPages";
 import { MembershipPage } from "@/app/pages/MembershipPage";
+import { SHOW_ATLAS } from "@/config/features";
+
+// 生活图鉴只上 staging/本地：正式构建里 SHOW_ATLAS 为 false，
+// 这条懒加载分支连同 AtlasPage/atlas.css/atlas.ts 一起被摇掉，不进正式包。
+const AtlasPage = SHOW_ATLAS ? lazy(() => import("./pages/AtlasPage")) : null;
 
 // Manage scroll ourselves: forward/replace navigations start at the top,
 // but a browser Back/Forward (POP) restores the scroll position the user
@@ -145,8 +150,15 @@ export default function App() {
           <Route path="/resources" element={<Navigate to="/explore" replace />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          {SHOW_ATLAS && AtlasPage && (
+            <>
+              <Route path="/atlas" element={<Suspense fallback={null}><AtlasPage /></Suspense>} />
+              <Route path="/atlas/:slug" element={<Suspense fallback={null}><AtlasPage /></Suspense>} />
+            </>
+          )}
+         
         </Routes>
-        <Footer />
+        <Footer />  
       </main>
       <MobileNav />
       </NavVisibilityProvider>

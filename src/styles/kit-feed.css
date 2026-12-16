@@ -14,20 +14,24 @@
 .kit-feed mark {background:#dbf896;color:#123325;border-radius:3px}
 .feed-filters,.feed-dropdowns,.feed-count,.feed-search,.feed-count button,.feed-term,.feed-actions,.feed-primary,.feed-controls,.feed-controls button,.feed-origin,.feed-origin a,.feed-queue-title,.feed-entry {display:flex;align-items:center}
 .feed-filters {gap:14px;margin-bottom:16px;flex:none}
-.feed-search,.feed-select {background:white;border:1px solid #12332524;border-radius:12px;height:44px}
-.feed-search {flex:1;min-width:160px;gap:0;padding:0 3px 0 14px;color:#66766d}
-.feed-search button {display:grid;place-items:center;width:34px;height:100%;flex:none}
-.feed-search button[type=submit] {color:var(--kit-green)}
-.feed-search input {flex:1;min-width:0;outline:none;color:#123325}
+.feed-select {background:white;border-radius:999px;height:40px;box-sizing:border-box;box-shadow:0 1px 2px #12332508,0 10px 30px #12332514}
+.feed-search {flex:1;min-width:160px;height:40px;box-sizing:border-box;gap:12px;padding:0 16px;border-radius:999px;background:white;color:#928b79;box-shadow:0 1px 2px #12332508,0 10px 30px #12332514}
+.feed-search>svg {flex:none}
+.feed-search-clear {display:grid;place-items:center;flex:none;color:#928b79}
+.feed-search-clear:hover {color:#1c1c1a}
+.feed-search-submit {flex:none;align-self:stretch;display:grid;place-items:center;width:28px;color:#928b79}
+.feed-search-submit:hover {color:#1c1c1a}
+.feed-search input {flex:1;min-width:0;height:100%;padding:0;outline:none;background:transparent;font-size:14px;line-height:1;color:#1c1c1a}
+.feed-search input::placeholder {color:#928b79;font-size:14px}
 .feed-search input::-webkit-search-cancel-button {display:none}
-.feed-search:focus-within {border-color:var(--kit-green);box-shadow:0 0 0 2px #174c3814}
+.feed-search:focus-within {box-shadow:0 1px 2px #12332508,0 10px 30px #12332514,0 0 0 2px #1a4a3533}
 .feed-dropdowns {flex:none;gap:8px}
 .feed-select {position:relative;width:136px;overflow:hidden}
-.feed-select:focus-within,.feed-select[data-active=true] {border-color:var(--kit-green)}
+.feed-select:focus-within {box-shadow:0 1px 2px #12332508,0 10px 30px #12332514,0 0 0 2px #1a4a3533}
 .feed-select select {outline:none;border:0;box-shadow:none}
 .feed-select:has(select:focus-visible) svg {stroke-width:3}
-.feed-select select {appearance:none;width:100%;height:100%;padding:0 26px 0 12px;text-overflow:ellipsis;font-weight:500;border-radius:inherit}
-.feed-select svg {position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.feed-select select {appearance:none;width:100%;height:100%;padding:0 32px 0 16px;text-overflow:ellipsis;font-size:14px;line-height:1;font-weight:500;border-radius:inherit;background:transparent}
+.feed-select svg {position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#928b79}
 .feed-select[data-active=true] {background:#f4f9ec}
 .feed-count {gap:12px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .feed-count button {color:var(--kit-muted);font-size:13px;gap:4px;min-height:34px}
@@ -152,12 +156,12 @@
   .kit-feed {padding:12px;font-size:13px}
   .feed-filters {grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
   .feed-search,.feed-dropdowns,.feed-count {grid-column:1/-1}
-  .feed-search {height:40px;font-size:16px}
+  .feed-search {height:36px;font-size:14px}
   .feed-search input::placeholder {font-size:14px}
   .feed-dropdowns {gap:5px}
   .feed-select {height:36px}
-  .feed-select select {font-size:13px;padding:0 18px 0 7px}
-  .feed-select svg {right:4px;width:13px}
+  .feed-select select {font-size:14px;padding:0 26px 0 14px}
+  .feed-select svg {right:10px;width:13px}
   .feed-count {gap:9px;font-size:12px}
   .feed-layout {flex:1;display:flex;flex-direction:column;align-items:stretch;gap:10px}
   .feed-stage {flex:1}
@@ -204,8 +208,8 @@
 @media(max-width:360px) {
   .feed-actions {column-gap:7px}
   .feed-dropdowns {gap:4px}
-  .feed-select select {font-size:12px;padding:0 15px 0 5px}
-  .feed-select svg {right:3px;width:11px}
+  .feed-select select {font-size:14px;padding:0 22px 0 12px}
+  .feed-select svg {right:8px;width:11px}
   .feed-controls {gap:3px} .feed-controls button {gap:1px} }
 
 @media(max-width:767px) and (max-height:620px) {
@@ -213,8 +217,8 @@
   .feed-actions {row-gap:9px;padding-top:6px}
   .feed-controls .feed-step::before {width:30px;height:30px}
   .kit-feed {padding-block:4px}
-  .feed-search {height:34px}
-  .feed-select {height:32px}
+  .feed-search {height:36px}
+  .feed-select {height:36px}
   .feed-filters {gap:4px;margin-bottom:5px}
   .feed-origin {font-size:11px;min-height:26px}
   .feed-origin svg {width:12px}

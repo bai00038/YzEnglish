@@ -23,7 +23,7 @@
 }
 @media (min-width:700px) { .membership-expiry-reminder {margin:0 22px} }
 .learning-section-heading {display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px}
-.learning-section-heading h2 {font-size:18px;font-weight:700}
+.learning-section-heading h2 {font-size:24px;font-weight:700;line-height:1.25;color:var(--primary);font-family:var(--font-sans)}
 .learning-section-heading a {font-size:12px}
 .learning-scene-row {display:flex;align-items:center;gap:12px;padding:8px 12px}
 .learning-scene-row+.learning-scene-row {border-top:1px solid var(--border)}
@@ -75,3 +75,49 @@
 .learning-info-entrances svg {flex:none}
 .learning-info-entrances a:focus-visible {outline:2px solid var(--primary);outline-offset:-4px}
 
+
+/* 我的页改版：两栏 + 生词本卡 + 内滚列表 */
+.learning-member-heading {font-size:18px;font-weight:700;margin:12px 0 8px}
+.learning-columns {display:grid;gap:4px}
+.learning-continue-scroll {max-height:373px;overflow-y:auto;overscroll-behavior:contain}
+.learning-notebook-card {padding:6px 0}
+.learning-notebook-list {list-style:none;margin:0;padding:0}
+.learning-notebook-list li+li {border-top:1px solid var(--border)}
+.learning-notebook-list a {display:block;padding:10px 18px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.learning-notebook-list a:hover {background:color-mix(in srgb,var(--secondary) 35%,white)}
+.learning-notebook-empty {padding:16px 18px;font-size:13px;color:#746f64;line-height:1.7}
+.learning-notebook-row {display:flex;gap:10px;align-items:center;padding:14px 18px;border-top:1px solid var(--border)}
+.learning-notebook-row>span {margin-left:auto;font-size:13px}
+.learning-divider {border:none;border-top:1px solid var(--border);margin:28px 0 16px}
+@media(min-width:768px) {
+ .learning-columns {grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+ .learning-continue-scroll {max-height:413px}
+ .learning-member-heading {margin-top:20px}
+}
+
+/* 我的页调整：无大标题/小节标题/生词本模块/等高 */
+.learning-member-heading-row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.learning-member-heading {font-size:24px;font-weight:700;line-height:1.25;color:var(--primary);font-family:var(--font-sans)}
+.learning-columns {align-items:stretch}
+.learning-column-main,.learning-column-side {display:flex;flex-direction:column;min-width:0}
+.learning-column-main .learning-scene-section {display:flex;flex-direction:column;flex:1;min-height:0}
+.learning-column-main .learning-card {height:373px}
+.learning-column-main .learning-continue-scroll {height:100%;max-height:none}
+@media(min-width:768px) {
+ .learning-column-main .learning-card {height:413px}
+}
+.learning-notebook-module {display:flex;flex-direction:column;gap:16px;height:373px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.06);box-sizing:border-box}
+.learning-notebook-head {display:flex;gap:14px;align-items:center}
+.learning-notebook-head-icon {display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:#efe9db;color:var(--primary)}
+.learning-notebook-head b {display:block;font-size:19px;font-weight:700;color:var(--primary)}
+.learning-notebook-head small {display:block;margin-top:3px;font-size:13px;color:#8a8578}
+.learning-notebook-blocks {display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.learning-notebook-block {flex:1;display:flex;align-items:center;gap:16px;background:#f5f1e8;border-radius:18px;padding:16px 20px;color:inherit;text-decoration:none;box-sizing:border-box;transition:filter .15s}
+.learning-notebook-block.learned {background:#eef3e4}
+.learning-notebook-block:hover {filter:brightness(.98)}
+.learning-notebook-block b {font-size:36px;font-weight:700;line-height:1.1;color:var(--primary)}
+.learning-notebook-block small {font-size:14px;color:#8a8578}
+.learning-notebook-foot {display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eee7d8;padding-top:14px}
+.learning-notebook-foot span {font-size:13px;color:#8a8578}
+.learning-notebook-foot a {font-size:15px;font-weight:700;color:var(--primary);text-decoration:none;white-space:nowrap}
+@media (min-width:768px){.learning-notebook-module{height:413px}}

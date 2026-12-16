@@ -1,18 +1,21 @@
 import { KitNavMenu } from "./KitNavMenu";
 import { useMessages } from "@/data/messages";
 import { Link, useLocation } from "react-router";
-import { Home, Grid, UserRound, BookOpen } from "lucide-react";
 import { isNavActive } from "@/app/components/nav-utils";
+import { Home, Grid, UserRound, BookOpen, Compass } from "lucide-react";
+import { SHOW_ATLAS } from "@/config/features";
+
 
 export function MobileNav() {
   const { pathname, search } = useLocation();
   const { hasUnread } = useMessages();
-  const items = [
-    { label: "首页", path: "/", Icon: Home },
-    { label: "场景库", path: "/explore", Icon: Grid },
-    { label: "锦囊库", path: "/kit", Icon: BookOpen },
-    { label: "我的学习", path: "/my-learning", Icon: UserRound },
-  ];
+const items = [
+  { label: "首页", path: "/", Icon: Home },
+  { label: "场景库", path: "/explore", Icon: Grid },
+  ...(SHOW_ATLAS ? [{ label: "生活图鉴", path: "/atlas", Icon: Compass }] : []),
+  { label: "锦囊库", path: "/kit", Icon: BookOpen },
+  { label: "我的", path: "/my-learning", Icon: UserRound },
+];
   return (
     <nav
       className="mobile-site-nav fixed bottom-0 left-0 right-0 z-50 flex w-full border-t border-border bg-card lg:hidden"

@@ -165,11 +165,11 @@ function Feed({ catalogue, scenes }: { catalogue: KitCatalogue; scenes: Manifest
             }}
           />
           {draft && (
-            <button type="button" aria-label="清除搜索" onClick={() => update({ q: '' })}>
-              <X size={17} />
+            <button type="button" className="feed-search-clear" aria-label="清除搜索" onClick={() => update({ q: '' })}>
+              <X size={14} />
             </button>
           )}
-          <button type="submit" aria-label="搜索" title="搜索"><Search size={19} /></button>
+          <button type="submit" className="feed-search-submit" aria-label="搜索"><Search size={18} aria-hidden="true" /></button>
         </form>
         <div className="feed-dropdowns">
           {dropdown(

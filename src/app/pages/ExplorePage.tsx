@@ -140,13 +140,12 @@ export function ExplorePage({
       <CollectionIconDefs />
       <div className={`sticky top-[65px] z-40 bg-background transition-transform duration-300 ease-out md:top-[73px] lg:top-[77px] ${navHidden ? "-translate-y-[calc(100%+65px)] md:-translate-y-[calc(100%+73px)] lg:-translate-y-[calc(100%+77px)]" : "translate-y-0"}`}>
         <div className="mx-auto max-w-[1180px] px-3 py-3 md:px-8">
-          <form className="flex w-full items-center gap-3 rounded-full bg-card py-1 pl-4 pr-1 shadow-[0_1px_2px_rgba(18,51,37,0.04),0_4px_14px_rgba(18,51,37,0.05)] transition-shadow focus-within:shadow-[0_1px_2px_rgba(18,51,37,0.04),0_4px_14px_rgba(18,51,37,0.05),0_0_0_2px_rgba(26,74,53,0.18)] md:pl-5" onSubmit={event => event.preventDefault()}>
-            <Search size={18} className="flex-shrink-0 text-muted-foreground" />
+          <form className="box-border flex h-[36px] w-full items-center gap-3 rounded-full bg-card py-0 pl-4 pr-4 md:h-[40px] shadow-[0_1px_2px_rgba(18,51,37,0.04),0_4px_14px_rgba(18,51,37,0.05)] transition-shadow focus-within:shadow-[0_1px_2px_rgba(18,51,37,0.04),0_4px_14px_rgba(18,51,37,0.05),0_0_0_2px_rgba(26,74,53,0.18)]" onSubmit={event => event.preventDefault()}>
             <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onFocus={() => { releaseHoldRef.current = holdNav(); }} onBlur={() => { releaseHoldRef.current?.(); releaseHoldRef.current = null; }}
               placeholder="搜索场景或合集：牙医、退货、点餐…"
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-muted-foreground md:text-[15px]" />
+              className="h-full min-w-0 flex-1 bg-transparent py-0 text-[14px] leading-none text-foreground outline-none placeholder:text-[14px] placeholder:text-muted-foreground" />
             {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="清除搜索" className="text-muted-foreground hover:text-foreground"><X size={14} /></button>}
-            <button type="submit" className="flex-shrink-0 rounded-full bg-accent px-4 py-1.5 text-[13px] font-bold text-accent-foreground transition-[filter] hover:brightness-95 md:px-5">搜索</button>
+            <button type="submit" aria-label="搜索" className="grid h-full w-7 flex-shrink-0 place-items-center text-muted-foreground transition-colors hover:text-foreground"><Search size={18} /></button>
           </form>
           {!hasActiveFilter && collections.length > 0 && (
             <CollectionShortcuts collections={collections} loading={loading} onSelect={id => {
