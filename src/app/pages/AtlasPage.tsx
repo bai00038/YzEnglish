@@ -145,7 +145,7 @@ export default function AtlasPage() {
         voice.onerror = () => finish(true);
         window.speechSynthesis.speak(voice);
       };
-      const url = part === 'word' ? resolveAtlasAssetUrl(hotspot.audio_url) : '';
+      const url = resolveAtlasAssetUrl(part === 'word' ? hotspot.audio_url : hotspot.example_audio_url);
       if (!url) return speakFallback();
       const audio = new Audio(url);
       audioRef.current = audio;

@@ -1,0 +1,241 @@
+{
+  "slug": "TJ-01-002",
+  "code": "TJ-01-002",
+  "title": "布置圣诞房间图鉴",
+  "subtitle": "Decorate a Canadian living room for Christmas, one piece at a time.",
+  "slides": [
+    {
+      "id": "christmas-room-main",
+      "tab_name": "Christmas Room",
+      "room_intro": "Tap any glowing dot in the decorated living room to learn the exact word for each Christmas piece.",
+      "image_url": "/atlas-demo/TJ-01-002/cover.jpg",
+      "aspect_ratio": "1 / 1",
+      "video_url": "/atlas-demo/TJ-01-002/TJ-01-002-no-subtitles.mp4",
+      "subtitles": [
+        {
+          "start": 1.98,
+          "end": 5.08,
+          "en": "Christmas is coming, so today I'm decorating the living room.",
+          "zh": "圣诞节快到了，所以今天我要来布置客厅。"
+        },
+        {
+          "start": 5.44,
+          "end": 6.66,
+          "en": "First, the Christmas tree.",
+          "zh": "首先是圣诞树。"
+        },
+        {
+          "start": 6.98,
+          "end": 8.3,
+          "en": "It's fake, but it looks real.",
+          "zh": "虽然它是假的，但看起来很逼真。"
+        },
+        {
+          "start": 9.26,
+          "end": 10.24,
+          "en": "Then the string lights.",
+          "zh": "接下来是串灯。"
+        },
+        {
+          "start": 10.58,
+          "end": 11.7,
+          "en": "Warm white is my favourite.",
+          "zh": "暖白光是我最喜欢的。"
+        },
+        {
+          "start": 12.28,
+          "end": 12.98,
+          "en": "Now the ornaments.",
+          "zh": "现在来挂饰品。"
+        },
+        {
+          "start": 13.62,
+          "end": 15.36,
+          "en": "The shiny balls are called baubles.",
+          "zh": "这些闪亮的圆球叫做圣诞球。"
+        },
+        {
+          "start": 16.32,
+          "end": 18.54,
+          "en": "The star on top is the tree topper.",
+          "zh": "顶部的星星是树顶星。"
+        },
+        {
+          "start": 19.38,
+          "end": 21.36,
+          "en": "And the tree skirt goes around the bottom.",
+          "zh": "树裙围在底部。"
+        },
+        {
+          "start": 22.2,
+          "end": 25.8,
+          "en": "I'll hang the wreath on the door, because it makes the house feel welcoming.",
+          "zh": "我要把花环挂在门上，因为这会让家里看起来温馨好客。"
+        },
+        {
+          "start": 27.0,
+          "end": 30.96,
+          "en": "The stockings by the fireplace — one for each of us.",
+          "zh": "壁炉旁挂上圣诞袜，我们每个人一只。"
+        },
+        {
+          "start": 31.78,
+          "end": 34.86,
+          "en": "Last, the garland on the mantel, and ribbons on the railing.",
+          "zh": "最后是在壁炉架上围绿植带，在栏杆上系彩带。"
+        },
+        {
+          "start": 35.38,
+          "end": 37.24,
+          "en": "Okay, now it feels like Christmas.",
+          "zh": "好了，现在充满圣诞气氛了。"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hs-tree",
+          "top": 42,
+          "left": 20,
+          "word": "Christmas tree",
+          "meaning_zh": "圣诞树",
+          "phonetic": "/ˈkrɪsməs triː/",
+          "example": "First, the Christmas tree. It's fake, but it looks real.",
+          "example_zh": "首先是圣诞树。虽然是仿真的，但看起来很逼真。",
+          "note": "Many Canadian families use a fake tree: no watering, no dropped needles.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/christmas-tree.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-christmas-tree.mp3"
+        },
+        {
+          "id": "hs-lights",
+          "top": 28,
+          "left": 27,
+          "word": "string lights",
+          "meaning_zh": "灯串",
+          "phonetic": "/strɪŋ laɪts/",
+          "example": "Then the string lights. Warm white is my favourite.",
+          "example_zh": "接下来是灯串。暖白光是我最喜欢的。",
+          "note": "Warm white is the cozy yellowish light; cool white looks bluish.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/string-lights.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-string-lights.mp3"
+        },
+        {
+          "id": "hs-ornaments",
+          "top": 55,
+          "left": 14,
+          "word": "ornaments",
+          "meaning_zh": "圣诞挂饰",
+          "phonetic": "/ˈɔːrnəmənts/",
+          "example": "Now the ornaments — the shiny balls are called baubles.",
+          "example_zh": "现在挂饰品——闪亮的圆球叫 baubles。",
+          "note": "Ornaments is the general word; baubles are the shiny ball ones.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/ornaments.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-ornaments.mp3"
+        },
+        {
+          "id": "hs-topper",
+          "top": 13,
+          "left": 22.5,
+          "word": "tree topper",
+          "meaning_zh": "树顶星（树顶装饰）",
+          "phonetic": "/triː ˈtɒpər/",
+          "example": "The star on top is the tree topper.",
+          "example_zh": "顶部的星星是树顶装饰。",
+          "note": "The topper can be a star or an angel, and it traditionally goes on last.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/tree-topper.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-tree-topper.mp3"
+        },
+        {
+          "id": "hs-skirt",
+          "top": 88,
+          "left": 17,
+          "word": "tree skirt",
+          "meaning_zh": "树裙",
+          "phonetic": "/triː skɜːrt/",
+          "example": "And the tree skirt goes around the bottom.",
+          "example_zh": "树裙围在底部。",
+          "note": "The tree skirt covers the stand and catches fallen needles.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/tree-skirt.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-tree-skirt.mp3"
+        },
+        {
+          "id": "hs-wreath",
+          "top": 25,
+          "left": 88,
+          "word": "wreath",
+          "meaning_zh": "花环（门环）",
+          "phonetic": "/riːθ/",
+          "example": "I'll hang the wreath on the door, because it makes the house feel welcoming.",
+          "example_zh": "我要把花环挂在门上，让家里看起来温馨好客。",
+          "note": "A wreath on the front door is a classic welcoming Christmas touch.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/wreath.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-wreath.mp3"
+        },
+        {
+          "id": "hs-stockings",
+          "top": 54,
+          "left": 77,
+          "word": "stockings",
+          "meaning_zh": "圣诞袜",
+          "phonetic": "/ˈstɒkɪŋz/",
+          "example": "The stockings by the fireplace — one for each of us.",
+          "example_zh": "壁炉旁的圣诞袜——我们每个人一只。",
+          "note": "Small gifts stuffed into stockings are called stocking stuffers.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/stockings-v2.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-stockings-v3.mp3"
+        },
+        {
+          "id": "hs-garland",
+          "top": 44,
+          "left": 90,
+          "word": "garland",
+          "meaning_zh": "绿植带",
+          "phonetic": "/ˈɡɑːrlənd/",
+          "example": "Last, the garland on the mantel, and ribbons on the railing.",
+          "example_zh": "最后是壁炉架上的绿植带，还有栏杆上的彩带。",
+          "note": "Garland is the greenery strand draped on mantels and railings.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/garland.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-garland.mp3"
+        },
+        {
+          "id": "hs-baubles",
+          "top": 69,
+          "left": 26,
+          "word": "baubles",
+          "meaning_zh": "圣诞球（闪亮圆球挂饰）",
+          "phonetic": "/ˈbɔːbəlz/",
+          "example": "The shiny balls are called baubles.",
+          "example_zh": "这些闪亮的圆球叫做圣诞球。",
+          "note": "Baubles are the shiny ball ornaments; ornaments is the general word.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/baubles.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-baubles.mp3"
+        },
+        {
+          "id": "hs-fireplace",
+          "top": 66,
+          "left": 88,
+          "word": "fireplace",
+          "meaning_zh": "壁炉",
+          "phonetic": "/ˈfaɪərpleɪs/",
+          "example": "The stockings by the fireplace — one for each of us.",
+          "example_zh": "壁炉旁挂上圣诞袜，我们每个人一只。",
+          "note": "Stockings are traditionally hung by the fireplace for Santa to fill.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/fireplace.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-fireplace-v3.mp3"
+        },
+        {
+          "id": "hs-mantel",
+          "top": 48.5,
+          "left": 73,
+          "word": "mantel",
+          "meaning_zh": "壁炉架（壁炉上方台面）",
+          "phonetic": "/ˈmæntəl/",
+          "example": "Last, the garland on the mantel.",
+          "example_zh": "最后是在壁炉架上围绿植带。",
+          "note": "The mantel is the shelf above the fireplace — a classic spot for garland and stockings.",
+          "audio_url": "/atlas-demo/TJ-01-002/audio/mantel.mp3",
+          "example_audio_url": "/atlas-demo/TJ-01-002/audio/sentence-mantel.mp3"
+        }
+      ]
+    }
+  ]
+}

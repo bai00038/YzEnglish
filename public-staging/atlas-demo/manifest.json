@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-18",
   "topics": [
+    {
+      "slug": "TJ-01-002",
+      "code": "TJ-01-002",
+      "title": "布置圣诞房间图鉴",
+      "subtitle": "从圣诞树到壁炉袜子，一件一件布置北美客厅",
+      "category": "节日家居",
+      "cover_url": "/atlas-demo/TJ-01-002/cover.jpg",
+      "slide_count": 1,
+      "word_count": 8,
+      "data_url": "/atlas-demo/TJ-01-002/data.json"
+    },
     {
       "slug": "TJ-01-001",
       "code": "TJ-01-001",
       "title": "雪天出门穿戴图鉴",
       "subtitle": "零下十几度的加拿大冬日早晨，从头到脚的地道穿戴表达",
       "category": "季节穿搭",
-      "cover_url": "/atlas-demo/TJ-01-001/snow-gear.svg",
+      "cover_url": "/atlas-demo/TJ-01-001/cover.jpg",
       "slide_count": 1,
       "word_count": 5,
       "data_url": "/atlas-demo/TJ-01-001/data.json"
-    },
-    {
-      "slug": "grocery-dairy",
-      "code": "TJ-02-004",
-      "title": "加拿大超市乳制品货架与营养标签",
-      "subtitle": "从冷藏柜选奶到看懂包装背面的 Nutrition Facts 核心词",
-      "category": "超市采购",
-      "cover_url": "/atlas-demo/grocery-dairy/dairy-shelf.svg",
-      "slide_count": 2,
-      "word_count": 7,
-      "data_url": "/atlas-demo/grocery-dairy/data.json"
     }
   ]
 }

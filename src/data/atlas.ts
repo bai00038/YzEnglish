@@ -12,6 +12,7 @@ export interface AtlasHotspot {
   example_zh?: string;
   note?: string;
   audio_url?: string;
+  example_audio_url?: string;
 }
 
 export interface AtlasSlide {
