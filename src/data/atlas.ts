@@ -6,8 +6,10 @@ export interface AtlasHotspot {
   top: number; // 百分比 0 - 100
   left: number; // 百分比 0 - 100
   word: string;
+  meaning_zh?: string;
   phonetic?: string;
   example: string;
+  example_zh?: string;
   note?: string;
   audio_url?: string;
 }
@@ -16,9 +18,11 @@ export interface AtlasSlide {
   id: string;
   tab_name: string;
   room_intro?: string;
+  mobile_center_crop?: boolean; // Only when all hotspots are inside the central half.
   image_url: string;
   aspect_ratio: string; // 例如 "3 / 4" 或 "16 / 9"
   video_url?: string;
+  subtitles?: { start: number; end: number; en: string; zh: string }[];
   hotspots: AtlasHotspot[];
 }
 

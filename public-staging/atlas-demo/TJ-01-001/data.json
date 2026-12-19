@@ -9,17 +9,28 @@
       "tab_name": "Winter Gear",
       "room_intro": "Tap any glowing dot on the winter outfit to hear the exact word locals use in freezing weather.",
                  "image_url": "/atlas-demo/TJ-01-001/cover.jpg",
+      "mobile_center_crop": true,
       "aspect_ratio": "16 / 9",
       "video_url": "/atlas-demo/TJ-01-001/TJ-01-001-no-subtitles.mp4",
 
-            "hotspots": [
+            "subtitles": [
+        {"start": 0.0, "end": 6.58, "en": "It's snowing again minus 20 today, so I need to dress warm first my waterproof boots", "zh": "又下雪了，今天零下20度，所以我得穿保暖点。首先是我的防水靴，"},
+        {"start": 6.58, "end": 10.74, "en": "Warm and my socks stay dry now my winter coat", "zh": "既保暖又能保持袜子干爽。现在穿上我的冬季外套，"},
+        {"start": 11.32, "end": 13.9, "en": "It's heavy, but it really works", "zh": "虽然很沉，但真的很管用。"},
+        {"start": 13.9, "end": 19.16, "en": "I'll wear my scarf too and my hat to keep my ears covered", "zh": "我还会戴上围巾，再戴上帽子把耳朵遮住。"},
+        {"start": 19.92, "end": 20.98, "en": "gloves last", "zh": "最后戴上手套，"},
+        {"start": 20.98, "end": 23.48, "en": "Because fingers get cold first", "zh": "因为手指最容易受凉。"}
+      ],
+      "hotspots": [
         {
           "id": "hs-hat",
           "top": 9.5,
           "left": 48.5,
           "word": "hat",
+          "meaning_zh": "帽子",
           "phonetic": "/hæt/",
           "example": "And my hat, to keep my ears covered.",
+          "example_zh": "还要戴上帽子，护住耳朵。",
           "note": "In Canada, wind chill makes it feel much colder than the thermometer says, so covering your ears is essential.",
           "audio_url": ""
         },
@@ -28,8 +39,10 @@
           "top": 21.5,
           "left": 48.5,
           "word": "scarf",
+          "meaning_zh": "围巾",
           "phonetic": "/skɑːrf/",
           "example": "I'll wear my scarf too, because the wind is the worst part.",
+          "example_zh": "我还要围上围巾，刮风的时候最难受。",
           "note": "A thick wool scarf seals the gap around your collar to block biting winter wind.",
           "audio_url": ""
         },
@@ -38,8 +51,10 @@
           "top": 52.0,
           "left": 48.5,
           "word": "winter coat",
+          "meaning_zh": "冬季外套",
           "phonetic": "/ˈwɪntər koʊt/",
           "example": "Now my winter coat. It's heavy, but it really works.",
+          "example_zh": "现在穿上冬季外套。虽然重，保暖效果可真好。",
           "note": "Canadian winter dressing is all about layers: a cozy sweater underneath, topped with a long insulated coat.",
           "audio_url": ""
         },
@@ -48,8 +63,10 @@
           "top": 34.0,
           "left": 45.5,
           "word": "gloves",
+          "meaning_zh": "手套",
           "phonetic": "/ɡlʌvz/",
           "example": "Gloves last, because fingers get cold first.",
+          "example_zh": "最后戴手套，手指最先冻着。",
           "note": "Put gloves on right before opening the door so your hands stay nimble while zipping up.",
           "audio_url": ""
         },
@@ -58,8 +75,10 @@
           "top": 90.0,
           "left": 48.5,
           "word": "waterproof boots",
+          "meaning_zh": "防水靴",
           "phonetic": "/ˈwɔːtərpruːf buːts/",
           "example": "First, my waterproof boots. Warm, and my socks stay dry.",
+          "example_zh": "先穿上防水靴。脚暖和，袜子也不会湿。",
           "note": "Waterproof matters even more than thickness—nothing feels worse than melting snow soaking into your socks.",
           "audio_url": ""
         }
