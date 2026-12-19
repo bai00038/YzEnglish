@@ -540,7 +540,7 @@ export default function AtlasPage() {
                 </div>
 
                 {hasMultipleSlides && (
-                  <div className="atlas-image-nav" role="group" aria-label="切换图鉴图片">
+                  <div className="atlas-image-nav kit-nav-controls" role="group" aria-label="切换图鉴图片">
                     <button type="button" className="kit-source-arrow" aria-label="上一张图片"
                       disabled={activeSlideIndex === 0} onClick={() => handleSelectSlide(activeSlideIndex - 1)}>
                       <ChevronLeft size={18} />
@@ -651,13 +651,13 @@ export default function AtlasPage() {
                       </div>
                       {audioError && <small role="status">{audioError}</small>}
                     </div>
-                    <div className="atlas-playbar">
-                      <button type="button" className="atlas-prev" disabled={position <= 0} onClick={() => jumpTopic(-1)}>上一个图鉴</button>
-                      <button type="button" className="atlas-step" aria-label="上一个词" disabled={cursor <= 0}
+                    <div className="atlas-playbar kit-nav-controls">
+                      <button type="button" className="atlas-prev kit-secondary" disabled={position <= 0} onClick={() => jumpTopic(-1)}>上一个图鉴</button>
+                      <button type="button" className="atlas-step kit-source-arrow" aria-label="上一个词" disabled={cursor <= 0}
                         onClick={() => moveWord(-1)}><ChevronLeft size={18} /></button>
-                      <button type="button" className="atlas-step" aria-label="下一个词" disabled={cursor >= sequence.length - 1}
+                      <button type="button" className="atlas-step kit-source-arrow" aria-label="下一个词" disabled={cursor >= sequence.length - 1}
                         onClick={() => moveWord(1)}><ChevronRight size={18} /></button>
-                      <button type="button" className="atlas-next" disabled={!nextTopic} onClick={() => jumpTopic(1)}>下一个图鉴</button>
+                      <button type="button" className="atlas-next kit-primary" disabled={!nextTopic} onClick={() => jumpTopic(1)}>下一个图鉴</button>
                     </div>
                   </article>
                 )}
