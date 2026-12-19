@@ -37,6 +37,7 @@ export function ContactPage() {
     <ContactSection title="Follow along">
       <div className="contact-socials">
         <div className="contact-social"><img className="contact-qr-image" src={CONTACT_ASSETS.tiktokQr} alt="TikTok QR code" width={128} height={128} /><b>TikTok</b><span><a href="https://www.tiktok.com/@learnyzenglish" target="_blank" rel="noreferrer">@learnyzenglish</a></span></div>
+        <div className="contact-social"><img className="contact-qr-image" src={CONTACT_ASSETS.instagramQr} alt="Instagram QR code" width={128} height={128} /><b>Instagram</b><span><a href="https://www.instagram.com/learnyzenglish" target="_blank" rel="noreferrer">@learnyzenglish</a></span></div>
       </div>
     </ContactSection>
   </div>;
