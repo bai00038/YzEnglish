@@ -2,7 +2,11 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 const target = 'oss://yz-english-site-staging/';
-if (process.argv.length > 2) throw new Error('This staging-only command takes no arguments');
+if (process.argv.length > 2) {
+  const { publish } = await import('../atlas/publish.mjs');
+  publish(process.argv.slice(2));
+  process.exit(0);
+}
 function run(command, args) {
   const result = spawnSync(command, args, { stdio: 'inherit' });
   if (result.error) throw result.error;
@@ -12,6 +16,7 @@ run('npm', ['run', 'build:staging']);
 const index = fs.readFileSync('dist/index.html', 'utf8');
 const scripts = [...index.matchAll(/src="(\/assets\/[^"?]+\.js)"/g)];
 if (!scripts.length || !scripts.some(match => fs.readFileSync('dist' + match[1], 'utf8').includes('https://api-staging.learnyzenglish.com'))) throw new Error('Build does not target the staging API');
+if (fs.existsSync('dist/atlas-content') || fs.existsSync('dist/atlas-demo')) throw new Error('Atlas content must be published separately');
 // Announcements are runtime editorial data: a rebuild must never reset them.
 run('ossutil', ['sync', 'dist/', target, '--update', '--exclude', 'announcements.json', '--meta', 'Cache-Control:no-cache']);
 // OSS does not infer .webmanifest: preserve its MIME type on every staging publish.

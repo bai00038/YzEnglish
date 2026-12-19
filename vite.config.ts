@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 import path from 'path'
 import fs from 'node:fs'
+import os from 'node:os'
+import { seed, prefix } from './tools/atlas/content.mjs'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { normalizeText } from './tools/kit/normalize.mjs'
@@ -54,28 +56,27 @@ function localKitClips() {
   };
 }
 
-// 生活图鉴 demo assets live in public-staging/ (NOT public/) so a
-// production build can never include them. Staging builds copy them into
-// dist/atlas-demo; the dev server serves them at the same /atlas-demo path.
+// Dev and preview expose the same contract as OSS. No scene assets enter dist.
 function stagingAtlasDemo(mode: string) {
-  const src = path.resolve(__dirname, 'public-staging/atlas-demo')
+  function mount(server: any) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-preview-'))
+    server.httpServer?.once('close', () => fs.rmSync(root, { recursive: true, force: true }))
+    const topics = seed(path.resolve(__dirname, 'public-staging/atlas-demo'), root)
+    fs.writeFileSync(path.join(root, 'manifest.json'), JSON.stringify({ schema: 1, topics }))
+    server.middlewares.use('/' + prefix, (req: any, res: any, next: any) => {
+      const file = path.join(root, (req.url || '/').split('?')[0])
+      if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next()
+      const types: Record<string, string> = { '.json': 'application/json', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' }
+      res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream')
+      res.setHeader('Cache-Control', 'no-store')
+      fs.createReadStream(file).pipe(res)
+    })
+  }
   return {
-    name: 'staging-atlas-demo',
+    name: 'local-atlas-content',
     apply: () => mode !== 'production',
-    configureServer(server: any) {
-      server.middlewares.use('/atlas-demo', (req: any, res: any, next: any) => {
-        const file = path.join(src, decodeURIComponent((req.url || '/').split('?')[0]))
-        if (!file.startsWith(src + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next()
-        const types: Record<string, string> = { '.json': 'application/json', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' }
-        res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream')
-        fs.createReadStream(file).pipe(res)
-      })
-    },
-    closeBundle() {
-      if (mode === 'production') return
-      const dest = path.resolve(__dirname, 'dist/atlas-demo')
-      fs.cpSync(src, dest, { recursive: true })
-    },
+    configureServer: mount,
+    configurePreviewServer: mount,
   }
 }
 

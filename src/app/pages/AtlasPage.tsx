@@ -1,21 +1,31 @@
+import { MembershipUnlockModal } from '../components/MembershipUnlockModal';
+import { useMembershipAccess } from '@/data/membership';
+import { trialLimit, trialKey, readTrial, visitAtlas, isTrialLocked } from '@/data/atlasTrial';
+import './atlas-trial.css';
+import { loadKitCatalogue } from '@/data/kit';
+import { orderedEntries } from '@/data/kit-feed';
+import { useAsyncData } from '@/data/useAsyncData';
 import { AtlasVideo } from '../components/AtlasVideo';
 // src/app/pages/AtlasPage.tsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, SlidersHorizontal, RotateCcw, X, ChevronLeft, ChevronRight, ChevronDown, ArrowRight, CirclePlay, Pause, Play, Volume2 } from 'lucide-react';
+import { Search, SlidersHorizontal, RotateCcw, ChevronLeft, ChevronRight, ChevronDown, ArrowRight, LockKeyhole, Scan } from 'lucide-react';
 import '../../styles/kit.css';
 import '../../styles/kit-feed.css';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { PageHeading } from '../components/PageHeading';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+
 
 import {
   AtlasHotspot,
+  AtlasWord,
   AtlasManifest,
   AtlasTopicDetail,
   fetchAtlasManifest,
-  fetchAtlasTopicBySlug,
+  fetchAtlasTopic,
   resolveAtlasAssetUrl,
 } from '../../data/atlas';
 import '../../styles/atlas.css';
+
+const AtlasRoam = React.lazy(() => import('../components/AtlasRoam'));
 
 interface DebugPoint {
   top: number;
@@ -25,17 +35,17 @@ interface DebugPoint {
 function matchWord(detail: AtlasTopicDetail, query: string) {
   if (!query) return;
   for (const [index, slide] of detail.slides.entries()) {
-    const word = slide.hotspots.find(h => [h.word, h.meaning_zh].some(t => t?.toLowerCase().includes(query)));
-    if (word) return { index, id: word.id };
+    const word = (slide.pano_hotspots ?? slide.hotspots).find(h => [h.word, h.meaning_zh].some(t => t?.toLowerCase().includes(query)));
+    if (word) return { index, id: word.id, label: [word.word, word.meaning_zh].join(" ") };
   }
 }
 
 function AtlasFilter({ title, value, options, onChange }: {
   title: string; value: string; options: string[]; onChange: (value: string) => void;
 }) {
-  return <label className="feed-select" data-active={!!value}>
+  return <label className="atlas-select" data-active={!!value}>
     <select aria-label={title} value={value} onChange={e => onChange(e.target.value)}>
-      <option value="">{title}</option>
+      <option value="">{options.includes(title) ? "全部场景" : title}</option>
       {options.map(option => <option key={option}>{option}</option>)}
     </select>
     <ChevronDown size={15} />
@@ -44,29 +54,60 @@ function AtlasFilter({ title, value, options, onChange }: {
 
 export default function AtlasPage() {
   const { slug } = useParams<{ slug?: string }>();
-  const [searchParams, setParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const kit = useAsyncData(loadKitCatalogue, []);
+  const feedEntries = useMemo(() => kit.data && orderedEntries(kit.data), [kit.data]);
   const navigate = useNavigate();
-  const query = (searchParams.get('q') || '').trim().toLowerCase();
-  const category = searchParams.get('category') || '';
-  const format = searchParams.get('format') || '';
-  const video = searchParams.get('video') || '';
-  const [expanded, setExpanded] = useState(!!searchParams.get("q"));
-  const [draft, setDraft] = useState(searchParams.get('q') || '');
-  const [catalogue, setCatalogue] = useState<Map<string, AtlasTopicDetail> | null>(null);
-  const filtersActive = !!(query || category || format || video);
-  const needsDetails = !!(query || video);
-  const submitted = searchParams.get('q') || '';
-  useEffect(() => setDraft(submitted), [submitted]);
-  function updateFilter(key = '', value = '') {
-    const params = new URLSearchParams(searchParams);
-    if (!key) {
-      for (const k of ['q', 'category', 'format', 'video']) params.delete(k);
-      setDraft('');
-    } else if (value) params.set(key, value);
-    else params.delete(key);
-    setParams(params, { replace: true, preventScrollReset: true });
-  }
-  const isDebugMode = searchParams.get('debug') === 'true';
+  const [draft, setDraft] = useState<URLSearchParams | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const params = draft ?? searchParams;
+  const query = (params.get('q') || '').trim().toLowerCase();
+  const category = params.get('category') || '';
+  const format = params.get('format') || '';
+  const filtersActive = !!(query || category || format);
+  const { isUnlocked } = useMembershipAccess();
+  const [visited, setVisited] = useState(readTrial);
+  const lastOpen = useRef('');
+  const member = useRef(isUnlocked);
+  member.current = isUnlocked;
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (!event.key || event.key === trialKey) setVisited(readTrial());
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+  const locked = (id: string) => isTrialLocked(visited, id, isUnlocked);
+  const updateFilter = (key = '', value = '') => {
+    const next = new URLSearchParams(params);
+    if (!key) for (const k of ['q', 'category', 'format', 'video']) next.delete(k);
+    else if (value) next.set(key, value);
+    else next.delete(key);
+    if (key) setDraft(next);
+    else {
+      setDraft(null);
+      navigate({ search: next.toString() }, { replace: true, preventScrollReset: true });
+    }
+  };
+  const expanded = !!draft;
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (e: Event) => {
+      if (!panel.current?.contains(e.target as Node)) setDraft(null);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); setDraft(null); }
+    };
+    document.addEventListener('pointerdown', dismiss, true);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss, true);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [expanded]);
+  const isDebugMode = import.meta.env.DEV && searchParams.get('debug') === 'true';
 
   // ==================== 列表页状态 ====================
   const [manifest, setManifest] = useState<AtlasManifest | null>(null);
@@ -80,52 +121,51 @@ export default function AtlasPage() {
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+
   const playback = useRef(0);
   const [audioError, setAudioError] = useState('');
   const [speaking, setSpeaking] = useState<'word' | 'example' | null>(null);
-  const isSpeaking = speaking === 'word';
-  const readingExample = speaking === 'example';
   const [isVideoOpen, setIsVideoOpen] = useState<boolean>(false);
 
   // ?debug=true 取点坐标状态
   const [debugPoint, setDebugPoint] = useState<DebugPoint | null>(null);
   const [debugCopied, setDebugCopied] = useState<boolean>(false);
 
-  const pendingStep = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [focusRequest, requestFocus] = useState(0);
+  const audioRate = useRef(1);
+  const changeAudioRate = useCallback((rate: number) => {
+    audioRate.current = rate;
+    const audio = audioRef.current;
+    if (audio) audio.defaultPlaybackRate = audio.playbackRate = rate;
+  }, []);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const row = dotsRef.current;
-    const dot = row?.children[activeSlideIndex] as HTMLElement | undefined;
-    if (row && dot && row.scrollWidth > row.clientWidth) {
-      row.scrollLeft = dot.offsetLeft - (row.clientWidth - dot.offsetWidth) / 2;
-    }
-  }, [activeSlideIndex, topic]);
-
   const imageSwipe = useRef<{ x: number; y: number } | null>(null);
 
-  // 停止当前所有发音（OSS 音频 + 浏览器 speechSynthesis）
+  // 单词和例句共用一个播放器。切换时也中止尚未加载完成的音频。
+  const resetPlayer = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !audio.hasAttribute('src')) return;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  }, []);
+
   const stopAudio = useCallback(() => {
     playback.current++;
     setAudioError('');
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
-    }
+    resetPlayer();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
     setSpeaking(null);
-  }, []);
+  }, [resetPlayer]);
 
   // 播放指定热点发音：优先 OSS audio_url，本地无音频时无缝回退 speechSynthesis 朗读英文词条
   const playHotspotAudio = useCallback(
-    (hotspot: AtlasHotspot, part: 'word' | 'example' = 'word') => {
+    (hotspot: AtlasWord, part: 'word' | 'example' = 'word', ended?: () => void) => {
       stopAudio();
 
       const token = playback.current;
@@ -134,27 +174,32 @@ export default function AtlasPage() {
         if (token !== playback.current) return;
         setSpeaking(null);
         if (failed) setAudioError('发音暂不可用');
+        ended?.();
       };
       let triedSpeech = false;
       const speakFallback = () => {
         if (token !== playback.current || triedSpeech) return;
         triedSpeech = true;
+        resetPlayer();
         if (!('speechSynthesis' in window)) return finish(true);
         const voice = new SpeechSynthesisUtterance(hotspot[part]);
         voice.lang = 'en-CA';
+        voice.rate = audioRate.current;
         voice.onend = () => finish();
         voice.onerror = () => finish(true);
         window.speechSynthesis.speak(voice);
       };
       const url = resolveAtlasAssetUrl(part === 'word' ? hotspot.audio_url : hotspot.example_audio_url);
       if (!url) return speakFallback();
-      const audio = new Audio(url);
-      audioRef.current = audio;
+      const audio = audioRef.current ??= new Audio();
+      audio.defaultPlaybackRate = audioRate.current;
+      audio.src = url;
+      audio.playbackRate = audioRate.current;
       audio.onended = () => finish();
       audio.onerror = speakFallback;
       audio.play().catch(speakFallback);
     },
-    [stopAudio]
+    [resetPlayer, stopAudio]
   );
 
   // 加载列表页数据
@@ -179,54 +224,46 @@ export default function AtlasPage() {
     };
   }, []);
 
-  // Only load additional topic JSON when the manifest lacks the requested fields.
-  useEffect(() => {
-    if (!slug || !manifest || !needsDetails || catalogue) return;
-    let cancelled = false;
-    const details = new Map<string, AtlasTopicDetail>();
-    async function load() {
-      for (const item of manifest!.topics) {
-        if (cancelled) return;
-        try { details.set(item.slug, await fetchAtlasTopicBySlug(item.slug)); }
-        catch { /* An unavailable topic should not block other results. */ }
-      }
-      if (!cancelled) setCatalogue(details);
-    }
-    void load();
-    return () => { cancelled = true; };
-  }, [!!slug, manifest, needsDetails, catalogue]);
-
   const topics = manifest?.topics ?? [];
-  const ready = !!manifest && (!needsDetails || !!catalogue);
+  const ready = !!manifest;
   const matches = topics.filter(item => {
     if (category && category !== item.category) return false;
     if (format && format !== (item.slide_count > 1 ? '多图' : '单图')) return false;
-    const detail = catalogue?.get(item.slug);
-    if (video && (!detail || video !== (detail.slides.some(s => s.video_url) ? '有视频' : '无视频'))) return false;
     return !query || [item.code, item.title, item.subtitle, item.category, ...(item.keywords ?? [])].some(t => t?.toLowerCase().includes(query))
-      || !!detail && (matchWord(detail, query) || (detail.keywords ?? []).some(t => t.toLowerCase().includes(query)) || detail.slides.some(s => s.tab_name?.toLowerCase().includes(query)));
+      || item.words.some(pair => pair.some(t => t.toLowerCase().includes(query)));
   });
+  const current = topics.find(item => item.slug === slug);
+  const blocked = !!current && locked(current.slug);
+  const onReady = useCallback(() => {
+    if (!slug) return;
+    lastOpen.current = slug;
+    if (!isUnlocked && !visited.includes(slug)) {
+      visitAtlas(slug).then(setVisited).catch(() => setDetailError('无法保存试用记录，请允许浏览器存储后重试。'));
+    }
+  }, [slug, isUnlocked, visited]);
   const position = matches.findIndex(item => item.slug === slug);
   const firstMatch = matches[0]?.slug;
-  const showResult = !filtersActive || !manifest || (ready && position >= 0);
-  const goToTopic = (next: string) => navigate({ pathname: '/atlas/' + next, search: searchParams.toString() },
-    { replace: true, preventScrollReset: true });
-  useEffect(() => {
-    if (slug && filtersActive && ready && position < 0 && firstMatch) goToTopic(firstMatch);
-  }, [slug, filtersActive, ready, position, firstMatch, searchParams]);
-  useEffect(() => {
-    if (!slug || !filtersActive) return;
+  const goToTopic = (next: string) => {
     stopAudio();
-    if (!topic || topic.slug !== slug || !query) return;
+    panel.current?.querySelector("input")?.blur();
+    setDraft(null);
+    navigate({ pathname: '/atlas/' + next, search: params.toString() },
+      { replace: true, preventScrollReset: true });
+  };
+  useEffect(() => {
+    if (draft || !slug || !filtersActive || !ready) return;
+    if (position < 0 && firstMatch) goToTopic(firstMatch);
+    else if (!firstMatch && !detailLoading && topic?.slug === slug) setDraft(new URLSearchParams(searchParams));
+  }, [slug, ready, position, firstMatch, searchParams, topic, detailLoading]);
+  useEffect(() => {
+    if (draft || !topic || topic.slug !== slug || !query) return;
     const hit = matchWord(topic, query);
-    const index = hit?.index ?? Math.max(0, topic.slides.findIndex(s => s.tab_name?.toLowerCase().includes(query)));
-    setActiveSlideIndex(index);
-    setSelectedHotspotId(hit?.id ?? topic.slides[index]?.hotspots[0]?.id ?? null);
-  }, [topic, slug, query, filtersActive, stopAudio]);
+    setActiveSlideIndex(hit?.index ?? Math.max(0, topic.slides.findIndex(s => s.tab_name?.toLowerCase().includes(query))));
+  }, [topic, slug, searchParams]);
 
   // 加载详情页数据
   useEffect(() => {
-    if (!slug) {
+    if (!current || blocked) {
       stopAudio();
       return;
     }
@@ -236,19 +273,19 @@ export default function AtlasPage() {
     setDetailError(null);
     setActiveSlideIndex(0);
     setDebugPoint(null);
+
     setIsVideoOpen(false);
     stopAudio();
 
-    fetchAtlasTopicBySlug(slug)
+    fetchAtlasTopic(current)
       .then((data) => {
         if (cancelled) return;
         setTopic(data);
-        const pending = pendingStep.current;
-        pendingStep.current = null;
+
         const first = data.slides[0]?.hotspots[0];
         setActiveSlideIndex(0);
         setSelectedHotspotId(first?.id ?? null);
-        if (first && pending === slug) playHotspotAudio(first);
+
       })
       .catch((err) => {
         if (!cancelled) setDetailError(err instanceof Error ? err.message : '未找到该图鉴专题');
@@ -261,11 +298,11 @@ export default function AtlasPage() {
       cancelled = true;
       stopAudio();
     };
-  }, [slug, stopAudio]);
+  }, [current, blocked, stopAudio]);
 
   // Warm only adjacent images so the next set of hotspots appears with its picture.
   useEffect(() => {
-    if (!topic || topic.slides.length < 2 || !showResult) return;
+    if (!topic || topic.slides.length < 2) return;
     const count = topic.slides.length;
     const neighbors = new Set([(activeSlideIndex + 1) % count, (activeSlideIndex + count - 1) % count]);
     for (const index of neighbors) {
@@ -273,7 +310,7 @@ export default function AtlasPage() {
       image.fetchPriority = 'low';
       image.src = resolveAtlasAssetUrl(topic.slides[index].image_url);
     }
-  }, [topic, activeSlideIndex, showResult]);
+  }, [topic, activeSlideIndex]);
 
   // 切换 slide 时默认选中该页第一个词条，并清空取点红点
   const handleSelectSlide = useCallback(
@@ -282,7 +319,7 @@ export default function AtlasPage() {
       const clamped = Math.max(0, Math.min(index, topic.slides.length - 1));
       stopAudio();
       setActiveSlideIndex(clamped);
-      if (!isDebugMode) requestFocus(n => n + 1);
+
       setDebugPoint(null);
       const nextFirst = topic.slides[clamped]?.hotspots?.[0];
       setSelectedHotspotId(nextFirst ? nextFirst.id : null);
@@ -290,36 +327,10 @@ export default function AtlasPage() {
     [topic, stopAudio, isDebugMode]
   );
 
-  // Keep the active object and the word controls in view after a learner action.
-  useEffect(() => {
-    if (!focusRequest || !slug || detailLoading || !showResult || topic?.slug !== slug) return;
-    const stage = stageRef.current;
-    if (!stage || !window.matchMedia('(max-width: 600px)').matches) return;
-    const layout = stage.closest('.atlas-stage-layout');
-    if (!layout) return;
-    const frame = requestAnimationFrame(() => {
-      requestFocus(0);
-      const box = layout.getBoundingClientRect();
-      const dot = stage.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
-      const top = 74;
-      const bottom = window.innerHeight - 80;
-      if (box.top >= top && box.bottom <= bottom) return;
-      const offset = Math.min(dot ? dot.top - top : Infinity,
-        Math.max(box.top - top, box.bottom - bottom));
-      if (Math.abs(offset) > 2) window.scrollBy({ top: offset, behavior: 'instant' });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [focusRequest, slug, detailLoading, topic, showResult]);
-
-  // 点击圆点或词汇列表：切换高亮 + 立即自动播放发音
-  const handleSelectHotspot = useCallback(
-    (hotspot: AtlasHotspot) => {
-      requestFocus(n => n + 1);
-      setSelectedHotspotId(hotspot.id);
-      playHotspotAudio(hotspot);
-    },
-    [playHotspotAudio]
-  );
+  const handleSelectHotspot = (hotspot: AtlasHotspot) => {
+    setSelectedHotspotId(hotspot.id);
+    playHotspotAudio(hotspot);
+  };
 
   // 打开视频浮窗时自动暂停单词音频
   const handleOpenVideo = () => {
@@ -393,117 +404,50 @@ export default function AtlasPage() {
   const hotspots = currentSlide?.hotspots ?? [];
   const activeHotspot =
     hotspots.find((h) => h.id === selectedHotspotId) ?? hotspots[0] ?? null;
-  const wordIndex = hotspots.indexOf(activeHotspot);
-  useEffect(() => {
-    const row = chipsRef.current;
-    const chip = row?.querySelector<HTMLElement>('.atlas-chip.is-active');
-    if (row && chip && row.scrollWidth > row.clientWidth) {
-      row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
-    }
-  }, [activeHotspot?.id, activeSlideIndex]);
-
-  // Open the first topic without leaving a catalogue entry in browser history.
-  if (!slug) {
-    const first = topics[0];
-    if (first) return <Navigate replace to={{ pathname: '/atlas/' + first.slug, search: searchParams.toString() }} />;
-    return <main className="atlas-page"><div className="atlas-container">
-      <p role="status">{listLoading ? '正在加载生活图鉴…' : listError || '暂无生活图鉴'}</p>
-      {listError && <button type="button" onClick={() => window.location.reload()}>重新加载</button>}
-    </div></main>;
-  }
-
-  const sequence = slides.flatMap((slide, index) => slide.hotspots.map(word => ({ index, word })));
-  const cursor = sequence.findIndex(item => item.index === activeSlideIndex && item.word === activeHotspot);
-  const nextTopic = position >= 0 ? matches[position + 1] : undefined;
-  const jumpTopic = (delta: number) => {
-    const target = matches[position + delta];
-    if (position < 0 || !target) return;
+  const exit = () => {
     stopAudio();
-    pendingStep.current = query ? null : target.slug;
-    requestFocus(n => n + 1);
-    goToTopic(target.slug);
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/', { replace: true });
   };
-  const moveWord = (delta: number) => {
-    const target = sequence[cursor + delta];
-    if (!target) return;
-    if (target.index !== activeSlideIndex) handleSelectSlide(target.index);
-    handleSelectHotspot(target.word);
-  };
+  const loading = (message: string) => <main className="atlas-wait">
+    <p role="status">{message}</p>
+    {(detailError || listError) && <button onClick={() => window.location.reload()}>重新加载</button>}
+    <button onClick={exit}>退出图鉴</button>
+  </main>;
+  if (listLoading || listError || !topics.length) return loading(listError || (listLoading ? '正在加载生活图鉴…' : '暂无生活图鉴'));
+  if (!slug) {
+    const resume = isUnlocked ? matches[0] ?? topics[0] : matches.find(item => visited.includes(item.slug));
+    if (resume) return <Navigate replace to={{ pathname: '/atlas/' + resume.slug, search: searchParams.toString() }} />;
+    return <main className="atlas-choices">
+      <button onClick={exit}>← 返回</button>
+      <h1>生活图鉴<span>已选 {visited.length} / {trialLimit}</span></h1>
+      <p>免费任选 {trialLimit} 个图鉴，重复进入不占名额。</p>
+      {filtersActive && <button onClick={() => updateFilter()}>清空筛选</button>}
+      <div>{matches.map(item => <button key={item.slug} onClick={() => goToTopic(item.slug)}>
+        <img src={item.cover_url} alt="" loading="lazy" />
+        <strong>{item.title.replace(/图鉴$/, '')}</strong>
+        {locked(item.slug) && <LockKeyhole aria-label="会员解锁" size={16}/>}
+      </button>)}</div>
+    </main>;
+  }
+  if (!current) return loading('该图鉴暂不可用');
+  if (blocked) return <MembershipUnlockModal open onOpenChange={open => {
+    if (open || member.current) return;
+    const back = lastOpen.current;
+    navigate(back && !locked(back) ? '/atlas/' + back : '/atlas', { replace: true });
+  }}/>;
+  if (detailError) return loading(detailError);
+  if (topic?.slug !== slug || !currentSlide || detailLoading) return loading('正在加载图鉴…');
   const hasMultipleSlides = slides.length > 1;
-  const gallery = hasMultipleSlides && !isDebugMode;
-  const ratio = currentSlide?.aspect_ratio || '3 / 4';
-  const resolvedVideoUrl = resolveAtlasAssetUrl(currentSlide?.video_url);
-
-  const videoLink = resolvedVideoUrl && (
-    <button type="button" className="atlas-video-link" onClick={handleOpenVideo}>
-      <CirclePlay size={17} />观看完整视频
-    </button>
-  );
-  const feedLink = activeHotspot && (
-    <Link className="atlas-feed-link" to={`/kit?mode=feed&q=${encodeURIComponent(activeHotspot.word)}`}>
-      沉浸刷 <ArrowRight size={15} aria-hidden="true" />
-    </Link>
-  );
-
-  return (
-    <main className="atlas-page">
-      <div className="atlas-container">
-        <div className="feed-filters atlas-filters" data-expanded={expanded}>
-          <form className="feed-search" role="search" onSubmit={e => {
-            e.preventDefault();
-            updateFilter('q', draft.trim());
-          }}>
-            <input type="search" aria-label="搜索图鉴" placeholder="搜索图鉴、编号或中英文词汇"
-              value={draft} onChange={e => {
-                setDraft(e.target.value);
-                if (!e.target.value) updateFilter('q');
-              }} />
-            {draft && <button type="button" className="feed-search-clear" aria-label="清除搜索"
-              onClick={() => { setDraft(''); updateFilter('q'); }}><X size={15} /></button>}
-            <button className="feed-search-submit" type="submit" aria-label="搜索"><Search size={18} /></button>
-          </form>
-          <div className="feed-dropdowns">
-            <AtlasFilter title="生活场景" value={category} options={[...new Set(topics.map(t => t.category).filter(Boolean))]}
-              onChange={v => updateFilter('category', v)} />
-            {new Set(topics.map(t => t.slide_count > 1)).size > 1 && <AtlasFilter title="图片数量" value={format} options={['单图', '多图']} onChange={v => updateFilter('format', v)} />}
-            {topics.length > 2 && <AtlasFilter title="配套视频" value={video} options={['有视频', '无视频']} onChange={v => updateFilter('video', v)} />}
-          </div>
-          <div className="feed-count">
-            <span role="status">{ready ? matches.length + ' 个图鉴' : '加载中…'}</span>
-            <button type="button" className="feed-filter-toggle" aria-expanded={expanded} onClick={() => {
-                setExpanded(!expanded);
-                if (expanded) requestAnimationFrame(() => {
-                  stageRef.current?.closest('.atlas-stage-layout')?.scrollIntoView({ block: 'start' });
-                });
-              }}>
-              <SlidersHorizontal size={14} />
-              {expanded ? '收起' : '筛选'}
-              <ChevronDown size={14} style={{ transform: expanded ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
-              {filtersActive && <i aria-hidden="true" />}
-            </button>
-            <button type="button" onClick={() => updateFilter()}><RotateCcw size={13} />清空</button>
-          </div>
-        </div>
-        {listError && <p role="alert">筛选暂不可用，请刷新重试。</p>}
-        {needsDetails && catalogue && catalogue.size < topics.length && <p role="status">部分图鉴未加载，筛选结果可能不完整。</p>}
-        {filtersActive && !ready && !listError && <p role="status">正在筛选图鉴…</p>}
-        {filtersActive && ready && !matches.length && <div className="atlas-no-results">
-          <strong>没有匹配的图鉴</strong><button onClick={() => updateFilter()}>清空筛选</button>
-        </div>}
-        {detailLoading && <p>正在加载交互图鉴...</p>}
-        {showResult && detailError && <p role="alert">{detailError}</p>}
-
-        {showResult && !detailLoading && !detailError && topic && currentSlide && (
-          <>
-            <div className="sr-only"><PageHeading>{topic.title}</PageHeading></div>
-            <div className="atlas-stage-layout">
-              {/* 左栏：严格锁定宽高比的互动画面 */}
-              <div className={`atlas-canvas-column${gallery ? ' atlas-gallery' : currentSlide.mobile_center_crop && !isDebugMode ? ' atlas-centered' : ''}`}>
+  const ratio = currentSlide.aspect_ratio || '3 / 4';
+  const resolvedVideoUrl = resolveAtlasAssetUrl(currentSlide.video_url);
+  // Keep the authoring surface in original image coordinates.
+  if (isDebugMode) return <main className="atlas-page"><div className="atlas-container">
+              <div className="atlas-canvas-column">
                 <div
                   ref={stageRef}
-                  className={`atlas-image-stage ${isDebugMode ? 'is-debug-mode' : ''}`}
-                  style={{ aspectRatio: ratio,
-                    width: gallery ? `min(100cqw, calc(100cqh * ${ratio}))` : undefined }}
+                  className="atlas-image-stage is-debug-mode"
+                  style={{ aspectRatio: ratio }}
                   onTouchCancel={() => { imageSwipe.current = null; }}
                   onClick={handleStageClick}
                   onTouchStart={handleTouchStart}
@@ -598,86 +542,64 @@ export default function AtlasPage() {
                 )}
               </div>
 
-              <section className="atlas-study" aria-label="本图词汇">
-                {activeHotspot && (
-                  <article className="kit-entry-card"
-                    onTouchStart={e => {
-                      const t = e.touches[0];
-                      swipe.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
-                    }}
-                    onTouchCancel={() => { swipe.current = null; }}
-                    onTouchEnd={e => {
-                      const start = swipe.current;
-                      swipe.current = null;
-                      if (!start) return;
-                      const dx = e.changedTouches[0].clientX - start.x;
-                      const dy = e.changedTouches[0].clientY - start.y;
-                      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) moveWord(dx < 0 ? 1 : -1);
-                    }}>
-                    <div className="atlas-toolbar">
-                      <span className="atlas-picker">
-                        本图词汇 · <span>{wordIndex + 1}/{hotspots.length}</span>
-                      </span>
-                      {videoLink}
-                    </div>
-                    <div className="atlas-reading" key={currentSlide.id + '/' + activeHotspot.id}>
-                      <div className="kit-entry-top">
-                        <div aria-live="polite">
-                          <h2>{activeHotspot.word}</h2>
-                          {activeHotspot.phonetic && <p className="kit-phonetic">{activeHotspot.phonetic}</p>}
-                        </div>
-                        <span className="phrase-audio-control">
-                          <button type="button" className="phrase-audio-button" aria-pressed={isSpeaking}
-                            aria-label={`${isSpeaking ? '停止发音' : '听发音'} ${activeHotspot.word}`}
-                            onClick={() => isSpeaking ? stopAudio() : playHotspotAudio(activeHotspot)}>
-                            {isSpeaking ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}
-                          </button>
-                        </span>
-                      </div>
-                      <div className="atlas-definition">
-                        <p className="kit-meaning">{activeHotspot.meaning_zh}</p>
-                        {feedLink}
-                      </div>
-                      <div className="atlas-context">
-                        <div className="atlas-example-row">
-                          <p className="kit-example-sentence">“{activeHotspot.example}”</p>
-                          <button className="atlas-speaker" type="button" aria-pressed={readingExample}
-                            aria-label={readingExample ? '停止朗读例句' : '朗读英文例句'}
-                            onClick={() => readingExample ? stopAudio() : playHotspotAudio(activeHotspot, 'example')}>
-                            {readingExample ? <Pause size={16} fill="currentColor" /> : <Volume2 size={19} />}
-                          </button>
-                        </div>
-                        <p className="kit-meaning atlas-example-zh">{activeHotspot.example_zh || '\u00a0'}</p>
-                      </div>
-                      {audioError && <small role="status">{audioError}</small>}
-                    </div>
-                    <div className="atlas-chips" ref={chipsRef} aria-label="本图词汇列表" onTouchStart={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()}>
-                      {hotspots.map(h => (
-                        <button key={h.id} type="button"
-                          className={`atlas-chip${h.id === activeHotspot.id ? ' is-active' : ''}`}
-                          aria-pressed={h.id === activeHotspot.id}
-                          onClick={() => handleSelectHotspot(h)}>
-                          {h.word}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="atlas-playbar kit-nav-controls">
-                      <button type="button" className="atlas-prev kit-secondary" disabled={position <= 0} onClick={() => jumpTopic(-1)}>‹ 上一个</button>
-                      <button type="button" className="atlas-next kit-primary" disabled={!nextTopic} onClick={() => jumpTopic(1)}>下一个 ›</button>
-                    </div>
-                  </article>
-                )}
-              </section>
-            </div>
-          </>
-        )}
-      </div>
+  </div></main>;
 
+  const applied = searchParams.get('q')?.trim().toLowerCase() || '';
+  const target = matchWord(topic, applied);
+  return <main>
+    <React.Suspense fallback={loading('正在加载图鉴…')}>
+      <AtlasRoam onReady={onReady} key={slug + '/' + activeSlideIndex} title={topic.title} slide={currentSlide}
+        feedEntries={feedEntries} kitError={!!kit.error}
+        changeAudioRate={changeAudioRate} playing={speaking} error={audioError} play={playHotspotAudio} stop={stopAudio} exit={exit}
+        targetId={target?.index === activeSlideIndex ? target.id : undefined}
+        toolbar={<div className="atlas-tools" ref={panel}>
+        <button type="button" className="atlas-filter-toggle" aria-label={expanded ? "收起筛选" : "筛选"} aria-expanded={expanded}
+          aria-controls="atlas-filters" data-active={filtersActive}
+          onClick={() => setDraft(expanded ? null : new URLSearchParams(searchParams))}>
+          <SlidersHorizontal size={17}/><span>{expanded ? '收起' : '筛选'}</span>
+        </button>
+        <div id="atlas-filters" className="atlas-filter-panel">
+        <form onSubmit={e => { e.preventDefault(); if (ready && firstMatch) goToTopic(firstMatch); }}>
+          <div className="finder-search"><input type="search" onClick={() => { if (!draft) setDraft(new URLSearchParams(searchParams)); }} aria-label="搜索图鉴" placeholder="搜索场景、编号或中英文词汇"
+            value={params.get('q') || ''} onChange={e => updateFilter('q', e.target.value)} />
+            <button aria-label="搜索" disabled={!ready || !firstMatch}><Search size={20}/></button>
+          </div>
+          <div className="atlas-dropdowns">
+            <AtlasFilter title="生活场景" value={category} options={[...new Set(topics.map(t => t.category).filter(Boolean))]}
+              onChange={v => updateFilter('category', v)} />
+            {new Set(topics.map(t => t.slide_count > 1)).size > 1 && <AtlasFilter title="图片数量" value={format} options={['单图', '多图']} onChange={v => updateFilter('format', v)} />}
+          </div>
+
+        <div className="finder-count"><span role="status">{listError || (ready ? matches.length + ' 个图鉴' : '正在查找…')}</span>
+          <button type="button" disabled={!filtersActive} onClick={() => updateFilter()}><RotateCcw size={14}/>清空</button>
+        </div>
+        </form>
+        {draft && <div className="atlas-results" role="region" tabIndex={0} aria-label="搜索结果">
+        <div className="finder-results">
+          {ready && !matches.length && <p>没有匹配的图鉴，试试其他关键词或清空筛选。</p>}
+          {ready && matches.map(item => {
+            const hit = query && item.words.find(pair => pair.some(t => t.toLowerCase().includes(query)));
+            return <button key={item.slug} aria-current={item.slug === slug}
+            onClick={() => goToTopic(item.slug)}>
+            <img src={resolveAtlasAssetUrl(item.cover_url)} alt="" loading="lazy" />
+            <span>{item.title.replace(/\s*图鉴\s*$/, '') || item.title}<small>{(hit && hit.join(' ')) || item.subtitle || item.category}</small></span>
+            {locked(item.slug) ? <LockKeyhole size={17} aria-label="会员解锁"/> : item.has_pano
+              ? <Scan size={18} aria-label="全景"/> : <ArrowRight size={17}/>}
+          </button>;
+          })}
+        </div>
+        </div>}
+        </div>
+      </div>}
+        video={resolvedVideoUrl ? handleOpenVideo : undefined}
+        previous={ready && position > 0 ? () => goToTopic(matches[position - 1].slug) : undefined}
+        next={ready && position >= 0 && matches[position + 1] ? () => goToTopic(matches[position + 1].slug) : undefined}
+        slides={slides} slideIndex={activeSlideIndex} changeSlide={handleSelectSlide} />
+    </React.Suspense>
       {/* 原地居中视频浮窗 Modal */}
       {isVideoOpen && resolvedVideoUrl && (
         <AtlasVideo src={resolvedVideoUrl} title={topic?.title || '完整视频'}
           subtitles={currentSlide?.subtitles} onClose={() => setIsVideoOpen(false)} />
       )}
-    </main>
-  );
+    </main>;
 }

@@ -1,10 +1,15 @@
 // src/data/atlas.ts
-import { MANIFEST_URL } from './oss-content';
 
-export interface AtlasHotspot {
-  id: string;
+
+export interface AtlasHotspot extends AtlasWord {
   top: number; // 百分比 0 - 100
   left: number; // 百分比 0 - 100
+}
+
+export interface AtlasWord {
+  id: string;
+  yaw?: number;
+  pitch?: number;
   word: string;
   meaning_zh?: string;
   phonetic?: string;
@@ -22,6 +27,12 @@ export interface AtlasSlide {
   mobile_center_crop?: boolean; // Only when all hotspots are inside the central half.
   image_url: string;
   aspect_ratio: string; // 例如 "3 / 4" 或 "16 / 9"
+  pano_url?: string;
+  pano_preview_url?: string;
+  pano_upscaled_url?: string;
+  pano_hotspots?: AtlasWord[];
+  pano_projection?: 'equirectangular';
+  pano_initial_view?: { yaw: number; pitch: number };
   video_url?: string;
   subtitles?: { start: number; end: number; en: string; zh: string }[];
   hotspots: AtlasHotspot[];
@@ -46,107 +57,44 @@ export interface AtlasTopicSummary {
   slide_count: number;
   word_count: number;
   data_url: string;
+  words: [string, string][];
+  has_pano: boolean;
   keywords?: string[];
 }
 
 export interface AtlasManifest {
+  schema: 1;
   updated_at?: string;
   topics: AtlasTopicSummary[];
 }
 
-const LOCAL_DEMO_MANIFEST_URL = '/atlas-demo/manifest.json';
+const root = '/atlas-content/v1/';
 
-/**
- * 推导远程 OSS 的 atlas/manifest.json 地址
- * 开发环境自动走 /dev-content/atlas/manifest.json 代理，生产环境复用 MANIFEST_URL 的基地址
- */
-function getRemoteAtlasManifestUrl(): string {
-  if (import.meta.env.DEV) {
-    return '/dev-content/atlas/manifest.json';
-  }
-  if (MANIFEST_URL) {
-    return MANIFEST_URL.replace(/\/[^/]+$/, '/atlas/manifest.json');
-  }
-  return LOCAL_DEMO_MANIFEST_URL;
-}
-
-/**
- * 规范化资源 URL：开发环境将远程 OSS 路径映射到本地代理（如有需要），或直接保留相对路径
- */
 export function resolveAtlasAssetUrl(url?: string): string {
-  if (!url) return '';
-  if (url.startsWith('/') || url.startsWith('data:') || url.startsWith('blob:')) {
-    return url;
-  }
-  if (import.meta.env.DEV && MANIFEST_URL) {
-    try {
-      const remoteOrigin = new URL(MANIFEST_URL).origin;
-      if (url.startsWith(remoteOrigin)) {
-        return url.replace(remoteOrigin, '/dev-content');
-      }
-    } catch {
-      // MANIFEST_URL 本身为相对路径时忽略
-    }
-  }
-  return url;
+  return url || '';
 }
 
-let cachedManifest: AtlasManifest | null = null;
-const cachedTopics = new Map<string, AtlasTopicDetail>();
-
+// Keep one catalogue snapshot per visit. Only immutable, versioned details are cached.
 export async function fetchAtlasManifest(): Promise<AtlasManifest> {
-  if (cachedManifest) return cachedManifest;
-
-  const remoteUrl = getRemoteAtlasManifestUrl();
-  try {
-    const res = await fetch(remoteUrl, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`Remote manifest HTTP ${res.status}`);
-    const data = (await res.json()) as AtlasManifest;
-    if (!Array.isArray(data.topics)) throw new Error('Invalid remote atlas manifest');
-    cachedManifest = data;
-    return data;
-  } catch {
-    // 远程尚未上传或网络不可达时，无缝兜底读取本地 /atlas-demo/manifest.json
-    const fallbackRes = await fetch(LOCAL_DEMO_MANIFEST_URL);
-    if (!fallbackRes.ok) {
-      throw new Error('Failed to load both remote and local demo atlas manifest.');
-    }
-    const fallbackData = (await fallbackRes.json()) as AtlasManifest;
-    cachedManifest = fallbackData;
-    return fallbackData;
-  }
+  const response = await fetch(root + 'manifest.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error('图鉴目录加载失败');
+  const data = await response.json() as AtlasManifest;
+  if (data.schema !== 1 || !Array.isArray(data.topics) || !data.topics.every(t =>
+    /^[a-z0-9_-]+$/i.test(t.slug) && Array.isArray(t.words) &&
+    t.data_url?.startsWith(root + 'scenes/' + t.slug + '/'))) throw new Error('图鉴目录格式有误');
+  return data;
 }
 
-export async function fetchAtlasTopicBySlug(slug: string): Promise<AtlasTopicDetail> {
-  if (cachedTopics.has(slug)) {
-    return cachedTopics.get(slug)!;
+const details = new Map<string, AtlasTopicDetail>();
+export async function fetchAtlasTopic(topic: AtlasTopicSummary): Promise<AtlasTopicDetail> {
+  const cached = details.get(topic.data_url);
+  if (cached) return cached;
+  const response = await fetch(topic.data_url);
+  if (!response.ok) throw new Error('图鉴加载失败');
+  const detail = await response.json() as AtlasTopicDetail;
+  if (detail.slug !== topic.slug || !Array.isArray(detail.slides) || !detail.slides.length) {
+    throw new Error('图鉴数据格式有误');
   }
-
-  const manifest = await fetchAtlasManifest();
-  const topicMeta = manifest.topics.find((t) => t.slug === slug);
-
-  const candidateUrls: string[] = [];
-  if (topicMeta?.data_url) {
-    candidateUrls.push(resolveAtlasAssetUrl(topicMeta.data_url));
-  }
-  if (import.meta.env.DEV) {
-    candidateUrls.push(`/dev-content/atlas/${slug}/data.json`);
-  }
-  candidateUrls.push(`/atlas-demo/${slug}/data.json`);
-
-  for (const url of candidateUrls) {
-    try {
-      const res = await fetch(url, { cache: 'no-cache' });
-      if (!res.ok) continue;
-      const detail = (await res.json()) as AtlasTopicDetail;
-      if (detail && Array.isArray(detail.slides)) {
-        cachedTopics.set(slug, detail);
-        return detail;
-      }
-    } catch {
-      // 继续尝试下一个候选路径
-    }
-  }
-
-  throw new Error(`Atlas topic "${slug}" not found.`);
+  details.set(topic.data_url, detail);
+  return detail;
 }
