@@ -97,6 +97,7 @@ export default function AtlasPage() {
   const [focusRequest, requestFocus] = useState(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = dotsRef.current;
     const dot = row?.children[activeSlideIndex] as HTMLElement | undefined;
@@ -202,8 +203,8 @@ export default function AtlasPage() {
     if (format && format !== (item.slide_count > 1 ? '多图' : '单图')) return false;
     const detail = catalogue?.get(item.slug);
     if (video && (!detail || video !== (detail.slides.some(s => s.video_url) ? '有视频' : '无视频'))) return false;
-    return !query || [item.code, item.title, item.subtitle, item.category].some(t => t?.toLowerCase().includes(query))
-      || !!detail && (matchWord(detail, query) || detail.slides.some(s => s.tab_name?.toLowerCase().includes(query)));
+    return !query || [item.code, item.title, item.subtitle, item.category, ...(item.keywords ?? [])].some(t => t?.toLowerCase().includes(query))
+      || !!detail && (matchWord(detail, query) || (detail.keywords ?? []).some(t => t.toLowerCase().includes(query)) || detail.slides.some(s => s.tab_name?.toLowerCase().includes(query)));
   });
   const position = matches.findIndex(item => item.slug === slug);
   const firstMatch = matches[0]?.slug;
@@ -387,6 +388,20 @@ export default function AtlasPage() {
     if (target >= 0 && target < topic.slides.length) handleSelectSlide(target);
   };
 
+  const slides = topic?.slides ?? [];
+  const currentSlide = slides[activeSlideIndex] ?? slides[0];
+  const hotspots = currentSlide?.hotspots ?? [];
+  const activeHotspot =
+    hotspots.find((h) => h.id === selectedHotspotId) ?? hotspots[0] ?? null;
+  const wordIndex = hotspots.indexOf(activeHotspot);
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = row?.querySelector<HTMLElement>('.atlas-chip.is-active');
+    if (row && chip && row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }, [activeHotspot?.id, activeSlideIndex]);
+
   // Open the first topic without leaving a catalogue entry in browser history.
   if (!slug) {
     const first = topics[0];
@@ -397,12 +412,6 @@ export default function AtlasPage() {
     </div></main>;
   }
 
-  const slides = topic?.slides ?? [];
-  const currentSlide = slides[activeSlideIndex] ?? slides[0];
-  const hotspots = currentSlide?.hotspots ?? [];
-  const activeHotspot =
-    hotspots.find((h) => h.id === selectedHotspotId) ?? hotspots[0] ?? null;
-  const wordIndex = hotspots.indexOf(activeHotspot);
   const sequence = slides.flatMap((slide, index) => slide.hotspots.map(word => ({ index, word })));
   const cursor = sequence.findIndex(item => item.index === activeSlideIndex && item.word === activeHotspot);
   const nextTopic = position >= 0 ? matches[position + 1] : undefined;
@@ -456,8 +465,8 @@ export default function AtlasPage() {
           <div className="feed-dropdowns">
             <AtlasFilter title="生活场景" value={category} options={[...new Set(topics.map(t => t.category).filter(Boolean))]}
               onChange={v => updateFilter('category', v)} />
-            <AtlasFilter title="图片数量" value={format} options={['单图', '多图']} onChange={v => updateFilter('format', v)} />
-            <AtlasFilter title="配套视频" value={video} options={['有视频', '无视频']} onChange={v => updateFilter('video', v)} />
+            {new Set(topics.map(t => t.slide_count > 1)).size > 1 && <AtlasFilter title="图片数量" value={format} options={['单图', '多图']} onChange={v => updateFilter('format', v)} />}
+            {topics.length > 2 && <AtlasFilter title="配套视频" value={video} options={['有视频', '无视频']} onChange={v => updateFilter('video', v)} />}
           </div>
           <div className="feed-count">
             <span role="status">{ready ? matches.length + ' 个图鉴' : '加载中…'}</span>
@@ -606,18 +615,9 @@ export default function AtlasPage() {
                       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) moveWord(dx < 0 ? 1 : -1);
                     }}>
                     <div className="atlas-toolbar">
-                      <label className="atlas-picker">
-                        本图词汇 · <span>{wordIndex + 1}/{hotspots.length}</span> <ChevronDown size={16} aria-hidden="true" />
-                        <select aria-label="选择本图词汇" value={activeHotspot.id}
-                          onChange={event => {
-                            const selected = hotspots.find(h => h.id === event.target.value);
-                            if (selected) handleSelectHotspot(selected);
-                          }}>
-                          {hotspots.map(h => <option key={h.id} value={h.id}>
-                            {h.word}{h.meaning_zh ? ' · ' + h.meaning_zh : ''}
-                          </option>)}
-                        </select>
-                      </label>
+                      <span className="atlas-picker">
+                        本图词汇 · <span>{wordIndex + 1}/{hotspots.length}</span>
+                      </span>
                       {videoLink}
                     </div>
                     <div className="atlas-reading" key={currentSlide.id + '/' + activeHotspot.id}>
@@ -647,17 +647,23 @@ export default function AtlasPage() {
                             {readingExample ? <Pause size={16} fill="currentColor" /> : <Volume2 size={19} />}
                           </button>
                         </div>
-                        {activeHotspot.example_zh && <p className="kit-meaning">{activeHotspot.example_zh}</p>}
+                        <p className="kit-meaning atlas-example-zh">{activeHotspot.example_zh || '\u00a0'}</p>
                       </div>
                       {audioError && <small role="status">{audioError}</small>}
                     </div>
+                    <div className="atlas-chips" ref={chipsRef} aria-label="本图词汇列表" onTouchStart={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()}>
+                      {hotspots.map(h => (
+                        <button key={h.id} type="button"
+                          className={`atlas-chip${h.id === activeHotspot.id ? ' is-active' : ''}`}
+                          aria-pressed={h.id === activeHotspot.id}
+                          onClick={() => handleSelectHotspot(h)}>
+                          {h.word}
+                        </button>
+                      ))}
+                    </div>
                     <div className="atlas-playbar kit-nav-controls">
-                      <button type="button" className="atlas-prev kit-secondary" disabled={position <= 0} onClick={() => jumpTopic(-1)}>上一个图鉴</button>
-                      <button type="button" className="atlas-step kit-source-arrow" aria-label="上一个词" disabled={cursor <= 0}
-                        onClick={() => moveWord(-1)}><ChevronLeft size={18} /></button>
-                      <button type="button" className="atlas-step kit-source-arrow" aria-label="下一个词" disabled={cursor >= sequence.length - 1}
-                        onClick={() => moveWord(1)}><ChevronRight size={18} /></button>
-                      <button type="button" className="atlas-next kit-primary" disabled={!nextTopic} onClick={() => jumpTopic(1)}>下一个图鉴</button>
+                      <button type="button" className="atlas-prev kit-secondary" disabled={position <= 0} onClick={() => jumpTopic(-1)}>‹ 上一个</button>
+                      <button type="button" className="atlas-next kit-primary" disabled={!nextTopic} onClick={() => jumpTopic(1)}>下一个 ›</button>
                     </div>
                   </article>
                 )}

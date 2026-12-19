@@ -317,7 +317,7 @@ body:has(.atlas-modal-backdrop[open]) { overflow: hidden; }
   border-bottom: 1px solid #e7e2d9;
   font-size: 15px;
 }
-.atlas-study .kit-entry-card { --atlas-inset: 20px; padding-inline: var(--atlas-inset); position: absolute; inset: 0; height: 100%; touch-action: pan-y pinch-zoom; }
+.atlas-study .kit-entry-card { --atlas-inset: 20px; padding-inline: var(--atlas-inset); position: relative; height: auto; min-height: 100%; flex: 1; touch-action: pan-y pinch-zoom; }
 .atlas-study .kit-example-sentence { padding: 0; }
 .atlas-context { border-top: 1px dashed var(--kit-line); margin-top: 14px; padding: 14px 0; }
 .atlas-study button { cursor: pointer; }
@@ -348,7 +348,7 @@ body:has(.atlas-modal-backdrop[open]) { overflow: hidden; }
 }
 
 .atlas-study .atlas-toolbar { flex: none; }
-.atlas-reading { flex: 1; min-height: 0; overflow-y: auto; }
+.atlas-reading { flex: none; overflow: visible; }
 .atlas-example-row { display: flex; align-items: flex-start; gap: 12px; }
 .atlas-example-row .kit-example-sentence { min-width: 0; }
 .atlas-speaker {
@@ -357,10 +357,10 @@ body:has(.atlas-modal-backdrop[open]) { overflow: hidden; }
 }
 .atlas-speaker:hover, .atlas-speaker[aria-pressed=true] { background: #e6edd8; }
 @media (max-width: 900px) {
-  .atlas-study { height: 400px; }
+  .atlas-study { height: auto; }
 }
 @media (max-width: 420px) {
-  .atlas-study { height: 432px; }
+  .atlas-study { height: auto; }
 }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -394,24 +394,23 @@ body:has(.atlas-modal-backdrop[open]) { overflow: hidden; }
 .atlas-study .kit-phonetic { color: #78796f; }
 .atlas-study .kit-meaning { color: #5f655e; }
 .atlas-playbar {
-  flex: none; display: grid; grid-template-columns: 1fr auto auto 1fr;
+  flex: none; display: grid; grid-template-columns: 1fr 1fr;
   align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #e8eae5;
 }
 .atlas-playbar :is(.atlas-prev, .atlas-next) {
-  display: grid; place-items: center; width: min(100%, 118px); height: 44px;
+  display: grid; place-items: center; width: 100%; height: 44px;
   padding: 0; border: 1px solid var(--kit-green); border-radius: 11px;
   font-size: 14px; font-weight: 600;
 }
-.atlas-playbar .atlas-step { width: 42px; height: 42px; }
-.atlas-playbar .atlas-prev { justify-self: start; }
-.atlas-playbar .atlas-next { justify-self: end; }
+.atlas-playbar .atlas-prev { background: #fbfcf9; border-color: #d8ded9; color: #8a938c; }
+.atlas-playbar .atlas-prev:not(:disabled) { color: var(--kit-green); }
 @media (min-width: 901px) {
   .atlas-study .kit-entry-top h2 { font-size: clamp(29px, 3.3cqw, 38px); line-height: 1.18; }
   .atlas-study .kit-phonetic { margin-top: 6px; font-size: 16px; }
   .atlas-study .kit-meaning { font-size: 16px; }
   .atlas-study .kit-example-sentence { font-size: clamp(20px, 2cqw, 23px); line-height: 1.55; }
-  .atlas-study .atlas-context { margin-top: clamp(12px, 2.4vh, 24px); padding-top: clamp(14px, 3vh, 28px); }
-  .atlas-study .atlas-toolbar { margin-bottom: clamp(16px, 3.6vh, 36px); }
+  .atlas-study .atlas-context { margin-top: 12px; padding-top: 14px; }
+  .atlas-study .atlas-toolbar { margin-bottom: 16px; }
   .atlas-study .atlas-definition { margin-top: 9px; }
   .atlas-study .kit-entry-card { padding-block: 18px 22px; }
 }
@@ -424,10 +423,7 @@ body:has(.atlas-modal-backdrop[open]) { overflow: hidden; }
   .atlas-stage-layout { gap: 8px; --atlas-photo-height: clamp(195px, 34svh, 350px); }
   .atlas-centered .atlas-image-stage { width: min(200%, calc(var(--atlas-photo-height) * 16 / 9)); }
   .atlas-centered .atlas-hotspot { height: clamp(24px, 4svh, 40px); }
-  .atlas-study {
-    min-height: 274px;
-    height: clamp(274px, calc(100svh - var(--atlas-photo-height) - 166px - env(safe-area-inset-bottom)), 382px);
-  }
+  .atlas-study { min-height: 0; height: auto; }
   .atlas-study .kit-entry-card { padding-block: 5px 8px; --atlas-inset: 14px; }
   .atlas-study .atlas-toolbar { margin-bottom: 6px; padding-bottom: 3px; }
   .atlas-study .kit-entry-top h2 { font-size: 26px; line-height: 1.16; }
@@ -454,10 +450,54 @@ body:has(.atlas-modal-backdrop[open]) { overflow: hidden; }
   .atlas-study .atlas-definition .kit-meaning { margin-top: 0; }
   .atlas-definition .atlas-feed-link { min-height: 26px; }
   .atlas-playbar { padding-top: 6px; gap: 8px; }
-  .atlas-playbar :is(.atlas-prev, .atlas-next) { width: min(100%, 90px); height: 40px; font-size: 13px; border-radius: 10px; }
-  .atlas-playbar .atlas-step { width: 38px; height: 38px; }
+  .atlas-playbar :is(.atlas-prev, .atlas-next) { width: 100%; height: 40px; font-size: 13px; border-radius: 10px; }
 }
 @media (max-width: 360px) {
   .atlas-playbar { gap: 5px; }
   .atlas-playbar :is(.atlas-prev, .atlas-next) { font-size: 12px; }
 }
+
+/* Chips sit outside the scrolling reading area, pinned above the playbar:
+   fixed distance from the card bottom regardless of content height. */
+.atlas-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding-block: 14px; }
+.atlas-chip {
+  flex: none; min-height: 34px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid #cfd8d2; background: #fff; color: var(--kit-green);
+  font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.atlas-chip:hover { border-color: var(--kit-green); }
+.atlas-chip.is-active { background: var(--kit-green); border-color: var(--kit-green); color: #fff; }
+@media (max-width: 600px) {
+  .atlas-chips {
+    flex-wrap: nowrap; overflow-x: auto; padding-block: 10px 8px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .atlas-chips::-webkit-scrollbar { display: none; }
+  .atlas-chip { min-height: 32px; padding: 5px 12px; font-size: 13px; }
+}
+
+/* Reserved-height layout: zh sits directly under EN with a fixed small
+   gap; the reserved space for 3-line EN + 2-line zh lives below the zh,
+   so short examples don't open a gap between EN and zh. */
+.atlas-study .atlas-context { min-height: calc(3 * 1.55 * 23px + 8px + 3.2em); }
+.atlas-study .kit-example-sentence { min-height: 0; }
+.atlas-example-zh { margin-top: 8px; min-height: 0; line-height: 1.6; }
+.atlas-chips { margin-top: auto; box-sizing: border-box; min-height: calc(3 * 34px + 2 * 8px + 28px); align-content: flex-end; }
+@media (min-width: 901px) {
+  .atlas-study { min-height: 612px; }
+}
+@media (max-width: 600px) {
+  .atlas-study .atlas-context { min-height: calc(3 * 1.42 * 17px + 6px + 3em); }
+  .atlas-study .kit-example-sentence { min-height: 0; }
+  .atlas-example-zh { margin-top: 6px; min-height: 0; line-height: 1.5; }
+  .atlas-chips { display: none; }
+}
+
+/* No lingering green outline after mouse/touch click; keyboard focus stays visible. */
+.atlas-page button:focus:not(:focus-visible),
+.atlas-study button:focus:not(:focus-visible),
+.atlas-video-link:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.atlas-page button:focus-visible,
+.atlas-study button:focus-visible,
+.atlas-video-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

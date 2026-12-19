@@ -32,6 +32,7 @@ export interface AtlasTopicDetail {
   code: string;
   title: string;
   subtitle?: string;
+  keywords?: string[];
   slides: AtlasSlide[];
 }
 
@@ -45,6 +46,7 @@ export interface AtlasTopicSummary {
   slide_count: number;
   word_count: number;
   data_url: string;
+  keywords?: string[];
 }
 
 export interface AtlasManifest {
